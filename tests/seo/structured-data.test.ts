@@ -49,6 +49,7 @@ const expectedKeepPaths = [
   "/blog/cache-locality-is-a-routing-problem",
   "/blog/hybrid-reasoners-in-production",
   "/blog/kv-offload-economics",
+  "/blog/prefix-cache-without-token-price",
   "/blog/reasoning-effort-without-cache-reset",
   "/blog/roles-in-llm-prompts",
   "/blog/simulate-ai-platform-before-prod",
@@ -264,7 +265,7 @@ describe("public SEO URLs", () => {
     const urls = entries.map((entry) => entry.url);
 
     expect(urls).toEqual(expectedKeepPaths.map(canonicalUrl));
-    expect(urls).toHaveLength(27);
+    expect(urls).toHaveLength(28);
     expect(urls.every((url) => url.endsWith("/"))).toBe(true);
     expect(urls.some((url) => url.includes("habr.com"))).toBe(false);
     expect(urls).not.toContain("https://notevskii.tech/ru/");
