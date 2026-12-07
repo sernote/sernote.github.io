@@ -56,6 +56,7 @@ const expectedKeepPaths = [
   "/blog/workload-shape-over-model-name",
   "/materials",
   "/projects/audit-prompt-caching",
+  "/projects/drylay",
   "/talks/bitrix24-ai-platform-podcast",
   "/talks/choosing-ai-model-bitrix24",
   "/talks/every-token-counts",
@@ -262,7 +263,7 @@ describe("public SEO URLs", () => {
     const urls = entries.map((entry) => entry.url);
 
     expect(urls).toEqual(expectedKeepPaths.map(canonicalUrl));
-    expect(urls).toHaveLength(25);
+    expect(urls).toHaveLength(26);
     expect(urls.every((url) => url.endsWith("/"))).toBe(true);
     expect(urls.some((url) => url.includes("habr.com"))).toBe(false);
     expect(urls).not.toContain("https://notevskii.tech/ru/");

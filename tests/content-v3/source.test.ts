@@ -1929,7 +1929,6 @@ it("offers a published cache reading path without inventing missing entries", ()
   const source = createV3Source(readActualV3Documents().map((document) => entry(document.data, document.sourcePath)));
   expect(getHomeViewModel(source).readingPath?.map((step) => step.href)).toEqual([
     "/blog/cache-locality-is-a-routing-problem",
-    "/ai-platform/components/prefix-cache#experiment",
     "/projects/audit-prompt-caching#your-project"
   ]);
 });

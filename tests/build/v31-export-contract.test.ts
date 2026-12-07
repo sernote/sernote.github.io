@@ -28,6 +28,7 @@ const keep = new Set([
   "/blog/workload-shape-over-model-name",
   "/materials",
   "/projects/audit-prompt-caching",
+  "/projects/drylay",
   "/talks/bitrix24-ai-platform-podcast",
   "/talks/choosing-ai-model-bitrix24",
   "/talks/every-token-counts",
@@ -74,9 +75,9 @@ const aliases = new Map<string, string>([
 ]);
 
 describe("v3.1 route decision set", () => {
-  it("contains exactly 114 non-service route decisions", () => {
-    expect(manifest).toHaveLength(114);
-    expect(new Set(manifest.map((record) => record.source)).size).toBe(114);
+  it("contains exactly 115 non-service route decisions", () => {
+    expect(manifest).toHaveLength(115);
+    expect(new Set(manifest.map((record) => record.source)).size).toBe(115);
   });
 
   it("matches the accepted keep and direct-alias sets", () => {
