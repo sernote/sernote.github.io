@@ -512,6 +512,12 @@
     "locale": "ru"
   },
   {
+    "source": "/projects/drylay",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
     "source": "/ru",
     "destination": "/",
     "behavior": "static-alias",

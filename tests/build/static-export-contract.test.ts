@@ -547,10 +547,10 @@ describe("static export audit — production integration", () => {
     expect(result.status, result.stderr).toBe(0);
   });
 
-  it.runIf(hasExport)("has exactly 114 records split 25 keep / 35 alias / 54 archive", () => {
+  it.runIf(hasExport)("has exactly 115 records split 26 keep / 35 alias / 54 archive", () => {
     const records = JSON.parse(readFileSync(manifestPath, "utf8"));
-    expect(records).toHaveLength(114);
-    expect(records.filter((r: { behavior: string }) => r.behavior === "keep")).toHaveLength(25);
+    expect(records).toHaveLength(115);
+    expect(records.filter((r: { behavior: string }) => r.behavior === "keep")).toHaveLength(26);
     expect(records.filter((r: { behavior: string }) => r.behavior === "static-alias")).toHaveLength(35);
     expect(records.filter((r: { behavior: string }) => r.behavior === "archive")).toHaveLength(54);
     expect(records).toContainEqual({
@@ -652,7 +652,7 @@ describe("static export audit — production integration", () => {
     }
   });
 
-  it.runIf(hasExport)("emits exactly 31 JSON-LD scripts matching the schema matrix", () => {
+  it.runIf(hasExport)("emits exactly 33 JSON-LD scripts matching the schema matrix", () => {
     const matrix: Record<string, string[]> = {
       "index.html": ["WebSite"],
       "about/index.html": ["ProfilePage"],
@@ -668,6 +668,7 @@ describe("static export audit — production integration", () => {
       "talks/maas-vs-self-hosted/index.html": ["VideoObject", "BreadcrumbList"],
       "talks/every-token-counts/index.html": ["BreadcrumbList"],
       "projects/audit-prompt-caching/index.html": ["SoftwareSourceCode", "BreadcrumbList"],
+      "projects/drylay/index.html": ["SoftwareSourceCode", "BreadcrumbList"],
       "ai-platform/areas/inference-plane/index.html": ["TechArticle", "BreadcrumbList"],
       "ai-platform/components/prefix-cache/index.html": ["TechArticle", "BreadcrumbList"],
       "ai-platform/cases/agent-session-cache-reuse/index.html": ["TechArticle", "BreadcrumbList"]
@@ -681,6 +682,6 @@ describe("static export audit — production integration", () => {
       const topTypes = scripts.map((m) => JSON.parse(m[1])["@type"]).sort();
       expect(topTypes, file).toEqual([...expectedTypes].sort());
     }
-    expect(total).toBe(31);
+    expect(total).toBe(33);
   });
 });
