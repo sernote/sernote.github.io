@@ -23,6 +23,7 @@ const keep = new Set([
   "/blog/kv-offload-economics",
   "/blog/reasoning-effort-without-cache-reset",
   "/blog/roles-in-llm-prompts",
+  "/blog/simulate-ai-platform-before-prod",
   "/blog/sticky-sessions-vs-prefix-routing",
   "/blog/what-cache-router-knows",
   "/blog/workload-shape-over-model-name",
@@ -75,9 +76,9 @@ const aliases = new Map<string, string>([
 ]);
 
 describe("v3.1 route decision set", () => {
-  it("contains exactly 115 non-service route decisions", () => {
-    expect(manifest).toHaveLength(115);
-    expect(new Set(manifest.map((record) => record.source)).size).toBe(115);
+  it("contains exactly 116 non-service route decisions", () => {
+    expect(manifest).toHaveLength(116);
+    expect(new Set(manifest.map((record) => record.source)).size).toBe(116);
   });
 
   it("matches the accepted keep and direct-alias sets", () => {

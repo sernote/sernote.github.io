@@ -547,10 +547,10 @@ describe("static export audit — production integration", () => {
     expect(result.status, result.stderr).toBe(0);
   });
 
-  it.runIf(hasExport)("has exactly 115 records split 26 keep / 35 alias / 54 archive", () => {
+  it.runIf(hasExport)("has exactly 116 records split 27 keep / 35 alias / 54 archive", () => {
     const records = JSON.parse(readFileSync(manifestPath, "utf8"));
-    expect(records).toHaveLength(115);
-    expect(records.filter((r: { behavior: string }) => r.behavior === "keep")).toHaveLength(26);
+    expect(records).toHaveLength(116);
+    expect(records.filter((r: { behavior: string }) => r.behavior === "keep")).toHaveLength(27);
     expect(records.filter((r: { behavior: string }) => r.behavior === "static-alias")).toHaveLength(35);
     expect(records.filter((r: { behavior: string }) => r.behavior === "archive")).toHaveLength(54);
     expect(records).toContainEqual({
@@ -598,9 +598,9 @@ describe("static export audit — production integration", () => {
     expect(html).not.toContain("_next"); // self-contained: no site shell / chunks
   });
 
-  it.runIf(hasExport)("has exactly twenty RSS items", () => {
+  it.runIf(hasExport)("has exactly twenty-one RSS items", () => {
     const rssXml = readFileSync(join(outDir, "rss.xml"), "utf8");
-    expect((rssXml.match(/<item>/g) ?? []).length).toBe(20);
+    expect((rssXml.match(/<item>/g) ?? []).length).toBe(21);
   });
 
   it.runIf(hasExport)("connects cache explanations to exported practice anchors", () => {
@@ -652,7 +652,7 @@ describe("static export audit — production integration", () => {
     }
   });
 
-  it.runIf(hasExport)("emits exactly 33 JSON-LD scripts matching the schema matrix", () => {
+  it.runIf(hasExport)("emits exactly 35 JSON-LD scripts matching the schema matrix", () => {
     const matrix: Record<string, string[]> = {
       "index.html": ["WebSite"],
       "about/index.html": ["ProfilePage"],
@@ -663,6 +663,7 @@ describe("static export audit — production integration", () => {
       "blog/what-cache-router-knows/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/kv-offload-economics/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/roles-in-llm-prompts/index.html": ["BlogPosting", "BreadcrumbList"],
+      "blog/simulate-ai-platform-before-prod/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/workload-shape-over-model-name/index.html": ["BlogPosting", "BreadcrumbList"],
       "talks/bitrix24-ai-platform-podcast/index.html": ["VideoObject", "BreadcrumbList"],
       "talks/maas-vs-self-hosted/index.html": ["VideoObject", "BreadcrumbList"],
@@ -682,6 +683,6 @@ describe("static export audit — production integration", () => {
       const topTypes = scripts.map((m) => JSON.parse(m[1])["@type"]).sort();
       expect(topTypes, file).toEqual([...expectedTypes].sort());
     }
-    expect(total).toBe(33);
+    expect(total).toBe(35);
   });
 });
