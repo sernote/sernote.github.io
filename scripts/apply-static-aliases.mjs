@@ -233,7 +233,13 @@ function cleanArchiveMain(html, label) {
     /<([a-z][\w-]*)\b[^>]*(?:class|id)=["'][^"']*(?:featured|related|sidebar|cta|client-control)[^"']*["'][^>]*>[\s\S]*?<\/\1\s*>/gi,
     ""
   );
-  content = content.replace(/<a\b[^>]*>([\s\S]*?)<\/a\s*>/gi, "$1");
+  content = content.split(/(<pre\b[^>]*>[\s\S]*?<\/pre\s*>)/gi).map((part, index) => {
+    if (index % 2 === 1) return part;
+    return part
+      .replace(/<\/a\s*>(?=[\p{L}\p{N}_]|<(?:a|span)\b)/giu, "$& ")
+      .replace(/<a\b[^>]*>([\s\S]*?)<\/a\s*>/gi, "$1")
+      .replace(/<\/span>(?=<span\b)/gi, "</span> ");
+  }).join("");
   content = content.replace(/\s(?:on[a-z]+|href|action|formaction|data-nextjs[^=\s]*)=(?:["'][^"']*["']|[^\s>]+)/gi, "");
   return content.trim();
 }

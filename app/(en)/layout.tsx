@@ -1,5 +1,4 @@
 import "../globals.css";
-import "fumadocs-ui/style.css";
 import "@fontsource-variable/onest";
 
 import type { Metadata, Viewport } from "next";
@@ -11,6 +10,11 @@ import { getSiteConfig } from "@/lib/i18n";
 const siteConfig = getSiteConfig("ru");
 
 export const metadata: Metadata = {
+  alternates: { types: { "application/rss+xml": [{ url: "/rss.xml", title: "Материалы Сергея Нотевского (RSS)" }] } },
+  icons: {
+    icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/icon.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }]
+  },
   metadataBase: new URL(siteConfig.url),
   title: {
     default: siteConfig.name,

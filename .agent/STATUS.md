@@ -1,5 +1,9 @@
 # Status
 
+Wave 2 review fixes passed verification. The English archives preserve punctuation and highlighted token spacing. The default social card uses a fresh URL, and tests cover all 23 manifest images and the article image URL. Verification passed with 447 tests, 8 skipped, 123 generated pages, 46 export integration checks and both route audits.
+
+Wave 2 is ready for review. The verified export contains 23 editorial preview cards, Russian 404 pages, site icons and RSS discovery on live pages. CSS fell from 206,023 to 132,275 bytes. Full verification passed with 424 unit tests, 8 skipped, 46 export integration checks and both route audits.
+
 Wave 1 review fixes are ready for inspection. MDX tables now have localized, keyboard-focusable scroll regions and intrinsic sizing. Code-block actions use square corners. Locale rendering and TOC marker classes have regression coverage. Lint and typecheck passed, 424 tests passed and 8 were skipped. The static build generated 123 pages.
 
 Publication repair prepared for review, 30 September 2026: the failed Pages run on `ffc7f9d` exposed a generation race, not a content or design error. `next typegen` can exit while Fumadocs is rewriting `.source/server.ts`, leaving the file empty after the earlier successful generation. `pnpm typecheck` now regenerates MDX after Next's route types and before TypeScript. A deterministic integration regression reproduces the interrupted write and fails with TS2306 on the old command order. A read-only pull-request workflow runs the existing full `pnpm verify` before publication. Local validation on Node 22.23.3 / pnpm 10.19.0 passed lint, typecheck, 420 tests, the 118-page build, 46 export integration checks and both export audits (113 routes). No site content, styling, dependencies or deployment settings changed. Merge and publication remain pending approval.

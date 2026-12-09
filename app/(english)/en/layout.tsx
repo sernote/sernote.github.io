@@ -1,5 +1,4 @@
 import "../../globals.css";
-import "fumadocs-ui/style.css";
 
 import type { Metadata } from "next";
 import type { ReactNode } from "react";

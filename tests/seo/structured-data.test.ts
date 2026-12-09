@@ -247,6 +247,8 @@ const caseBreadcrumbContext = {
   parentComponentPrimaryAreaId: component.primaryAreaId
 } as const;
 
+const RSS_TYPES = { "application/rss+xml": [{ url: "/rss.xml", title: "Материалы Сергея Нотевского (RSS)" }] };
+
 describe("public SEO URLs", () => {
   it("normalizes canonical URLs to the public origin with trailing slashes", () => {
     expect(canonicalUrl("/")).toBe("https://notevskii.tech/");
@@ -257,6 +259,7 @@ describe("public SEO URLs", () => {
 
   it("uses trailing-slash canonicals in page metadata", () => {
     expect(v3MarketingMetadata("blog").alternates).toEqual({
+      types: RSS_TYPES,
       canonical: "https://notevskii.tech/blog/"
     });
   });
@@ -292,6 +295,7 @@ describe("public SEO URLs", () => {
 
   it("keeps Materials canonical-only without an archived English alternate", () => {
     expect(v3MarketingMetadata("materials").alternates).toEqual({
+      types: RSS_TYPES,
       canonical: "https://notevskii.tech/materials/"
     });
   });

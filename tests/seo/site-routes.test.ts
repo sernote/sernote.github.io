@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import imageKeys from "../../config/og-images.json";
 import { SiteHeader } from "../../components/marketing/site-shell";
 import { SheetContent, SheetDescription } from "../../components/ui/sheet";
 import { getDictionary, getSiteConfig, getNavItems, type Locale } from "../../lib/i18n";
@@ -43,7 +45,17 @@ function collectText(node: ReactNode): string {
   return collectText((node as AnyElement).props.children as ReactNode);
 }
 
+const RSS_TYPES = { "application/rss+xml": [{ url: "/rss.xml", title: "Материалы Сергея Нотевского (RSS)" }] };
+
 describe("v3 site route policy", () => {
+  it.each(imageKeys)("ships a 1200x630 PNG for %s", (key) => {
+    const png = readFileSync(`public/og/${key}.png`);
+    expect(png.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
+    expect(png.readUInt32BE(8)).toBe(13);
+    expect(png.toString("ascii", 12, 16)).toBe("IHDR");
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
+
   it("defines the exact compact Russian primary navigation", () => {
     expect(RU_PRIMARY_NAV).toEqual([
       { label: "Блог", href: "/blog" },
@@ -149,6 +161,7 @@ describe("personal master brand and metadata alternates", () => {
       "Авторские разборы и короткие инженерные заметки о production AI-платформах. Внешние материалы ведут прямо на исходную площадку."
     );
     expect(metadata.alternates).toEqual({
+      types: RSS_TYPES,
       canonical: "https://notevskii.tech/blog/"
     });
   });
@@ -206,10 +219,12 @@ describe("personal master brand and metadata alternates", () => {
 
     const metadata = articleMetadata(article);
     expect(metadata.alternates).toEqual({
+      types: RSS_TYPES,
       canonical: "https://notevskii.tech/blog/ai-platform-before-gpu/"
     });
     expect(metadata.openGraph).toMatchObject({
       type: "article",
+      images: [{ url: `https://notevskii.tech/og/${article.entityId}.png` }],
       url: "https://notevskii.tech/blog/ai-platform-before-gpu/",
       publishedTime: "2026-07-22",
       modifiedTime: "2026-07-22",
@@ -284,9 +299,11 @@ describe("personal master brand and metadata alternates", () => {
     };
 
     expect(talkMetadata(talk).alternates).toEqual({
+      types: RSS_TYPES,
       canonical: "https://notevskii.tech/talks/maas-vs-self-hosted/"
     });
     expect(projectMetadata(project).alternates).toEqual({
+      types: RSS_TYPES,
       canonical: "https://notevskii.tech/projects/audit-prompt-caching/"
     });
     expect(talkMetadata(talk).authors).toEqual([
@@ -334,6 +351,7 @@ describe("personal master brand and metadata alternates", () => {
 
     expect(metadata.title).toEqual({ absolute: "Prefix Cache — AI Platform" });
     expect(metadata.alternates).toEqual({
+      types: RSS_TYPES,
       canonical: "https://notevskii.tech/ai-platform/components/prefix-cache/"
     });
     expect(metadata.alternates).not.toHaveProperty("languages");
@@ -361,6 +379,7 @@ describe("personal master brand and metadata alternates", () => {
       description: "Инженерные заметки"
     });
     expect(canonicalOnly.alternates).toEqual({
+      types: RSS_TYPES,
       canonical: "https://notevskii.tech/blog/"
     });
 
@@ -372,6 +391,7 @@ describe("personal master brand and metadata alternates", () => {
       description: "Профессиональный контекст"
     });
     expect(paired.alternates).toEqual({
+      types: RSS_TYPES,
       canonical: "https://notevskii.tech/about/",
       languages: {
         ru: "https://notevskii.tech/about/",
@@ -411,6 +431,7 @@ describe("personal master brand and metadata alternates", () => {
       });
 
       expect(metadata.alternates).toEqual({
+        types: RSS_TYPES,
         canonical: "https://notevskii.tech/about/"
       });
     }
@@ -437,23 +458,15 @@ describe("personal master brand and metadata alternates", () => {
 
   it("keeps Materials canonical-only while pairing only real v3 translations", () => {
     expect(v3MarketingMetadata("work").alternates).toEqual({
+      types: RSS_TYPES,
       canonical: "https://notevskii.tech/work/"
     });
-    expect(v3MarketingMetadata("home").alternates).toEqual({
-      canonical: "https://notevskii.tech/",
-      languages: {
-        ru: "https://notevskii.tech/",
-        en: "https://notevskii.tech/en/"
-      }
-    });
-    expect(v3MarketingMetadata("about").alternates).toMatchObject({
-      canonical: "https://notevskii.tech/about/",
-      languages: { en: "https://notevskii.tech/en/about/" }
-    });
-    expect(v3MarketingMetadata("contact").alternates).toMatchObject({
-      canonical: "https://notevskii.tech/contact/",
-      languages: { en: "https://notevskii.tech/en/contact/" }
-    });
+    for (const key of ["home", "about", "contact"] as const) {
+      expect(v3MarketingMetadata(key).alternates).toEqual({
+        types: RSS_TYPES,
+        canonical: key === "home" ? "https://notevskii.tech/" : `https://notevskii.tech/${key}/`
+      });
+    }
   });
 
   it("uses the reviewed Russian metadata copy verbatim", () => {
