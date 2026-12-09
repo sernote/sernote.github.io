@@ -521,3 +521,20 @@ describe("v3.1 content detail shell", () => {
     expect(count(html, />Обсудить материал</g)).toBe(1);
   });
 });
+
+it.each([1, 3])("fills the final row when displaying %i facts", (count) => {
+  const facts = Array.from({ length: count }, (_, i) => ({ label: String(i), value: "value" }));
+  const html = renderToStaticMarkup(createElement(V31ContentDetailPage, {
+    currentPath: "/projects/example", title: "Example", kindLabel: "Project", lead: "",
+    authorHref: "/about", contactLabel: "Contact", facts
+  }));
+  const grid = html.match(/<dl\b[^>]*>[\s\S]*?<\/dl>/)?.[0];
+  expect(grid).toBeDefined();
+  if (count === 1) {
+    expect(grid).not.toMatch(/sm:(grid-cols-2|col-span-2)/);
+  } else {
+    expect(grid).toContain("sm:grid-cols-2");
+    expect(grid?.match(/sm:col-span-2/g)).toHaveLength(1);
+    expect(grid).toMatch(/sm:col-span-2"><dt[^>]*>2<\/dt>/);
+  }
+});

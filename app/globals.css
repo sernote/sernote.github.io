@@ -392,3 +392,22 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+.mdx-table-scroll table {
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+}
+
+.mdx-table-scroll :where(th, td) {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.mdx-table-scroll td {
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-shell .prose :where(figure.shiki, figure.shiki pre, figure.shiki div:has(> button), figure.shiki button) {
+  border-radius: 0 !important;
+}

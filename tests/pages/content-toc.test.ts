@@ -10,6 +10,9 @@ it("links top-level compiled anchors without inventing slugs", () => {
   ] }));
   expect(html).toContain('href="#метрики-2"');
   expect(html).not.toContain('href="#details"');
+  const numberClasses = html.match(/<span aria-hidden="true" class="([^"]*)">01<\/span>/)?.[1].split(/\s+/);
+  expect(numberClasses).toContain("shrink-0");
+  expect(numberClasses).toContain("whitespace-nowrap");
   expect(html).toContain('aria-label="В этой статье"');
 });
 it("omits empty navigation", () => {

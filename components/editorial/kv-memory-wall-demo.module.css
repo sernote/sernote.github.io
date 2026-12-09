@@ -252,3 +252,11 @@
 .simLink:hover {
   text-decoration: underline;
 }
+
+@media (max-width: 639px), (pointer: coarse) {
+  .segBtn,
+  .pauseBtn {
+    min-height: 44px;
+    padding-inline: 0.75rem;
+  }
+}

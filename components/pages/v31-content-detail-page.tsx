@@ -105,9 +105,9 @@ export function V31ContentDetailPage({
             {updatedAt && updatedAt !== publishedAt ? <p>Обновлено <time dateTime={updatedAt}>{formatRussianDate(updatedAt)}</time></p> : null}
           </div>
           {facts.length ? (
-            <dl className="mt-6 grid gap-px border border-border bg-[var(--border)] sm:grid-cols-2">
-              {facts.map((fact) => (
-                <div key={fact.label} className="bg-background px-4 py-3">
+            <dl className={`mt-6 grid gap-px border border-border bg-[var(--border)] ${facts.length > 1 ? "sm:grid-cols-2" : ""}`}>
+              {facts.map((fact, index) => (
+                <div key={fact.label} className={`bg-background px-4 py-3 ${facts.length > 1 && facts.length % 2 === 1 && index === facts.length - 1 ? "sm:col-span-2" : ""}`}>
                   <dt className="font-mono text-[0.6875rem] uppercase tracking-[0.08em] text-muted-foreground">{fact.label}</dt>
                   <dd className="mt-1 text-base font-medium">
                     {fact.dateTime ? <time dateTime={fact.dateTime}>{fact.value}</time> : fact.value}

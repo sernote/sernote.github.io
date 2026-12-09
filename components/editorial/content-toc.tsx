@@ -5,9 +5,9 @@ function TocLinks({ headings, columns = false }: { headings: Toc; columns?: bool
     <ol className={`m-0 mt-3 grid list-none gap-x-8 p-0 ${columns ? "sm:grid-cols-2" : ""}`}>
       {headings.map((heading, index) => (
         <li key={heading.url} className="m-0 p-0">
-          <a href={heading.url} className="group inline-flex min-h-11 items-baseline gap-3 py-2 text-sm text-foreground hover:text-primary">
-            <span aria-hidden="true" className="font-mono text-[0.6875rem] text-muted-foreground group-hover:text-primary">{String(index + 1).padStart(2, "0")}</span>
-            {heading.title}
+          <a href={heading.url} className="group flex min-h-11 items-baseline gap-3 py-2 text-sm text-foreground hover:text-primary">
+            <span aria-hidden="true" className="w-5 shrink-0 whitespace-nowrap font-mono text-[0.6875rem] tabular-nums text-muted-foreground group-hover:text-primary">{String(index + 1).padStart(2, "0")}</span>
+            <span className="min-w-0">{heading.title}</span>
           </a>
         </li>
       ))}
