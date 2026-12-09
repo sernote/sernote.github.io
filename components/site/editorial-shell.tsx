@@ -1,3 +1,5 @@
+import { SearchTrigger } from "./site-search";
+import { ThemeToggle } from "./theme-toggle";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -36,7 +38,7 @@ export function EditorialShell({
             <span className="text-[0.95rem] font-semibold tracking-[-0.01em] text-foreground">
               {AUTHOR_PROFILE.name}
             </span>
-            <span className="hidden font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted-foreground lg:inline">
+            <span className="hidden font-mono text-[0.6875rem] uppercase tracking-[0.12em] text-muted-foreground xl:inline">
               {AUTHOR_PROFILE.role}
             </span>
           </Link>
@@ -53,6 +55,7 @@ export function EditorialShell({
                 </Link>
               ))}
             </nav>
+            <div className="flex items-center gap-2"><SearchTrigger /><ThemeToggle /></div>
             <a
               href={siteLinks.telegram}
               className="inline-flex min-h-10 items-center gap-1.5 border border-[var(--border-strong)] px-3.5 text-sm font-medium text-foreground transition-colors hover:border-primary hover:text-primary"

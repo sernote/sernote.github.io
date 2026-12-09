@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import imageKeys from "@/config/og-images.json";
 import { AUTHOR_PROFILE } from "@/lib/author-profile";
 import { getCanonicalUrl } from "@/lib/content-v3/registry";
 import type {
@@ -32,8 +33,9 @@ function absoluteUrl(locale: Locale, path: string) {
   return canonicalUrl(localizedPath(path, locale));
 }
 
+const availableImages = new Set(imageKeys);
 const OG_IMAGE = {
-  url: publicFileUrl("/og-image.png"),
+  url: publicFileUrl("/og-image-dark.png"),
   width: 1200,
   height: 630,
   alt: "Сергей Нотевский — production AI platforms"
@@ -42,7 +44,7 @@ const OG_IMAGE = {
 const V3_RU_MARKETING_PAGES = {
   home: {
     path: "/",
-    alternatePath: "/en",
+    alternatePath: null,
     title: "Сергей Нотевский — AI Platform Lead",
     description:
       "Личный сайт Сергея Нотевского: статьи, выступления, открытые проекты и практический справочник по production AI-платформам."
@@ -98,14 +100,14 @@ const V3_RU_MARKETING_PAGES = {
   },
   about: {
     path: "/about",
-    alternatePath: "/en/about",
+    alternatePath: null,
     title: "Обо мне — Сергей Нотевский",
     description:
       "Сергей Нотевский — AI Platform Lead в Битрикс24: инженерная практика и публичные материалы."
   },
   contact: {
     path: "/contact",
-    alternatePath: "/en/contact",
+    alternatePath: null,
     title: "Контакт — Сергей Нотевский",
     description:
       "Связаться с Сергеем Нотевским по вопросам архитектуры ИИ-платформ, выступлений и открытых проектов."
@@ -119,16 +121,21 @@ export function createPageMetadata({
   locale,
   path,
   alternatePath,
+  imageKey,
   title,
   description
 }: {
   locale: Locale;
   path: string;
+  imageKey?: string;
   alternatePath?: string | null;
   title: string;
   description: string;
 }): Metadata {
   const siteConfig = getSiteConfig(locale);
+  const image = imageKey && availableImages.has(imageKey)
+    ? { ...OG_IMAGE, url: publicFileUrl(`/og/${imageKey}.png`), alt: title }
+    : OG_IMAGE;
   const canonical = absoluteUrl(locale, path);
   const alternateLocale = locale === "ru" ? "en" : "ru";
   let alternateUrl: string | null = null;
@@ -150,6 +157,7 @@ export function createPageMetadata({
     title,
     description,
     alternates: {
+      types: { "application/rss+xml": [{ url: "/rss.xml", title: "Материалы Сергея Нотевского (RSS)" }] },
       canonical,
       ...(alternateUrl
         ? {
@@ -167,13 +175,13 @@ export function createPageMetadata({
       siteName: siteConfig.name,
       type: "website",
       locale: locale === "ru" ? "ru_RU" : "en_US",
-      images: [OG_IMAGE]
+      images: [image]
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [OG_IMAGE.url]
+      images: [image.url]
     }
   };
 }
@@ -204,6 +212,7 @@ export function articleMetadata(article: V3Article): Metadata {
   const unprefixedPath =
     article.locale === "en" ? canonicalPath.replace(/^\/en(?=\/|$)/, "") || "/" : canonicalPath;
   const baseMetadata = createPageMetadata({
+    imageKey: article.entityId,
     locale: article.locale,
     path: unprefixedPath,
     alternatePath: null,
@@ -247,6 +256,7 @@ function localEditorialMetadata(
       ? canonicalPath.replace(/^\/en(?=\/|$)/, "") || "/"
       : canonicalPath;
   const metadata = createPageMetadata({
+    imageKey: record.entityId,
     locale: record.locale,
     path: unprefixedPath,
     alternatePath: null,
@@ -293,6 +303,7 @@ export function referenceMetadata(record: V3Reference): Metadata {
       : canonicalPath;
   const title = `${record.title} — AI Platform`;
   const metadata = createPageMetadata({
+    imageKey: record.entityId,
     locale: record.locale,
     path: unprefixedPath,
     alternatePath: null,

@@ -1,3 +1,4 @@
+import { BlogFilterableList } from "@/components/editorial/blog-filterable-list";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -9,7 +10,6 @@ import { EditorialShell } from "@/components/site/editorial-shell";
 import { AUTHOR_PROFILE } from "@/lib/author-profile";
 import type {
   AboutViewModel,
-  BlogListItemViewModel,
   BlogViewModel,
   HomeViewModel,
   SelectedReading,
@@ -81,20 +81,18 @@ function HomeReading({ item }: { item: SelectedReading }) {
 }
 
 export function HomePageContent({ model }: { model: HomeViewModel }) {
-  const selected = model.readingPath?.find((step) => step.contentType === "article");
   const latest = model.featured.find((entry) => entry.surface === "blog");
-  const lead = selected ?? latest?.item;
-  const isCacheLead = lead?.entityId === "cache-locality-is-a-routing-problem";
+  const lead = latest?.item;
   const project = model.readingPath?.find((step) =>
     step.contentType === "project" && step.entityId === "audit-prompt-caching"
   );
-  const otherReading = (model.selected ?? []).filter((item) =>
+  const otherReading = (model.otherReading ?? []).filter((item) =>
     item.entityId !== lead?.entityId || item.contentType !== lead?.contentType
   );
   const hasReading = lead !== undefined || otherReading.length > 0;
   return (
     <EditorialShell currentPath="/">
-      <div className="mx-auto w-full max-w-[1024px] px-[19px] min-[441px]:px-[22px] min-[641px]:px-[25px] min-[761px]:px-9">
+      <div className={frameClassName}>
         <header className="blueprint-grid border-b border-border py-[27px] min-[641px]:pb-[34px] min-[641px]:pt-[37px]">
           <h1 className="text-[34px] font-semibold leading-[1.15] tracking-[-0.025em] min-[641px]:text-[44px] min-[641px]:tracking-[-0.03em]">{AUTHOR_PROFILE.name}</h1>
           <p className="mt-3 flex items-center gap-3 text-[15px] leading-6 text-primary">
@@ -103,7 +101,7 @@ export function HomePageContent({ model }: { model: HomeViewModel }) {
           </p>
           <p className="mt-[15px] max-w-[660px] text-lg leading-[1.6] text-foreground/80">Здесь разбираю, как работают модели под нагрузкой, где теряется время и из чего складывается стоимость.</p>
         </header>
-        <div className={`grid items-start gap-[31px] pb-[30px] pt-[25px] min-[641px]:gap-[27px] min-[641px]:pb-10 min-[641px]:pt-8 min-[761px]:gap-[46px] ${hasReading ? "min-[641px]:grid-cols-[minmax(0,1.48fr)_minmax(235px,1fr)] min-[761px]:grid-cols-[minmax(0,1.72fr)_minmax(265px,1fr)]" : ""}`}>
+        <div className={`grid items-start gap-[31px] pb-[30px] pt-[25px] min-[641px]:gap-[27px] min-[641px]:pb-10 min-[641px]:pt-8 ${hasReading ? "lg:grid-cols-[minmax(0,1.65fr)_minmax(300px,0.95fr)] lg:gap-16" : ""}`}>
           {hasReading ? (
             <section aria-labelledby="home-articles-heading" className="min-w-0">
               <h2 id="home-articles-heading" className="section-kicker">Статьи</h2>
@@ -112,25 +110,26 @@ export function HomePageContent({ model }: { model: HomeViewModel }) {
                   <article className="border-b border-border pb-6 pt-[19px] last:border-0 last:pb-0">
                     <p className="mb-3 flex items-center gap-2.5 text-[13px] font-medium leading-5 text-primary">
                       <span aria-hidden="true" className="status-dot" />
-                      {isCacheLead ? "Кэш и маршрутизация" : latest?.label}
+                      {latest?.label}
                     </p>
                     <h3 className="text-[27px] font-medium leading-[1.2] tracking-[-0.9px] [text-wrap:pretty] min-[761px]:text-[30px]">
                       <Link href={lead.href} className="block min-h-11 underline-offset-4 hover:text-primary hover:underline">{lead.title}</Link>
                     </h3>
-                    <p className="mt-2.5 text-lg leading-[1.6] text-foreground/80">{isCacheLead ? "Почему запросу иногда выгоднее пересчитать префикс, чем ждать реплику с готовым кэшем." : lead.description}</p>
-                    <EditorialLink href={lead.href} className="mt-2 min-h-11 text-[15px]">{isCacheLead ? "Читать разбор" : selected?.action ?? (latest?.label === "Заметка" ? "Читать заметку" : "Читать статью")}</EditorialLink>
+                    <p className="mt-2.5 text-lg leading-[1.6] text-foreground/80">{lead.description}</p>
+                    <EditorialLink href={lead.href} className="mt-4 min-h-11 bg-primary px-4 text-primary-foreground hover:no-underline hover:bg-primary/90">{latest?.label === "Заметка" ? "Читать заметку" : "Читать разбор"}</EditorialLink>
                   </article>
                 ) : null}
-                {otherReading.map((item) => <HomeReading key={item.entityId} item={item} />)}
+                {otherReading.slice(0, 4).map((item) => <HomeReading key={item.entityId} item={item} />)}
               </div>
+              <EditorialLink href="/blog" className="mt-6">Все статьи</EditorialLink>
             </section>
           ) : null}
           <aside aria-label="Хэндбук и открытые проекты" className="grid min-w-0 gap-[25px] min-[441px]:max-[640px]:grid-cols-2 min-[641px]:gap-0">
             <section aria-labelledby="home-handbook-heading" className="panel p-5 min-[761px]:p-6">
               <p className="section-kicker mb-3" data-rule="none"><span data-kicker-index="">AI</span>Хэндбук</p>
               <h2 id="home-handbook-heading" className="text-[25px] font-medium leading-[1.25] tracking-[-0.6px]">Как устроена AI‑платформа</h2>
-              <p className="mt-[13px] text-[17px] leading-[1.6] text-foreground/80">Исполнение моделей, кэш и выбор реплики.</p>
-              <EditorialLink href="/ai-platform/map" className="mb-[15px] mt-[19px] flex min-h-11 justify-between bg-primary px-3.5 py-2.5 text-[15px] text-primary-foreground hover:bg-[#a6c9ff] hover:no-underline">Карта платформы</EditorialLink>
+              <p className="mt-[13px] text-[17px] leading-[1.6] text-foreground/80">Первый открытый раздел — Inference Plane: исполнение моделей и кэш. Остальные разделы в планах.</p>
+              <EditorialLink href="/ai-platform/map" className="mb-[15px] mt-[19px] flex min-h-11 justify-between border border-[var(--border-strong)] hover:border-primary hover:text-primary px-3.5 py-2.5 text-[15px] hover:no-underline">Карта платформы</EditorialLink>
               {(model.handbookLinks?.length ?? 0) > 0 ? (
                 <ul className="m-0 list-none p-0">
                   {model.handbookLinks?.map((item) => (
@@ -161,36 +160,6 @@ export function HomePageContent({ model }: { model: HomeViewModel }) {
   );
 }
 
-function BlogEntry({ item }: { item: BlogListItemViewModel }) {
-  const isArticle = item.editorialFormat === "article";
-  return (
-    <article className={`grid gap-3 border-b border-border md:grid-cols-[11rem_minmax(0,1fr)] md:gap-10 ${isArticle ? "py-10 md:py-12" : "py-7 md:py-8"}`}>
-      <p className="flex gap-2 font-mono text-xs uppercase leading-5 tracking-[0.08em] text-muted-foreground md:flex-col md:gap-1 md:pt-2">
-        <span className={isArticle ? "text-primary" : undefined}>{isArticle ? "Статья" : "Короткая заметка"}</span>
-        <span aria-hidden="true" className="md:hidden">·</span>
-        <span>{item.publishedLabel}</span>
-      </p>
-      <div className="min-w-0">
-        <h3
-          className={
-            isArticle
-              ? "max-w-4xl text-[1.75rem] font-semibold leading-[1.12] tracking-[-0.035em] md:text-[2.25rem]"
-              : "max-w-3xl text-[1.35rem] font-semibold leading-[1.2] tracking-[-0.025em] md:text-[1.6rem]"
-          }
-        >
-          <Link href={item.href} className="hover:text-primary">{item.title}</Link>
-        </h3>
-        <p className={`mt-4 max-w-[48rem] text-base leading-7 text-muted-foreground ${isArticle ? "md:text-lg md:leading-8" : ""}`}>
-          {item.description}
-        </p>
-        <EditorialLink href={item.href} className="mt-3 min-h-11">
-          {isArticle ? "Читать статью" : "Читать заметку"}
-        </EditorialLink>
-      </div>
-    </article>
-  );
-}
-
 export function BlogPageContent({ model }: { model: BlogViewModel }) {
   return (
     <EditorialShell currentPath="/blog">
@@ -204,9 +173,7 @@ export function BlogPageContent({ model }: { model: BlogViewModel }) {
         <SelectedReadingCards items={model.selected ?? []} />
         <section aria-labelledby="blog-archive-heading" className="pt-10 md:pt-12">
           <h2 id="blog-archive-heading" className="scroll-mt-28 text-2xl font-semibold tracking-[-0.03em] md:text-[1.75rem]">Все тексты на сайте</h2>
-          {model.items.map((item) => (
-            <BlogEntry key={item.entityId} item={item} />
-          ))}
+          <BlogFilterableList items={model.items} />
         </section>
         <div className="mt-12 flex flex-col gap-4 border border-border bg-[var(--surface-subtle)] px-5 py-6 md:flex-row md:items-center md:justify-between md:px-8">
           <p className="max-w-2xl text-base leading-7 text-muted-foreground">Новые тексты и короткие заметки — в Telegram. Статьи с сайта можно читать через RSS.</p>

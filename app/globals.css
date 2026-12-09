@@ -25,12 +25,7 @@
   --font-mono: var(--font-mono);
 }
 
-/*
- * Graphite field-manual palette (visual refresh, 30 Sep 2026).
- * The site is dark-only: the Russian root layout forces `dark` on <html>, so
- * page, portaled dialogs and Fumadocs prose/code all resolve the same tokens.
- */
-:root {
+:root, html.dark {
   color-scheme: dark;
   --background: #0b0d10;
   --surface-subtle: #101318;
@@ -58,8 +53,34 @@
   --font-mono: "SFMono-Regular", "JetBrains Mono", "Roboto Mono", Consolas, monospace;
 }
 
+html.light {
+  color-scheme: light;
+  --background: #f6f7f9;
+  --foreground: #12171e;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --primary: #1d5bbf;
+  --secondary: var(--muted);
+  --muted: #e9edf3;
+  --accent: #e5effc;
+  --destructive: #c43b2b;
+  --border: rgb(18 23 30 / 0.12);
+  --input: var(--border-strong);
+  --ring: var(--primary);
+  --surface-subtle: #eef1f5;
+  --surface-raised: #ffffff;
+  --primary-foreground: #ffffff;
+  --muted-foreground: #505b69;
+  --border-strong: rgb(18 23 30 / 0.22);
+  --accent-foreground: #123c82;
+  --grid-line: rgb(29 91 191 / 0.06);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+}
+
 /* Map Fumadocs (prose, code blocks, callouts) onto the same palette. */
-html.dark {
+html.light, html.dark {
   --color-fd-background: var(--background);
   --color-fd-foreground: var(--foreground);
   --color-fd-muted: var(--muted);
@@ -99,7 +120,7 @@ body {
   color: var(--foreground);
 }
 
-#nd-docs-layout {
+html.dark #nd-docs-layout {
   color-scheme: dark;
   --background: #050608;
   --foreground: #f4f7f8;
@@ -311,7 +332,7 @@ a {
     top: 0;
     z-index: 40;
     border-bottom: 1px solid var(--border);
-    background: rgb(11 13 16 / 0.86);
+    background: color-mix(in srgb, var(--background) 86%, transparent);
     backdrop-filter: saturate(140%) blur(12px);
   }
 
@@ -391,4 +412,23 @@ a {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.mdx-table-scroll table {
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+}
+
+.mdx-table-scroll :where(th, td) {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.mdx-table-scroll td {
+  font-variant-numeric: tabular-nums;
+}
+
+.editorial-shell .prose :where(figure.shiki, figure.shiki pre, figure.shiki div:has(> button), figure.shiki button) {
+  border-radius: 0 !important;
 }

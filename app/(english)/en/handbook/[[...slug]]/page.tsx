@@ -90,7 +90,7 @@ export default async function HandbookPage({ params }: { params: Promise<{ slug?
         <MDX
           components={getMDXComponents({
             a: createRelativeLink(source, page)
-          })}
+          }, "en")}
         />
       </DocsBody>
     </DocsPage>

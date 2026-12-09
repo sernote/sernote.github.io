@@ -1,5 +1,11 @@
 # Status
 
+Wave 2 review fixes passed verification. The English archives preserve punctuation and highlighted token spacing. The default social card uses a fresh URL, and tests cover all 23 manifest images and the article image URL. Verification passed with 447 tests, 8 skipped, 123 generated pages, 46 export integration checks and both route audits.
+
+Wave 2 is ready for review. The verified export contains 23 editorial preview cards, Russian 404 pages, site icons and RSS discovery on live pages. CSS fell from 206,023 to 132,275 bytes. Full verification passed with 424 unit tests, 8 skipped, 46 export integration checks and both route audits.
+
+Wave 1 review fixes are ready for inspection. MDX tables now have localized, keyboard-focusable scroll regions and intrinsic sizing. Code-block actions use square corners. Locale rendering and TOC marker classes have regression coverage. Lint and typecheck passed, 424 tests passed and 8 were skipped. The static build generated 123 pages.
+
 Publication repair prepared for review, 30 September 2026: the failed Pages run on `ffc7f9d` exposed a generation race, not a content or design error. `next typegen` can exit while Fumadocs is rewriting `.source/server.ts`, leaving the file empty after the earlier successful generation. `pnpm typecheck` now regenerates MDX after Next's route types and before TypeScript. A deterministic integration regression reproduces the interrupted write and fails with TS2306 on the old command order. A read-only pull-request workflow runs the existing full `pnpm verify` before publication. Local validation on Node 22.23.3 / pnpm 10.19.0 passed lint, typecheck, 420 tests, the 118-page build, 46 export integration checks and both export audits (113 routes). No site content, styling, dependencies or deployment settings changed. Merge and publication remain pending approval.
 
 Prepared for pull-request review, 30 September 2026: graphite visual refresh on `codex/graphite-visual-refresh`, based on current main (`beba14d`). Porch `claude-b`, `claude-opus-5-5`, high implemented the visual work and reconciled it with newer main changes. Home retains its compact article column and handbook/project sidebar; the author name is reduced from the rejected 52–120 px treatment to 34/44 px on Home and About. Current content, article series, bylines, reader paths and source wording remain intact. Final `corepack pnpm verify` passed: lint, typecheck, 419 tests, 118-page production build, 46 export integration checks and both audits (113 routes). Browser acceptance: 11 routes × 4 widths, no horizontal overflow; menu open/Escape/focus restoration/keyboard/link navigation, responsive reference contents and cache-example presets/reset verified. The previous interaction-check limitation is resolved. Evidence: `.agent/VISUAL_REFRESH_2026-09-30.md` and `.agent/visual-refresh-2026-09-30/`. Original user drafts are untouched and excluded. No merge or deployment.
@@ -503,3 +509,11 @@ V3.1 was released to GitHub Pages on 2 August 2026. The live site now uses the a
 ## Blockers
 
 None.
+
+## Wave 3 · 10 December 2026
+
+Aligned the homepage grid and promoted the latest native article. Added client-side site search, archive filters, reading time, a desktop contents rail, chronological article links and a persistent light theme. Headless Chrome exercised the exported desktop and mobile controls. Full verification and review evidence are in the Wave 3 handoff.
+
+The Wave 3 review fixes are applied. The exported homepage shows the 8 and 7 December articles immediately after the lead. Search, archive filters, header controls, reading time and the contents rail were updated. Full verification passed with 447 unit tests passing, 8 skipped and 46 export integration tests passing.
+
+Final browser QA fixes aligned the search list with the bottom border of its input and numbered the desktop article contents rail. Chrome measured zero overlap on the exported homepage. Full verification passed with 447 unit tests passing, 8 skipped and 46 export integration tests passing.

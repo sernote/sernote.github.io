@@ -68,7 +68,7 @@
 }
 
 .segBtnDanger {
-  background: rgb(255 138 122 / 0.16);
+  background: color-mix(in srgb, var(--destructive) 16%, transparent);
   color: var(--destructive);
 }
 
@@ -104,7 +104,7 @@
 }
 
 .scanline {
-  stroke: rgb(232 236 240 / 0.35);
+  stroke: color-mix(in srgb, var(--foreground) 35%, transparent);
   stroke-width: 1.25;
   animation: sweepX 9s linear infinite;
 }
@@ -205,4 +205,12 @@
 
 .simLink:hover {
   text-decoration: underline;
+}
+
+@media (max-width: 639px), (pointer: coarse) {
+  .segBtn,
+  .pauseBtn {
+    min-height: 44px;
+    padding-inline: 0.75rem;
+  }
 }
