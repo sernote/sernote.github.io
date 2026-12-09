@@ -17,7 +17,7 @@ const CommandInput = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Input>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
 >(({ className, ...props }, ref) => (
-  <div className="flex items-center border-b px-3">
+  <div className="flex shrink-0 items-center border-b px-3">
     <CommandPrimitive.Input
       ref={ref}
       className={cn("flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground", className)}
@@ -31,7 +31,7 @@ const CommandList = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.List>,
   React.ComponentPropsWithoutRef<typeof CommandPrimitive.List>
 >(({ className, ...props }, ref) => (
-  <CommandPrimitive.List ref={ref} className={cn("max-h-80 overflow-y-auto overflow-x-hidden", className)} {...props} />
+  <CommandPrimitive.List ref={ref} className={cn("min-h-0 max-h-80 overflow-y-auto overflow-x-hidden", className)} {...props} />
 ));
 CommandList.displayName = CommandPrimitive.List.displayName;
 

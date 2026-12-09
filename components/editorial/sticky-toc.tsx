@@ -27,6 +27,11 @@ export function StickyToc({ headings }: { headings: ContentToc }) {
   }, [headings]);
   return <nav aria-label="Содержание статьи" className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] self-start overflow-auto border-l border-border pl-5 xl:block">
     <p className="section-kicker">Содержание</p>
-    {headings.map(h => <a key={h.url} href={h.url} aria-current={active === h.url ? "location" : undefined} className="block py-2 text-sm text-muted-foreground hover:text-primary aria-[current=location]:text-primary">{h.title}</a>)}
+    {headings.map((heading, index) => (
+      <a key={heading.url} href={heading.url} aria-current={active === heading.url ? "location" : undefined} className="group flex items-baseline gap-2.5 py-2 text-sm text-muted-foreground hover:text-primary aria-[current=location]:text-primary">
+        <span aria-hidden="true" className="w-5 shrink-0 whitespace-nowrap font-mono text-[0.6875rem] tabular-nums text-muted-foreground group-hover:text-primary">{String(index + 1).padStart(2, "0")}</span>
+        <span className="min-w-0">{heading.title}</span>
+      </a>
+    ))}
   </nav>;
 }

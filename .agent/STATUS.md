@@ -515,3 +515,5 @@ None.
 Aligned the homepage grid and promoted the latest native article. Added client-side site search, archive filters, reading time, a desktop contents rail, chronological article links and a persistent light theme. Headless Chrome exercised the exported desktop and mobile controls. Full verification and review evidence are in the Wave 3 handoff.
 
 The Wave 3 review fixes are applied. The exported homepage shows the 8 and 7 December articles immediately after the lead. Search, archive filters, header controls, reading time and the contents rail were updated. Full verification passed with 447 unit tests passing, 8 skipped and 46 export integration tests passing.
+
+Final browser QA fixes aligned the search list with the bottom border of its input and numbered the desktop article contents rail. Chrome measured zero overlap on the exported homepage. Full verification passed with 447 unit tests passing, 8 skipped and 46 export integration tests passing.

@@ -32,7 +32,7 @@ export function SiteSearch({ entries, children }: { entries: ReturnType<typeof g
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent aria-describedby={undefined} onCloseAutoFocus={e => { e.preventDefault(); previousFocus.current?.focus(); }} className="rounded-none border-[var(--border-strong)] bg-card">
         <DialogTitle>Поиск по сайту</DialogTitle>
-        <Command label="Поиск по сайту" className="rounded-none bg-card">
+        <Command label="Поиск по сайту" className="h-auto rounded-none bg-card">
           <CommandInput className="rounded-none" placeholder="Название или тема" />
           <CommandList><CommandEmpty>Ничего не найдено</CommandEmpty>
             {entries.map(item => <CommandItem key={item.href} value={item.href} keywords={[item.title,item.description,item.category,...item.topics]} className="flex-col items-start rounded-none" onSelect={() => window.location.assign(item.href)}>
