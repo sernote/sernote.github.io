@@ -139,7 +139,7 @@ export function KvMemoryWallDemo() {
                       y1={targetY - 7}
                       x2="346"
                       y2={targetY + 7}
-                      stroke="#ff8a7a"
+                      stroke="var(--destructive)"
                       strokeOpacity="0.45"
                       strokeWidth="2"
                       strokeLinecap="round"
@@ -149,7 +149,7 @@ export function KvMemoryWallDemo() {
                       y1={targetY - 7}
                       x2="352"
                       y2={targetY + 7}
-                      stroke="#ff8a7a"
+                      stroke="var(--destructive)"
                       strokeOpacity="0.72"
                       strokeWidth="2"
                       strokeLinecap="round"
@@ -159,7 +159,7 @@ export function KvMemoryWallDemo() {
                       y1={targetY - 7}
                       x2="358"
                       y2={targetY + 7}
-                      stroke="#ff8a7a"
+                      stroke="var(--destructive)"
                       strokeWidth="2"
                       strokeLinecap="round"
                       className={styles.kvPulse}
@@ -177,14 +177,14 @@ export function KvMemoryWallDemo() {
               width="116"
               height="66"
               rx="4"
-              fill="#141920"
-              stroke="rgb(200 214 232 / 0.2)"
+              fill="var(--surface-raised)"
+              stroke="color-mix(in srgb, var(--foreground) 20%, transparent)"
               strokeWidth="1"
             />
             <text
               x="12"
               y="24"
-              fill="#e8ecf0"
+              fill="var(--foreground)"
               fontSize="12"
               fontWeight="600"
               fontFamily="var(--font-sans)"
@@ -194,7 +194,7 @@ export function KvMemoryWallDemo() {
             <text
               x="12"
               y="41"
-              fill="#9ba5b0"
+              fill="var(--muted-foreground)"
               fontSize="9"
               fontFamily="var(--font-mono)"
             >
@@ -203,7 +203,7 @@ export function KvMemoryWallDemo() {
             <text
               x="12"
               y="55"
-              fill={data.isKvBound ? "#ff8a7a" : "#86b6ff"}
+              fill={data.isKvBound ? "var(--destructive)" : "var(--primary)"}
               fontSize="10"
               fontFamily="var(--font-mono)"
             >
@@ -217,14 +217,14 @@ export function KvMemoryWallDemo() {
               width="118"
               height="66"
               rx="4"
-              fill="#141920"
-              stroke="rgb(200 214 232 / 0.2)"
+              fill="var(--surface-raised)"
+              stroke="color-mix(in srgb, var(--foreground) 20%, transparent)"
               strokeWidth="1"
             />
             <text
               x="12"
               y="24"
-              fill="#e8ecf0"
+              fill="var(--foreground)"
               fontSize="12"
               fontWeight="600"
               fontFamily="var(--font-sans)"
@@ -234,7 +234,7 @@ export function KvMemoryWallDemo() {
             <text
               x="12"
               y="41"
-              fill="#9ba5b0"
+              fill="var(--muted-foreground)"
               fontSize="9"
               fontFamily="var(--font-mono)"
             >
@@ -243,7 +243,7 @@ export function KvMemoryWallDemo() {
             <text
               x="12"
               y="55"
-              fill="#86b6ff"
+              fill="var(--primary)"
               fontSize="10"
               fontFamily="var(--font-mono)"
             >
@@ -257,7 +257,7 @@ export function KvMemoryWallDemo() {
               x="352"
               y="250"
               textAnchor="middle"
-              fill="#ff8a7a"
+              fill="var(--destructive)"
               fontSize="9.5"
               fontFamily="var(--font-mono)"
             >
@@ -279,14 +279,14 @@ export function KvMemoryWallDemo() {
                   width="290"
                   height="66"
                   rx="4"
-                  fill="#141920"
-                  stroke={data.isKvBound ? "rgb(255 138 122 / 0.45)" : "rgb(200 214 232 / 0.2)"}
+                  fill="var(--surface-raised)"
+                  stroke={data.isKvBound ? "color-mix(in srgb, var(--destructive) 45%, transparent)" : "color-mix(in srgb, var(--foreground) 20%, transparent)"}
                   strokeWidth="1"
                 />
                 <text
                   x="12"
                   y="19"
-                  fill="#e8ecf0"
+                  fill="var(--foreground)"
                   fontSize="11.5"
                   fontWeight="600"
                   fontFamily="var(--font-mono)"
@@ -296,7 +296,7 @@ export function KvMemoryWallDemo() {
                 <text
                   x="70"
                   y="19"
-                  fill="#9ba5b0"
+                  fill="var(--muted-foreground)"
                   fontSize="10"
                   fontFamily="var(--font-mono)"
                 >
@@ -306,7 +306,7 @@ export function KvMemoryWallDemo() {
                   x="278"
                   y="19"
                   textAnchor="end"
-                  fill={data.isKvBound ? "#ff8a7a" : "#86b6ff"}
+                  fill={data.isKvBound ? "var(--destructive)" : "var(--primary)"}
                   fontSize="9.5"
                   fontFamily="var(--font-mono)"
                 >
@@ -314,36 +314,36 @@ export function KvMemoryWallDemo() {
                 </text>
 
                 {/* Row 1: Decode slots */}
-                <text x="12" y="34" fill="#9ba5b0" fontSize="9.5" fontFamily="var(--font-mono)">
+                <text x="12" y="34" fill="var(--muted-foreground)" fontSize="9.5" fontFamily="var(--font-mono)">
                   Слоты
                 </text>
-                <rect x="70" y="27" width={barMax} height="6" rx="2" fill="rgb(200 214 232 / 0.08)" />
+                <rect x="70" y="27" width={barMax} height="6" rx="2" fill="color-mix(in srgb, var(--foreground) 8%, transparent)" />
                 <rect
                   x="70"
                   y="27"
                   width={slotW}
                   height="6"
                   rx="2"
-                  fill={data.isKvBound ? "rgb(155 165 176 / 0.55)" : "#86b6ff"}
+                  fill={data.isKvBound ? "color-mix(in srgb, var(--muted-foreground) 55%, transparent)" : "var(--primary)"}
                 />
-                <text x="278" y="34" textAnchor="end" fill="#e8ecf0" fontSize="9.5" fontFamily="var(--font-mono)">
+                <text x="278" y="34" textAnchor="end" fill="var(--foreground)" fontSize="9.5" fontFamily="var(--font-mono)">
                   {node.slot.toFixed(0)} %
                 </text>
 
                 {/* Row 2: Prefill */}
-                <text x="12" y="47" fill="#9ba5b0" fontSize="9.5" fontFamily="var(--font-mono)">
+                <text x="12" y="47" fill="var(--muted-foreground)" fontSize="9.5" fontFamily="var(--font-mono)">
                   Prefill
                 </text>
-                <rect x="70" y="40" width={barMax} height="6" rx="2" fill="rgb(200 214 232 / 0.08)" />
+                <rect x="70" y="40" width={barMax} height="6" rx="2" fill="color-mix(in srgb, var(--foreground) 8%, transparent)" />
                 <rect
                   x="70"
                   y="40"
                   width={prefillW}
                   height="6"
                   rx="2"
-                  fill="rgb(134 182 255 / 0.5)"
+                  fill="color-mix(in srgb, var(--primary) 50%, transparent)"
                 />
-                <text x="278" y="47" textAnchor="end" fill="#9ba5b0" fontSize="9.5" fontFamily="var(--font-mono)">
+                <text x="278" y="47" textAnchor="end" fill="var(--muted-foreground)" fontSize="9.5" fontFamily="var(--font-mono)">
                   {node.prefill.toFixed(0)} %
                 </text>
 
@@ -351,27 +351,27 @@ export function KvMemoryWallDemo() {
                 <text
                   x="12"
                   y="60"
-                  fill={data.isKvBound ? "#ff8a7a" : "#9ba5b0"}
+                  fill={data.isKvBound ? "var(--destructive)" : "var(--muted-foreground)"}
                   fontSize="9.5"
                   fontFamily="var(--font-mono)"
                 >
                   {data.isKvBound ? "KV-пул" : "Загрузка"}
                 </text>
-                <rect x="70" y="53" width={barMax} height="6" rx="2" fill="rgb(200 214 232 / 0.08)" />
+                <rect x="70" y="53" width={barMax} height="6" rx="2" fill="color-mix(in srgb, var(--foreground) 8%, transparent)" />
                 <rect
                   x="70"
                   y="53"
                   width={loadW}
                   height="6"
                   rx="2"
-                  fill={data.isKvBound ? "#ff8a7a" : "#86b6ff"}
+                  fill={data.isKvBound ? "var(--destructive)" : "var(--primary)"}
                   className={data.isKvBound ? styles.kvPulse : undefined}
                 />
                 <text
                   x="278"
                   y="60"
                   textAnchor="end"
-                  fill={data.isKvBound ? "#ff8a7a" : "#e8ecf0"}
+                  fill={data.isKvBound ? "var(--destructive)" : "var(--foreground)"}
                   fontSize="9.5"
                   fontWeight={data.isKvBound ? "600" : "400"}
                   fontFamily="var(--font-mono)"

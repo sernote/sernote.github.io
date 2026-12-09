@@ -1,6 +1,8 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
+import { SearchTrigger } from "./site-search";
+import { ThemeToggle } from "./theme-toggle";
 import Link from "next/link";
 import { useRef, useState } from "react";
 
@@ -59,6 +61,7 @@ export function MobileNavigation({ currentPath, contactHref }: MobileNavigationP
           <Dialog.Description className="sr-only">
             Основные разделы сайта и Telegram-канал автора.
           </Dialog.Description>
+            <div className="flex items-center gap-2"><SearchTrigger /><ThemeToggle /></div>
 
           <p className="section-kicker mt-8" aria-hidden="true">Разделы</p>
           <nav aria-label="Мобильная навигация" className="mt-3 flex flex-col border-t border-border">

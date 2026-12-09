@@ -177,7 +177,7 @@ describe("v3.1 personal pages", () => {
     const html = renderToStaticMarkup(createElement(HomePageContent, {
       model: {
         ...homeModel,
-        selected,
+        otherReading: selected,
         readingPath: [
           { ...lead, action: "Читать разбор", outcome: "Понять механизм" },
           { ...listItem("example", "Пример", "/ai-platform/components/prefix-cache#experiment"), contentType: "platform-component", action: "Изменить условия", outcome: "Сравнить варианты" },
@@ -188,10 +188,10 @@ describe("v3.1 personal pages", () => {
     const aside = html.match(/<aside[^>]*aria-label="Хэндбук и открытые проекты"[\s\S]*?<\/aside>/)?.[0] ?? "";
     const articles = html.match(/<section[^>]*aria-labelledby="home-articles-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
 
-    expect(count(html, />Главный разбор</g)).toBe(1);
-    expect(articles).toContain("Кэш и маршрутизация");
-    expect(articles).toContain("Почему запросу иногда выгоднее пересчитать префикс");
-    expect(articles).toContain("Читать разбор");
+    expect(articles).toContain(homeModel.featured[0].item.title);
+    expect(articles).toContain("Все статьи");
+    expect(articles).toContain(homeModel.featured[0].item.description);
+    expect(articles).toContain("Читать заметку");
     expect(count(articles, /<article\b/g)).toBe(4);
     expect(aside).not.toContain(`href="${lead.href}"`);
     expect(aside).toContain('href="/ai-platform/components/prefix-cache"');
@@ -212,7 +212,7 @@ describe("v3.1 personal pages", () => {
 
   it("does not repeat the fallback lead as another reading choice", () => {
     const html = renderToStaticMarkup(createElement(HomePageContent, {
-      model: { ...homeModel, selected: [{
+      model: { ...homeModel, otherReading: [{
         ...homeModel.featured[0].item,
         label: "Выбранный текст", reason: "Разбор", sourceName: null
       }] }
@@ -223,7 +223,7 @@ describe("v3.1 personal pages", () => {
 
   it("keeps navigation useful when no articles or optional handbook chapters are eligible", () => {
     const html = renderToStaticMarkup(createElement(HomePageContent, {
-      model: { ...homeModel, featured: [], selected: [], readingPath: [], handbookLinks: [] }
+      model: { ...homeModel, featured: [], otherReading: [], readingPath: [], handbookLinks: [] }
     }));
 
     expect(html).not.toContain('aria-labelledby="home-articles-heading"');
@@ -243,8 +243,8 @@ describe("v3.1 personal pages", () => {
     expect(html).toContain("Читать заметку");
     expect(html).toContain("ИИ-платформа начинается не с GPU");
     expect(html).toContain("Workload shape важнее названия модели");
-    expect(html).not.toContain("Фильтр");
-    expect(html).not.toContain("Поиск");
+    expect(html).toContain("Фильтр");
+    expect(html).toContain("Поиск");
     for (const item of blogModel.items) {
       expect(html).toMatch(new RegExp(`<h3[^>]*>\\s*<a[^>]*href="${item.href}"[^>]*>${item.title}</a>`));
     }

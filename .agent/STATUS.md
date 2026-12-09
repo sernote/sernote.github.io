@@ -509,3 +509,9 @@ V3.1 was released to GitHub Pages on 2 August 2026. The live site now uses the a
 ## Blockers
 
 None.
+
+## Wave 3 · 10 December 2026
+
+Aligned the homepage grid and promoted the latest native article. Added client-side site search, archive filters, reading time, a desktop contents rail, chronological article links and a persistent light theme. Headless Chrome exercised the exported desktop and mobile controls. Full verification and review evidence are in the Wave 3 handoff.
+
+The Wave 3 review fixes are applied. The exported homepage shows the 8 and 7 December articles immediately after the lead. Search, archive filters, header controls, reading time and the contents rail were updated. Full verification passed with 447 unit tests passing, 8 skipped and 46 export integration tests passing.

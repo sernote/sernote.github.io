@@ -29,6 +29,7 @@ export type SelectedReading = V3ListItemViewModel & Readonly<{
 
 export type HomeViewModel = Readonly<{
   readingPath?: readonly ReadingStep[];
+  otherReading?: readonly SelectedReading[];
   selected?: readonly SelectedReading[];
   handbookLinks?: readonly V3ListItemViewModel[];
   entrances: readonly Readonly<{
@@ -489,18 +490,14 @@ function belongsToHomeSurface(record: V3SourceItem, surface: HomeSurface): boole
   );
 }
 
-function selectLatestHomeItem(source: V3Source, surface: HomeSurface): V3SourceItem | null {
-  const candidates = source
-    .listFeatured(undefined, "ru")
+function homeCandidates(source: V3Source, surface: HomeSurface) {
+  return (surface === "blog" ? source.listPublic("article", "ru") : source.listFeatured(undefined, "ru"))
     .filter(
       (record): record is V3SourceItem & { publishedAt: string } =>
         record.publishedAt !== null && belongsToHomeSurface(record, surface) &&
-        findEligibleFeatured(source, record.type, record.entityId) !== null
+        (surface === "blog" ? record.publicationStatus === "published" && record.reviewStatus !== "stale" : findEligibleFeatured(source, record.type, record.entityId) !== null)
     )
     .sort((left, right) => right.publishedAt.localeCompare(left.publishedAt));
-  const latest = candidates[0];
-
-  return latest ?? null;
 }
 
 function homeItemLabel(record: V3SourceItem, surface: HomeSurface): string {
@@ -531,9 +528,10 @@ export function getCacheReadingPath(source: V3Source): readonly ReadingStep[] {
 }
 
 export function getHomeViewModel(source: V3Source): HomeViewModel {
+  const blog = homeCandidates(source, "blog");
   const featured: HomeViewModel["featured"] = Object.freeze(
     (["blog", "materials", "ai-platform"] as const).flatMap((surface) => {
-      const item = selectLatestHomeItem(source, surface);
+      const item = (surface === "blog" ? blog : homeCandidates(source, surface))[0] ?? null;
       if (item === null) return [];
       return [Object.freeze({
         surface,
@@ -547,6 +545,13 @@ export function getHomeViewModel(source: V3Source): HomeViewModel {
     entrances: HOME_ENTRANCES,
     featured,
     readingPath: getCacheReadingPath(source),
+    otherReading: blog.slice(1, 5).map(record => ({
+      ...normalizeListItem(record),
+      label: homeItemLabel(record, "blog"),
+      reason: record.description,
+      sourceName: null,
+      publishedLabel: formatRussianDate(record.publishedAt)
+    })),
     selected: selectReadings(source, HOME_SELECTED_READINGS),
     handbookLinks: Object.freeze(([
       ["platform-area", "inference-plane", "Исполнение моделей"],

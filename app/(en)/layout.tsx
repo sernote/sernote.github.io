@@ -1,3 +1,6 @@
+import { SiteSearch } from "@/components/site/site-search";
+import { getSearchIndex } from "@/lib/content-v3/search-index";
+import { v3Source } from "@/lib/content-v3/source";
 import "../globals.css";
 import "@fontsource-variable/onest";
 
@@ -31,7 +34,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "dark",
+  colorScheme: "dark light",
   themeColor: "#0b0d10"
 };
 
@@ -39,8 +42,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ru" className="dark" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col antialiased">
-        <RootProvider theme={{ defaultTheme: "dark", enableSystem: false, forcedTheme: "dark" }}>
-          {children}
+        <RootProvider search={{ enabled: false }} theme={{ defaultTheme: "dark", enableSystem: false, attribute: "class" }}>
+          <SiteSearch entries={getSearchIndex(v3Source)}>{children}</SiteSearch>
         </RootProvider>
       </body>
     </html>

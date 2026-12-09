@@ -199,10 +199,10 @@ export function RetryStormDemo() {
             y1="21"
             x2="60"
             y2="21"
-            stroke={data.isStorm ? "#ff8a7a" : "#86b6ff"}
+            stroke={data.isStorm ? "var(--destructive)" : "var(--primary)"}
             strokeWidth="2"
           />
-          <text x="66" y="24.5" fill="#e8ecf0" fontSize="10" fontFamily="var(--font-mono)">
+          <text x="66" y="24.5" fill="var(--foreground)" fontSize="10" fontFamily="var(--font-mono)">
             Загрузка слотов
           </text>
 
@@ -211,11 +211,11 @@ export function RetryStormDemo() {
             y1="21"
             x2="208"
             y2="21"
-            stroke="#e8ecf0"
+            stroke="var(--foreground)"
             strokeWidth="1.75"
             strokeDasharray="4 3"
           />
-          <text x="214" y="24.5" fill="#9ba5b0" fontSize="10" fontFamily="var(--font-mono)">
+          <text x="214" y="24.5" fill="var(--muted-foreground)" fontSize="10" fontFamily="var(--font-mono)">
             Успешные
           </text>
 
@@ -225,9 +225,9 @@ export function RetryStormDemo() {
             width="10"
             height="10"
             rx="1.5"
-            fill={data.isStorm ? "rgb(255 138 122 / 0.55)" : "rgb(134 182 255 / 0.55)"}
+            fill={data.isStorm ? "color-mix(in srgb, var(--destructive) 55%, transparent)" : "color-mix(in srgb, var(--primary) 55%, transparent)"}
           />
-          <text x="308" y="24.5" fill="#9ba5b0" fontSize="10" fontFamily="var(--font-mono)">
+          <text x="308" y="24.5" fill="var(--muted-foreground)" fontSize="10" fontFamily="var(--font-mono)">
             Повторы / 10 с
           </text>
 
@@ -235,7 +235,7 @@ export function RetryStormDemo() {
             x="656"
             y="24.5"
             textAnchor="end"
-            fill={data.isStorm ? "#ff8a7a" : "#86b6ff"}
+            fill={data.isStorm ? "var(--destructive)" : "var(--primary)"}
             fontSize="10"
             fontWeight="600"
             fontFamily="var(--font-mono)"
@@ -249,14 +249,14 @@ export function RetryStormDemo() {
             y={CHART_Y0}
             width={spikeW}
             height={BAR_Y1 - CHART_Y0}
-            fill="rgb(255 138 122 / 0.1)"
+            fill="color-mix(in srgb, var(--destructive) 10%, transparent)"
           />
           <line
             x1={spikeX}
             y1={CHART_Y0}
             x2={spikeX}
             y2={BAR_Y1}
-            stroke="rgb(255 138 122 / 0.35)"
+            stroke="color-mix(in srgb, var(--destructive) 35%, transparent)"
             strokeDasharray="3 3"
           />
           <line
@@ -264,14 +264,14 @@ export function RetryStormDemo() {
             y1={CHART_Y0}
             x2={spikeX + spikeW}
             y2={BAR_Y1}
-            stroke="rgb(255 138 122 / 0.35)"
+            stroke="color-mix(in srgb, var(--destructive) 35%, transparent)"
             strokeDasharray="3 3"
           />
           <text
             x={spikeX + spikeW / 2}
             y={CHART_Y0 - 6}
             textAnchor="middle"
-            fill="#ff8a7a"
+            fill="var(--destructive)"
             fontSize="9"
             fontFamily="var(--font-mono)"
           >
@@ -288,14 +288,14 @@ export function RetryStormDemo() {
                   y1={y}
                   x2={CHART_X0 + CHART_W}
                   y2={y}
-                  stroke="rgb(200 214 232 / 0.14)"
+                  stroke="color-mix(in srgb, var(--foreground) 14%, transparent)"
                   strokeWidth="1"
                 />
                 <text
                   x={CHART_X0 - 8}
                   y={y + 3.5}
                   textAnchor="end"
-                  fill="#9ba5b0"
+                  fill="var(--muted-foreground)"
                   fontSize="9"
                   fontFamily="var(--font-mono)"
                 >
@@ -308,12 +308,12 @@ export function RetryStormDemo() {
           {/* Utilization area + line */}
           <polygon
             points={utilArea}
-            fill={data.isStorm ? "rgb(255 138 122 / 0.14)" : "rgb(134 182 255 / 0.14)"}
+            fill={data.isStorm ? "color-mix(in srgb, var(--destructive) 14%, transparent)" : "color-mix(in srgb, var(--primary) 14%, transparent)"}
           />
           <polyline
             points={utilPoints}
             fill="none"
-            stroke={data.isStorm ? "#ff8a7a" : "#86b6ff"}
+            stroke={data.isStorm ? "var(--destructive)" : "var(--primary)"}
             strokeWidth="2.2"
             strokeLinejoin="round"
           />
@@ -322,7 +322,7 @@ export function RetryStormDemo() {
           <polyline
             points={okPoints}
             fill="none"
-            stroke="#e8ecf0"
+            stroke="var(--foreground)"
             strokeWidth="1.75"
             strokeDasharray="5 3"
             strokeLinejoin="round"
@@ -334,14 +334,14 @@ export function RetryStormDemo() {
             y1={BAR_Y1}
             x2={CHART_X0 + CHART_W}
             y2={BAR_Y1}
-            stroke="rgb(200 214 232 / 0.18)"
+            stroke="color-mix(in srgb, var(--foreground) 18%, transparent)"
             strokeWidth="1"
           />
           <text
             x={CHART_X0 - 8}
             y={BAR_Y0 + 11}
             textAnchor="end"
-            fill="#9ba5b0"
+            fill="var(--muted-foreground)"
             fontSize="8.5"
             fontFamily="var(--font-mono)"
           >
@@ -351,7 +351,7 @@ export function RetryStormDemo() {
             x={CHART_X0 - 8}
             y={BAR_Y1 + 2}
             textAnchor="end"
-            fill="#9ba5b0"
+            fill="var(--muted-foreground)"
             fontSize="8.5"
             fontFamily="var(--font-mono)"
           >
@@ -370,7 +370,7 @@ export function RetryStormDemo() {
                 width={w}
                 height={h}
                 rx="1.5"
-                fill={data.isStorm ? "rgb(255 138 122 / 0.62)" : "rgb(134 182 255 / 0.58)"}
+                fill={data.isStorm ? "color-mix(in srgb, var(--destructive) 62%, transparent)" : "color-mix(in srgb, var(--primary) 58%, transparent)"}
               />
             );
           })}
@@ -391,7 +391,7 @@ export function RetryStormDemo() {
               x={xOf(t)}
               y="268"
               textAnchor={t === 0 ? "start" : t === 240 ? "end" : "middle"}
-              fill={t === 30 || t === 50 ? "#ff8a7a" : "#9ba5b0"}
+              fill={t === 30 || t === 50 ? "var(--destructive)" : "var(--muted-foreground)"}
               fontSize="9.5"
               fontFamily="var(--font-mono)"
             >

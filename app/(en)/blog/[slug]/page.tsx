@@ -1,3 +1,7 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { readingMinutes } from "@/lib/content-v3/reading-time";
+import { getBlogViewModel } from "@/lib/content-v3/view-models";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DocsBody } from "fumadocs-ui/page";
@@ -47,6 +51,9 @@ export default async function ArticlePage({
 }) {
   const { slug } = await params;
   const record = getNativeArticle(slug);
+  const articles = getBlogViewModel(v3Source).items;
+  const index = articles.findIndex(item => item.entityId === record.entityId);
+  const markdown = await readFile(join(process.cwd(), "content/v3", record.sourcePath), "utf8");
   const MDX = record.body;
   const related: DetailRelatedItem[] = v3Source
     .getRelatedForPage(record, 3)
@@ -75,6 +82,9 @@ export default async function ArticlePage({
         authorHref="/about"
         publishedAt={record.publishedAt!}
         updatedAt={record.updatedAt}
+        readingTime={readingMinutes(markdown)}
+        previousArticle={articles[index + 1]}
+        nextArticle={articles[index - 1]}
         compactIntro={isNote}
         series={getCacheSeries(v3Source, record.entityId)}
         toc={record.toc}

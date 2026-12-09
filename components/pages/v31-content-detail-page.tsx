@@ -1,3 +1,4 @@
+import { StickyToc } from "@/components/editorial/sticky-toc";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -30,6 +31,9 @@ type DetailAction = Readonly<{
 
 type V31ContentDetailPageProps = Readonly<{
   toc?: Toc;
+  readingTime?: number;
+  previousArticle?: { title: string; href: string };
+  nextArticle?: { title: string; href: string };
   currentPath: string;
   kindLabel: string;
   title: string;
@@ -66,7 +70,7 @@ function Action({ action }: { action: DetailAction }) {
 }
 
 export function V31ContentDetailPage({
-  toc,
+  toc, readingTime, previousArticle, nextArticle,
   currentPath,
   kindLabel,
   title,
@@ -88,9 +92,12 @@ export function V31ContentDetailPage({
     throw new Error("Publication dates must be supplied together");
   }
 
+  const headings = toc?.filter(item => item.depth === 2) ?? [];
+  const rail = headings.length >= 2;
   return (
     <EditorialShell currentPath={currentPath}>
-      <article className="mx-auto w-full max-w-[52rem] px-5 py-12 md:px-10 md:py-20 lg:px-0">
+      <article className={`mx-auto w-full max-w-[52rem] px-5 py-12 md:px-10 md:py-20 lg:px-0 ${rail ? "xl:grid xl:max-w-[74rem] xl:grid-cols-[minmax(0,48rem)_minmax(15rem,18rem)] xl:gap-14" : ""}`}>
+        <div className="min-w-0">
         <header className="border-b border-border pb-9">
           <p className="section-kicker" data-rule="none">{kindLabel}</p>
           <h1 className={`${compactIntro ? "max-w-3xl text-[2.15rem] md:text-[2.75rem]" : "text-[2.35rem] md:text-[3.5rem]"} mt-5 font-semibold leading-[1.05] tracking-[-0.05em]`}>
@@ -102,6 +109,7 @@ export function V31ContentDetailPage({
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-4 text-sm text-muted-foreground">
             <p>{bylineLabel} — <Link href={authorHref} className="text-foreground hover:text-primary">Сергей Нотевский</Link></p>
             {publishedAt ? <p>Опубликовано <time dateTime={publishedAt}>{formatRussianDate(publishedAt)}</time></p> : null}
+            {readingTime && <p>~{readingTime} мин чтения</p>}
             {updatedAt && updatedAt !== publishedAt ? <p>Обновлено <time dateTime={updatedAt}>{formatRussianDate(updatedAt)}</time></p> : null}
           </div>
           {facts.length ? (
@@ -123,7 +131,7 @@ export function V31ContentDetailPage({
         <ArticleSeries series={series} />
 
         <div className="prose mt-10 max-w-none prose-headings:tracking-[-0.025em] prose-a:text-primary prose-pre:max-w-full prose-pre:overflow-x-auto md:prose-lg">
-          <ContentToc toc={toc} />{children}
+          <div className={rail ? "xl:hidden" : undefined}><ContentToc toc={toc} /></div>{children}
         </div>
 
         {related.length ? (
@@ -140,11 +148,17 @@ export function V31ContentDetailPage({
           </section>
         ) : null}
 
+        {(previousArticle || nextArticle) && <nav aria-label="Соседние статьи" className="mt-12 grid gap-6 border-t border-border pt-5 sm:grid-cols-2">
+          {previousArticle && <Link href={previousArticle.href}><small className="block text-muted-foreground">Предыдущая</small>{previousArticle.title}</Link>}
+          {nextArticle && <Link className="sm:col-start-2" href={nextArticle.href}><small className="block text-muted-foreground">Следующая</small>{nextArticle.title}</Link>}
+        </nav>}
         <footer className="mt-12 border-t border-border pt-7">
           <a href={siteLinks.telegram} className="inline-flex min-h-11 items-center gap-2 py-2 text-sm font-medium text-primary hover:underline">
             {contactLabel}<ArrowUpRight aria-hidden="true" className="size-4" />
           </a>
         </footer>
+        </div>
+        {rail && <StickyToc headings={headings} />}
       </article>
     </EditorialShell>
   );
