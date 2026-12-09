@@ -547,10 +547,10 @@ describe("static export audit — production integration", () => {
     expect(result.status, result.stderr).toBe(0);
   });
 
-  it.runIf(hasExport)("has exactly 117 records split 28 keep / 35 alias / 54 archive", () => {
+  it.runIf(hasExport)("has exactly 118 records split 29 keep / 35 alias / 54 archive", () => {
     const records = JSON.parse(readFileSync(manifestPath, "utf8"));
-    expect(records).toHaveLength(117);
-    expect(records.filter((r: { behavior: string }) => r.behavior === "keep")).toHaveLength(28);
+    expect(records).toHaveLength(118);
+    expect(records.filter((r: { behavior: string }) => r.behavior === "keep")).toHaveLength(29);
     expect(records.filter((r: { behavior: string }) => r.behavior === "static-alias")).toHaveLength(35);
     expect(records.filter((r: { behavior: string }) => r.behavior === "archive")).toHaveLength(54);
     expect(records).toContainEqual({
@@ -598,9 +598,9 @@ describe("static export audit — production integration", () => {
     expect(html).not.toContain("_next"); // self-contained: no site shell / chunks
   });
 
-  it.runIf(hasExport)("has exactly twenty-two RSS items", () => {
+  it.runIf(hasExport)("has exactly twenty-three RSS items", () => {
     const rssXml = readFileSync(join(outDir, "rss.xml"), "utf8");
-    expect((rssXml.match(/<item>/g) ?? []).length).toBe(22);
+    expect((rssXml.match(/<item>/g) ?? []).length).toBe(23);
   });
 
   it.runIf(hasExport)("connects cache explanations to exported practice anchors", () => {
@@ -652,7 +652,7 @@ describe("static export audit — production integration", () => {
     }
   });
 
-  it.runIf(hasExport)("emits exactly 37 JSON-LD scripts matching the schema matrix", () => {
+  it.runIf(hasExport)("emits exactly 39 JSON-LD scripts matching the schema matrix", () => {
     const matrix: Record<string, string[]> = {
       "index.html": ["WebSite"],
       "about/index.html": ["ProfilePage"],
@@ -662,6 +662,7 @@ describe("static export audit — production integration", () => {
       "blog/sticky-sessions-vs-prefix-routing/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/what-cache-router-knows/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/kv-offload-economics/index.html": ["BlogPosting", "BreadcrumbList"],
+      "blog/llm-gateway-retry-storm/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/prefix-cache-without-token-price/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/roles-in-llm-prompts/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/simulate-ai-platform-before-prod/index.html": ["BlogPosting", "BreadcrumbList"],
@@ -684,6 +685,6 @@ describe("static export audit — production integration", () => {
       const topTypes = scripts.map((m) => JSON.parse(m[1])["@type"]).sort();
       expect(topTypes, file).toEqual([...expectedTypes].sort());
     }
-    expect(total).toBe(37);
+    expect(total).toBe(39);
   });
 });
