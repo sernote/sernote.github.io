@@ -197,6 +197,9 @@ describe("apply-static-aliases.mjs — materialization", () => {
     expect(html).toContain("Архив");
     expect(html).toContain("2026-08-02");
     expect(html).toContain("Полезный исторический текст.");
+    expect(html).toMatch(/color-scheme:\s*dark/);
+    expect(html).toContain("Актуальный раздел");
+    expect(html.indexOf("Актуальный раздел")).toBeLessThan(html.indexOf("Полезный исторический текст."));
     expect(countMatches(html, new RegExp(`href=["']${archive.archiveTarget}/?["']`, "gi"))).toBe(1);
     expect(html).not.toMatch(/<script\b|self\.__next_f|\/_next\/static\/|<form\b|<button\b/i);
     expect(html).not.toMatch(/legacy header|legacy footer|Featured|http-equiv=["']refresh/i);

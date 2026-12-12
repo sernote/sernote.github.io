@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { frontmatter } from "fumadocs-core/content/md/frontmatter";
 import { describe, expect, it } from "vitest";
 
+import { referenceMetadata } from "../../lib/metadata";
 import { AUTHOR_PROFILE } from "../../lib/author-profile";
 import {
   createV3Source,
@@ -1289,15 +1290,12 @@ describe("AI Platform map and reference view models", () => {
         entityId: "inference-plane",
         href: "/ai-platform/areas/inference-plane",
         mapBoundary: expect.any(String),
-        statusLabel: "Доступно"
+        statusLabel: "Опубликовано"
       })
     ]);
     expect(model.areas.filter((area) => !area.href)).toHaveLength(6);
-    expect(model.areas.filter((area) => !area.href).every((area) => area.statusLabel === "Планируется"))
+    expect(model.areas.filter((area) => !area.href).every((area) => area.statusLabel === "Запланировано"))
       .toBe(true);
-    expect(model.intersections.every((intersection) => !intersection.title.includes("↔"))).toBe(
-      true
-    );
   });
 
   it("keeps the map immutable, source-small, deterministic, and input-order independent", () => {
@@ -1315,7 +1313,7 @@ describe("AI Platform map and reference view models", () => {
     }
   });
 
-  it("keeps a stale public area linked and marks it for review", () => {
+  it("keeps a published area linked without exposing the internal review cycle", () => {
     const withStaleArea = fixtures.map((item) =>
       item.entityId === "inference-plane"
         ? area("inference-plane", 3, {
@@ -1332,7 +1330,7 @@ describe("AI Platform map and reference view models", () => {
       )
     ).toMatchObject({
       href: "/ai-platform/areas/inference-plane",
-      statusLabel: "Нужна проверка"
+      statusLabel: "Опубликовано"
     });
   });
 
@@ -1381,7 +1379,7 @@ describe("AI Platform map and reference view models", () => {
     expect(model.vertical).toHaveLength(4);
   });
 
-  it("keeps hidden picks out of questions while preserving the complete reference path", () => {
+  it("uses the featured list for blog picks and the published list for handbook chapters", () => {
     const source = createV3Source([...fixtures, article("hybrid-reasoners-in-production")]);
     const model = getPlatformLandingViewModel({
       ...source,
@@ -1389,19 +1387,19 @@ describe("AI Platform map and reference view models", () => {
         ({ entityId }) => !["prefix-cache", "agent-session-cache-reuse", "ai-platform-before-gpu"].includes(entityId)
       )
     });
-    expect(model.questions?.map(({ id }) => id)).toEqual(["shared-pool"]);
+    expect(model.questions?.map(({ id }) => id)).toEqual(["shared-pool", "cache-latency", "replica-choice", "prompt-drift"]);
     expect(model.introduction).toBeNull();
     expect(model.vertical).toHaveLength(4);
   });
 
-  it("does not recommend stale cache guidance but still labels it in the reference path", () => {
+  it("keeps all published chapter entries available without a review badge", () => {
     const source = createV3Source(fixtures.map((item) => item.entityId === "prefix-cache"
       ? component("prefix-cache", "inference-plane", {
         reviewStatus: "stale", reviewedAt: "2026-01-01", reviewCycleDays: 30
       }) : item));
     const model = getPlatformLandingViewModel(source);
-    expect(model.questions?.map(({ id }) => id)).toEqual(["prompt-drift"]);
-    expect(model.vertical.find(({ entityId }) => entityId === "prefix-cache")?.statusLabel).toBe("Нужна проверка");
+    expect(model.questions?.map(({ id }) => id)).toEqual(["cache-latency", "replica-choice", "prompt-drift"]);
+    expect(model.vertical.find(({ entityId }) => entityId === "prefix-cache")).not.toHaveProperty("statusLabel");
   });
 
   it("builds exactly two entry modes and the complete four-node pilot vertical", () => {
@@ -1417,7 +1415,8 @@ describe("AI Platform map and reference view models", () => {
       ["agent-session-cache-reuse", "/ai-platform/cases/agent-session-cache-reuse"],
       ["audit-prompt-caching", "/projects/audit-prompt-caching"]
     ]);
-    expect(model.vertical[2]).toMatchObject({ statusLabel: "Синтетический кейс" });
+    expect(model.vertical[2]).toMatchObject({ meta: "Синтетический кейс" });
+    expect(model.entryModes[1].description).toMatch(/запрос/i);
     expect(Object.isFrozen(model)).toBe(true);
     expect(Object.isFrozen(model.vertical)).toBe(true);
   });
@@ -1426,7 +1425,7 @@ describe("AI Platform map and reference view models", () => {
     "inference-plane",
     "prefix-cache",
     "agent-session-cache-reuse"
-  ])("marks stale reference %s on the landing without claiming a checked path", (entityId) => {
+  ])("retains the link to %s regardless of internal review date", (entityId) => {
     const staleReview = {
       reviewStatus: "stale",
       reviewedAt: "2026-01-01",
@@ -1449,14 +1448,13 @@ describe("AI Platform map and reference view models", () => {
 
     const model = getPlatformLandingViewModel(createV3Source(withStaleReference));
 
-    expect(
-      model.vertical.find((item) => item.entityId === entityId)?.statusLabel
-    ).toBe("Нужна проверка");
-    expect(model.entryModes[1].description).not.toMatch(/проверенн(?:ый|ого) путь/i);
-    expect(model.entryModes[1].description).toMatch(/повторн.*проверк/i);
+    const reference = model.vertical.find((item) => item.entityId === entityId);
+    expect(reference?.href).toContain(entityId);
+    expect(reference).not.toHaveProperty("statusLabel");
+    expect(model.entryModes[1].description).not.toMatch(/проверенн|повторн.*проверк/i);
   });
 
-  it("keeps a stale related reference linked and exposes its visible review state", () => {
+  it("keeps public related links free of workflow metadata", () => {
     const withStaleArea = fixtures.map((item) =>
       item.entityId === "inference-plane"
         ? area("inference-plane", 3, {
@@ -1473,8 +1471,7 @@ describe("AI Platform map and reference view models", () => {
     );
 
     expect(model?.related.find((item) => item.entityId === "inference-plane")).toMatchObject({
-      href: "/ai-platform/areas/inference-plane",
-      reviewStatusLabel: "Нужна проверка"
+      href: "/ai-platform/areas/inference-plane"
     });
   });
 
@@ -1552,35 +1549,39 @@ describe("AI Platform exemplar editorial contract", () => {
     const inferenceText = readFileSync(
       join(process.cwd(), "content/v3/ai-platform/areas/inference-plane.mdx"),
       "utf8"
-    ).replace(/\u00a0/g, " ");
+    );
     const contextText = readFileSync(
       join(process.cwd(), "content/v3/ai-platform/areas/context-agent-runtime.mdx"),
       "utf8"
     );
 
     expect(inferenceText).toContain(
-      'mapBoundary: "Запускает модели и управляет средами исполнения, пулами ресурсов, планированием, пакетной обработкой, памятью и кэшем."'
+      'mapBoundary: "Исполняет подготовленные запросы к модели, управляет очередью, пакетной обработкой, памятью и кэшем."'
     );
     expect(contextText).toContain(
       'mapBoundary: "Собирает контекст и управляет многошаговой работой агента: поиском данных, инструментами, состоянием сессии, памятью, остановкой и восстановлением."'
     );
     expect(inferenceText).toContain(
-      "отдельный вызов этого слоя на пути каждого запроса необязателен."
+      "Отдельный вызов этого контура на каждом запросе необязателен."
     );
     expect(inferenceText).not.toContain(
       "Inference Plane исполняет запрос после того, как Control Plane разрешил маршрут."
     );
   });
 
-  it("keeps the example's synthetic provenance explicit without overloading its title", () => {
+  it("keeps the case visibly synthetic in title and description", () => {
     const caseText = readFileSync(
       join(process.cwd(), "content/v3/ai-platform/cases/agent-session-cache-reuse.mdx"),
       "utf8"
     );
 
-    expect(actualV3Source.getBySlug("case", "agent-session-cache-reuse", "ru"))
-      .toMatchObject({ caseKind: "synthetic" });
-    expect(caseText).toMatch(/^description: .*учебн/m);
+    const record = actualV3Source.getBySlug("case", "agent-session-cache-reuse", "ru");
+    if (!record || record.type !== "case") throw new Error("Missing public example");
+    expect(record.caseKind).toBe("synthetic");
+    const metadata = referenceMetadata(record);
+    expect(metadata.title).toEqual({ absolute: expect.stringContaining("синтетический кейс") });
+    expect(metadata.description).toMatch(/^Синтетический пример/);
+    expect(caseText).toContain("<ToolOrderLab />");
     expect(caseText).toContain("> **Синтетический кейс.**");
   });
 
@@ -1929,6 +1930,7 @@ it("offers a published cache reading path without inventing missing entries", ()
   const source = createV3Source(readActualV3Documents().map((document) => entry(document.data, document.sourcePath)));
   expect(getHomeViewModel(source).readingPath?.map((step) => step.href)).toEqual([
     "/blog/cache-locality-is-a-routing-problem",
+    "/ai-platform/components/prefix-cache#experiment",
     "/projects/audit-prompt-caching#your-project"
   ]);
 });

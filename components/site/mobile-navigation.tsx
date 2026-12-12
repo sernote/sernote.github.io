@@ -1,9 +1,9 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { SearchTrigger } from "./site-search";
-import { ThemeToggle } from "./theme-toggle";
 import Link from "next/link";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { SiteBrand, TelegramIcon } from "./site-brand";
 import { useRef, useState } from "react";
 
 import { RU_PRIMARY_NAV, isActiveNavItem } from "@/lib/site-routes";
@@ -24,9 +24,10 @@ export function MobileNavigation({ currentPath, contactHref }: MobileNavigationP
         <button
           ref={triggerRef}
           type="button"
-          className="editorial-mobile-nav-trigger min-h-11 min-w-11 items-center justify-center border border-[var(--border-strong)] px-3.5 text-sm font-medium text-foreground"
+          className="editorial-mobile-nav-trigger icon-button"
+          aria-label="Меню"
         >
-          Меню
+          <Menu size={23} aria-hidden />
         </button>
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -43,25 +44,23 @@ export function MobileNavigation({ currentPath, contactHref }: MobileNavigationP
           }}
         >
           <div className="flex min-h-[60px] items-center justify-between border-b border-border">
-            <Link href="/" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center font-semibold">
-              Сергей Нотевский
-            </Link>
+            <SiteBrand onClick={() => setOpen(false)} />
             <Dialog.Close asChild>
               <button
                 ref={closeRef}
                 type="button"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center border border-[var(--border-strong)] px-3.5 text-sm font-medium text-foreground"
+                className="icon-button"
+                aria-label="Закрыть"
               >
-                Закрыть
+                <X size={22} aria-hidden />
               </button>
             </Dialog.Close>
           </div>
 
           <Dialog.Title className="sr-only">Навигация</Dialog.Title>
           <Dialog.Description className="sr-only">
-            Основные разделы сайта и Telegram-канал автора.
+            Основные разделы сайта и ссылка для связи.
           </Dialog.Description>
-            <div className="flex items-center gap-2"><SearchTrigger /><ThemeToggle /></div>
 
           <p className="section-kicker mt-8" aria-hidden="true">Разделы</p>
           <nav aria-label="Мобильная навигация" className="mt-3 flex flex-col border-t border-border">
@@ -73,15 +72,15 @@ export function MobileNavigation({ currentPath, contactHref }: MobileNavigationP
                 onClick={() => setOpen(false)}
                 className="flex min-h-16 items-center justify-between border-b border-border text-2xl font-semibold tracking-[-0.025em] text-foreground aria-[current=page]:text-primary"
               >
-                {item.label}
+                {item.label}<ArrowUpRight size={20} aria-hidden className="text-muted-foreground" />
               </Link>
             ))}
             <a
               href={contactHref}
               onClick={() => setOpen(false)}
-              className="mt-8 flex min-h-14 items-center justify-center border border-primary text-base font-medium text-primary"
+              className="atlas-button atlas-primary mt-8"
             >
-              Telegram-канал
+              <TelegramIcon />Написать в Telegram
             </a>
           </nav>
         </Dialog.Content>

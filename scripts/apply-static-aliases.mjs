@@ -142,22 +142,24 @@ function extractCanonical(html, label) {
   return links[0];
 }
 
+const documentStyles = readFileSync(new URL("./static-documents.css", import.meta.url), "utf8");
+
 const ALIAS_COPY = {
   ru: {
     title: "Страница переехала",
-    description: "Этот адрес сохранён для старых ссылок; актуальная версия доступна по канонической ссылке.",
+    description: "Материал доступен по новому адресу.",
     skip: "Перейти к содержанию",
     heading: "Страница переехала",
-    body: "Этот адрес сохранён для старых ссылок. Актуальная версия материала теперь находится здесь.",
-    cta: "Перейти к актуальной странице"
+    body: "Если страница не открылась автоматически, перейдите по ссылке.",
+    cta: "Открыть страницу"
   },
   en: {
     title: "This page has moved",
-    description: "This address is kept for older links; the current version is at the canonical URL.",
+    description: "This page is available at a new address.",
     skip: "Skip to content",
     heading: "This page has moved",
-    body: "This address is kept for older links. The current version of the material now lives here.",
-    cta: "Go to the current page"
+    body: "If the page does not open automatically, use the link below.",
+    cta: "Open the page"
   }
 };
 
@@ -175,14 +177,14 @@ function buildAliasHtml(plan) {
     `<link rel="canonical" href="${plan.canonical}">`,
     '<meta name="robots" content="noindex, follow">',
     `<meta http-equiv="refresh" content="0; url=${plan.localPath}">`,
-    "<style>.skip-link{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}.skip-link:focus{position:fixed;left:1rem;top:1rem;width:auto;height:auto;padding:.5rem 1rem;background:#050608;color:#f4f7f8;z-index:50}</style>",
+    `<style>${documentStyles}</style>`,
     "</head>",
     "<body>",
     `<a href="#main-content" class="skip-link">${copy.skip}</a>`,
-    '<main id="main-content">',
+    '<main id="main-content" tabindex="-1">',
     `<h1>${copy.heading}</h1>`,
     `<p>${copy.body}</p>`,
-    `<p><a href="${plan.localPath}">${copy.cta}</a></p>`,
+    `<a class="document-link" href="${plan.localPath}">${copy.cta}</a>`,
     "</main>",
     "</body>",
     "</html>",
@@ -266,14 +268,17 @@ function buildArchiveHtml(plan) {
     `<meta name="description" content="${escapeHtml(description)}">`,
     `<link rel="canonical" href="${plan.canonical}">`,
     '<meta name="robots" content="noindex, follow">',
-    '<style>:root{font-family:system-ui,sans-serif;color:#17191d;background:#f7f8fa}body{margin:0}.skip-link{position:absolute;left:-9999px}.skip-link:focus{left:1rem;top:1rem}main{max-width:760px;margin:auto;padding:48px 24px 80px}article{line-height:1.65}.archive-state{border-bottom:1px solid #d9dde5;margin-bottom:32px;padding-bottom:24px}.archive-state strong{display:block;color:#2457d6;font-size:.875rem;text-transform:uppercase;letter-spacing:.08em}.archive-link{border-top:1px solid #d9dde5;margin-top:40px;padding-top:24px}a{color:#2457d6}</style>',
+    `<style>${documentStyles}</style>`,
     "</head>",
     "<body>",
     `<a class="skip-link" href="#main-content">${lang === "en" ? "Skip to content" : "Перейти к содержанию"}</a>`,
     '<main id="main-content" tabindex="-1">',
-    `<header class="archive-state"><strong>${copy.status}</strong><p>${copy.note}</p><time datetime="${plan.archivedAt}">${plan.archivedAt}</time></header>`,
+    '<header class="archive-state">',
+    `<strong>${copy.status}</strong><time datetime="${plan.archivedAt}">${plan.archivedAt}</time>`,
+    `<a class="document-link" href="${archiveTargetHref}">${copy.link}</a>`,
+    `<p>${copy.note}</p>`,
+    '</header>',
     `<article>${content}</article>`,
-    `<p class="archive-link"><a href="${archiveTargetHref}">${copy.link}</a></p>`,
     "</main>",
     "</body>",
     "</html>",

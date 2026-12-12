@@ -20,13 +20,13 @@ import type {
 const mapModel: PlatformMapViewModel = Object.freeze({
   areas: Object.freeze(
     [
-      ["strategy-boundaries", "01", "Strategy & Boundaries", "Планируется", null],
-      ["control-plane", "02", "Control Plane", "Планируется", null],
-      ["inference-plane", "03", "Inference Plane", "Доступно", "/ai-platform/areas/inference-plane"],
-      ["context-agent-runtime", "04", "Context & Agent Runtime", "Планируется", null],
-      ["quality-lifecycle", "05", "Quality & Lifecycle", "Планируется", null],
-      ["operations-economics", "06", "Operations & Economics", "Планируется", null],
-      ["security-ownership", "07", "Security & Ownership", "Планируется", null]
+      ["strategy-boundaries", "01", "Strategy & Boundaries", "Запланировано", null],
+      ["control-plane", "02", "Control Plane", "Запланировано", null],
+      ["inference-plane", "03", "Inference Plane", "Опубликовано", "/ai-platform/areas/inference-plane"],
+      ["context-agent-runtime", "04", "Context & Agent Runtime", "Запланировано", null],
+      ["quality-lifecycle", "05", "Quality & Lifecycle", "Запланировано", null],
+      ["operations-economics", "06", "Operations & Economics", "Запланировано", null],
+      ["security-ownership", "07", "Security & Ownership", "Запланировано", null]
     ].map(([entityId, index, title, statusLabel, href]) =>
       Object.freeze({
         entityId: entityId as string,
@@ -34,14 +34,11 @@ const mapModel: PlatformMapViewModel = Object.freeze({
         title: title as string,
         purpose: `Назначение области ${title as string}.`,
         mapBoundary: `Граница ответственности ${title as string}.`,
-        statusLabel: statusLabel as "Доступно" | "Планируется",
+        statusLabel: statusLabel as "Опубликовано" | "Запланировано",
         href: href as string | null
       })
     )
   ),
-  intersections: Object.freeze([
-    Object.freeze({ title: "Control Plane и Inference Plane", description: "Policy и исполнение." })
-  ])
 });
 
 const landingModel: PlatformLandingViewModel = Object.freeze({
@@ -50,10 +47,10 @@ const landingModel: PlatformLandingViewModel = Object.freeze({
     Object.freeze({ id: "vertical", index: "02", title: "Вертикаль", description: "Один путь.", href: "#current-vertical" })
   ]),
   vertical: Object.freeze([
-    Object.freeze({ entityId: "inference-plane", index: "01", title: "Inference Plane", meta: "Область", href: "/ai-platform/areas/inference-plane", statusLabel: "Проверено" }),
-    Object.freeze({ entityId: "prefix-cache", index: "02", title: "Prefix Cache", meta: "Компонент", href: "/ai-platform/components/prefix-cache", statusLabel: "Проверено" }),
-    Object.freeze({ entityId: "agent-session-cache-reuse", index: "03", title: "Agent session cache reuse", meta: "Кейс", href: "/ai-platform/cases/agent-session-cache-reuse", statusLabel: "Синтетический кейс" }),
-    Object.freeze({ entityId: "audit-prompt-caching", index: "04", title: "audit-prompt-caching", meta: "Проект", href: "/projects/audit-prompt-caching", statusLabel: "Открытый проект" })
+    Object.freeze({ entityId: "inference-plane", index: "01", title: "Inference Plane", meta: "Область", href: "/ai-platform/areas/inference-plane" }),
+    Object.freeze({ entityId: "prefix-cache", index: "02", title: "Prefix Cache", meta: "Компонент", href: "/ai-platform/components/prefix-cache" }),
+    Object.freeze({ entityId: "agent-session-cache-reuse", index: "03", title: "Agent session cache reuse", meta: "Синтетический кейс", href: "/ai-platform/cases/agent-session-cache-reuse" }),
+    Object.freeze({ entityId: "audit-prompt-caching", index: "04", title: "audit-prompt-caching", meta: "Открытый проект", href: "/projects/audit-prompt-caching" })
   ]),
   introduction: Object.freeze({
     entityId: "ai-platform-before-gpu", contentType: "article", title: "Исходный заголовок введения",
@@ -90,7 +87,6 @@ const referenceModel: ReferenceDetailViewModel = Object.freeze({
   href: "/ai-platform/components/prefix-cache",
   typeLabel: "Компонент AI Platform",
   reviewStatus: "reviewed",
-  reviewStatusLabel: "Проверено",
   reviewedAt: "2026-07-22",
   reviewedLabel: "22 июля 2026 года",
   publishedAt: "2026-07-22",
@@ -118,15 +114,15 @@ function count(html: string, pattern: RegExp): number {
 }
 
 describe("v3.1 AI Platform landing", () => {
-  it("puts direct answers and the complete reading sequence before the planned map", () => {
+  it("puts direct answers and the complete reading sequence alongside the interactive map", () => {
     const html = renderToStaticMarkup(
-      createElement(AiPlatformPageContent, { model: landingModel, mapModel })
+      createElement(AiPlatformPageContent, { model: landingModel })
     );
 
     expect(count(html, /<main\b/g)).toBe(1);
     expect(count(html, /<h1\b/g)).toBe(1);
     expect(count(html, /data-platform-question=/g)).toBe(4);
-    expect(count(html, /data-platform-area-summary=/g)).toBe(7);
+    expect(html).toContain('href="#current-vertical"');
     expect(count(html, /data-vertical-node=/g)).toBe(4);
     expect(html).toContain('data-platform-hero=""');
     expect(html).toContain('href="/ai-platform/map"');
@@ -140,46 +136,42 @@ describe("v3.1 AI Platform landing", () => {
       expect(section).toContain(question.outcome);
     }
     expect(html.indexOf('id="handbook-questions"')).toBeLessThan(html.indexOf('id="current-vertical"'));
-    expect(html.indexOf('id="current-vertical"')).toBeLessThan(html.indexOf('id="platform-areas-heading"'));
+    expect(html).toContain('href="/projects/drylay"');
     expect(html).toContain("Синтетический кейс");
-    expect(count(html, /data-platform-area-status="Запланировано"/g)).toBe(6);
+    expect(html).not.toContain("Запланировано");
   });
 
-  it("omits empty optional entry blocks and exposes stale reference status", () => {
+  it("omits empty optional blocks and keeps workflow labels out of the reading path", () => {
     const html = renderToStaticMarkup(createElement(AiPlatformPageContent, {
-      model: { ...landingModel, questions: [], introduction: null,
-        vertical: landingModel.vertical.map((node) => node.entityId === "prefix-cache"
-          ? { ...node, statusLabel: "Нужна проверка" as const } : node) }, mapModel
+      model: { ...landingModel, questions: [], introduction: null }
     }));
     expect(html).not.toContain('id="handbook-questions"');
-    expect(html).not.toContain('href="#handbook-questions"');
     expect(html).not.toContain('href="/blog/ai-platform-before-gpu"');
-    expect(html).toContain("Нужна проверка");
+    expect(html).not.toContain("Нужна проверка");
     expect(count(html, /data-vertical-node=/g)).toBe(4);
   });
 });
 
-describe("v3.1 AI Platform map", () => {
-  it("renders one ordered capability map with one reviewed link and six planned rows", () => {
+describe("AI Platform request map", () => {
+  it("answers seven ownership questions with one link to an available chapter", () => {
     const html = renderToStaticMarkup(createElement(PlatformMap, { model: mapModel }));
-
-    expect(count(html, /<ol\b/g)).toBe(1);
     expect(count(html, /data-platform-area=/g)).toBe(7);
+    expect(count(html, /<summary>/g)).toBe(7);
     expect(count(html, /data-area-link=/g)).toBe(1);
-    expect(count(html, /data-area-status="Читать"/g)).toBe(1);
-    expect(count(html, /data-area-status="Запланировано"/g)).toBe(6);
-    expect(count(html, />Ключевой вопрос</g)).toBe(7);
-    expect(count(html, />Основные компоненты</g)).toBe(7);
-    expect(count(html, /data-map-layout="editorial-two-column"/g)).toBe(7);
+    expect(count(html, /data-area-status="Опубликовано"/g)).toBe(1);
+    expect(html).not.toContain("Запланировано");
   });
 
-  it("labels the page as a capability map and preserves a single reading direction", () => {
-    const html = renderToStaticMarkup(
-      createElement(AiPlatformMapPageContent, { model: mapModel })
-    );
-    expect(html).toContain("capability map");
-    expect(html).toContain("не строгий путь запроса");
-    expect(html).toContain('data-reading-direction="ordered-linear"');
+  it("exports a readable first trace alongside scenario and stage controls", () => {
+    const html = renderToStaticMarkup(createElement(AiPlatformMapPageContent, { model: mapModel }));
+    expect(html).toContain("Путь запроса");
+    expect(html).toContain("Учебные данные");
+    expect(count(html, /data-step=/g)).toBe(7);
+    expect(count(html, /aria-pressed=/g)).toBe(11);
+    expect(count(html, /aria-pressed="true"/g)).toBe(2);
+    expect(html).toContain("Холодный кэш");
+    expect(html).toContain('href="/projects/drylay#first-dry-test"');
+    expect(html).toContain('href="/ai-platform"');
   });
 });
 
@@ -210,6 +202,15 @@ describe("v3.1 AI Platform reference shells", () => {
     }
   });
 
+  it("shows update and source dates without editorial review alerts", () => {
+    const html = renderToStaticMarkup(createElement(Reference, {
+      model: { ...referenceModel, updatedAt: "2026-12-12", reviewStatus: "stale" }
+    }));
+    expect(html).toContain("12 декабря 2026 года");
+    expect(html).toContain("22 июля 2026 года");
+    expect(html).not.toMatch(/Нужна (повторная )?проверка|review cycle|Проверено/i);
+  });
+
   it("places the synthetic disclosure before the case title", () => {
     const html = renderToStaticMarkup(
       createElement(Reference, {
@@ -223,8 +224,8 @@ describe("v3.1 AI Platform reference shells", () => {
         }
       })
     );
-    expect(html.indexOf("Учебный пример на специально подготовленных данных.")).toBeGreaterThan(-1);
-    expect(html.indexOf("Учебный пример на специально подготовленных данных.")).toBeLessThan(
+    expect(count(html, /Синтетический кейс/g)).toBe(1);
+    expect(html.indexOf("Синтетический кейс")).toBeLessThan(
       html.indexOf('<h1 id="reference-detail-title"')
     );
   });

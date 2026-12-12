@@ -9,7 +9,6 @@ export type V3ListItemViewModel = Readonly<{
   meta: string;
   href: string;
   linkKind: "internal" | "external";
-  reviewStatusLabel?: "Нужна проверка";
 }>;
 
 export type ReferenceBreadcrumbItemViewModel = V3ListItemViewModel &
@@ -20,18 +19,14 @@ export type ReferenceBreadcrumbItemViewModel = V3ListItemViewModel &
 export type ReadingStep = V3ListItemViewModel & Readonly<{ action: string; outcome: string }>;
 
 export type SelectedReading = V3ListItemViewModel & Readonly<{
-  displayTitle?: string;
   reason: string;
   label: string;
   sourceName: string | null;
-  publishedLabel?: string;
 }>;
 
 export type HomeViewModel = Readonly<{
+  articles: readonly BlogListItemViewModel[];
   readingPath?: readonly ReadingStep[];
-  otherReading?: readonly SelectedReading[];
-  selected?: readonly SelectedReading[];
-  handbookLinks?: readonly V3ListItemViewModel[];
   entrances: readonly Readonly<{
     id: "blog" | "materials" | "ai-platform";
     index: string;
@@ -120,7 +115,9 @@ export type BlogListItemViewModel = V3ListItemViewModel &
   }>;
 
 export type BlogViewModel = Readonly<{
+  readingPath?: readonly ReadingStep[];
   selected?: readonly SelectedReading[];
+  journey?: readonly SelectedReading[];
   items: readonly BlogListItemViewModel[];
 }>;
 
@@ -143,16 +140,12 @@ export type PlatformMapAreaViewModel = Readonly<{
   title: string;
   purpose: string;
   mapBoundary: string;
-  statusLabel: "Доступно" | "Нужна проверка" | "Планируется";
+  statusLabel: "Опубликовано" | "Запланировано";
   href: string | null;
 }>;
 
 export type PlatformMapViewModel = Readonly<{
   areas: readonly PlatformMapAreaViewModel[];
-  intersections: readonly Readonly<{
-    title: string;
-    description: string;
-  }>[];
 }>;
 
 export type PlatformQuestionViewModel = V3ListItemViewModel & Readonly<{
@@ -178,11 +171,6 @@ export type PlatformLandingViewModel = Readonly<{
     title: string;
     meta: string;
     href: string;
-    statusLabel:
-      | "Проверено"
-      | "Нужна проверка"
-      | "Синтетический кейс"
-      | "Открытый проект";
     outcome?: string;
   }>[];
 }>;
@@ -198,7 +186,6 @@ export type ReferenceDetailViewModel = Readonly<{
   href: string;
   typeLabel: "Область AI Platform" | "Компонент AI Platform" | "Синтетический кейс" | "Кейс AI Platform";
   reviewStatus: "reviewed" | "stale";
-  reviewStatusLabel: "Проверено" | "Нужна повторная проверка";
   reviewedAt: string;
   reviewedLabel: string;
   publishedAt: string;
@@ -283,7 +270,7 @@ const HOME_ENTRANCES: HomeViewModel["entrances"] = Object.freeze([
     id: "ai-platform",
     index: "03",
     label: "AI Platform",
-    description: "Карта и практический справочник по production AI-платформам.",
+    description: "Карта запроса, инженерные разборы и эксперименты.",
     href: "/ai-platform"
   })
 ]);
@@ -298,30 +285,11 @@ const CANONICAL_PLATFORM_AREAS = Object.freeze([
   "security-ownership"
 ] as const);
 
-const PLATFORM_INTERSECTIONS: PlatformMapViewModel["intersections"] = Object.freeze([
-  Object.freeze({
-    title: "Control Plane и Inference Plane",
-    description:
-      "Control Plane задаёт route intent, policy и limits. Inference Plane отвечает доступностью, pressure и фактом исполнения."
-  }),
-  Object.freeze({
-    title: "Context & Agent Runtime и Quality & Lifecycle",
-    description:
-      "Agent runtime собирает контекст и действия. Quality & Lifecycle проверяет версии данных, промптов, tools и поведения перед выпуском."
-  }),
-  Object.freeze({
-    title: "Эксплуатация, экономика, безопасность и ownership",
-    description:
-      "SLO, capacity, cost, data boundaries, audit и владельцы решений проходят через все области, а не образуют отдельный шаг request path."
-  })
-]);
-
 const PLATFORM_MAP_ENTRY_MODE = Object.freeze({
   id: "map" as const,
   index: "01",
-  title: "Карта областей",
-  description:
-    "Семь зон ответственности — от выбора сценария до эксплуатации, безопасности и ownership.",
+  title: "Путь запроса",
+  description: "Интерактивная карта от сборки контекста до последнего фрагмента ответа.",
   href: "/ai-platform/map"
 });
 
@@ -352,14 +320,6 @@ function metaFor(record: V3SourceItem): string {
 }
 
 function normalizeListItem(record: V3SourceItem): V3ListItemViewModel {
-  const reviewStatusLabel =
-    (record.type === "platform-area" ||
-      record.type === "platform-component" ||
-      record.type === "case") &&
-    record.reviewStatus === "stale"
-      ? "Нужна проверка"
-      : undefined;
-
   return Object.freeze({
     entityId: record.entityId,
     contentType: record.type,
@@ -368,8 +328,7 @@ function normalizeListItem(record: V3SourceItem): V3ListItemViewModel {
     meta: metaFor(record),
     href: getCanonicalUrl(record),
     linkKind:
-      record.type === "article" && record.kind === "external-note" ? "external" : "internal",
-    ...(reviewStatusLabel === undefined ? {} : { reviewStatusLabel })
+      record.type === "article" && record.kind === "external-note" ? "external" : "internal"
   });
 }
 
@@ -490,14 +449,17 @@ function belongsToHomeSurface(record: V3SourceItem, surface: HomeSurface): boole
   );
 }
 
-function homeCandidates(source: V3Source, surface: HomeSurface) {
-  return (surface === "blog" ? source.listPublic("article", "ru") : source.listFeatured(undefined, "ru"))
+function selectLatestHomeItem(source: V3Source, surface: HomeSurface): V3SourceItem | null {
+  const candidates = source
+    .listFeatured(undefined, "ru")
     .filter(
       (record): record is V3SourceItem & { publishedAt: string } =>
-        record.publishedAt !== null && belongsToHomeSurface(record, surface) &&
-        (surface === "blog" ? record.publicationStatus === "published" && record.reviewStatus !== "stale" : findEligibleFeatured(source, record.type, record.entityId) !== null)
+        record.publishedAt !== null && belongsToHomeSurface(record, surface)
     )
     .sort((left, right) => right.publishedAt.localeCompare(left.publishedAt));
+  const latest = candidates[0];
+
+  return latest ?? null;
 }
 
 function homeItemLabel(record: V3SourceItem, surface: HomeSurface): string {
@@ -521,17 +483,18 @@ export function getCacheReadingPath(source: V3Source): readonly ReadingStep[] {
     ["project", "audit-prompt-caching", "Проверить свой проект", "Разобрать сборку запросов с помощью скилла для Codex.", "#your-project"]
   ] as const;
   return Object.freeze(choices.flatMap(([type, id, action, outcome, anchor]) => {
-    const record = findEligibleFeatured(source, type, id);
-    if (!record || (record.type === "article" && record.kind !== "native")) return [];
+    const record = type === "platform-component"
+      ? findPublicByEntityId(source, type, id)
+      : findEligibleFeatured(source, type, id);
+    if (!record) return [];
     return [Object.freeze({ ...normalizeListItem(record), href: `${getCanonicalUrl(record)}${anchor}`, action, outcome })];
   }));
 }
 
 export function getHomeViewModel(source: V3Source): HomeViewModel {
-  const blog = homeCandidates(source, "blog");
   const featured: HomeViewModel["featured"] = Object.freeze(
     (["blog", "materials", "ai-platform"] as const).flatMap((surface) => {
-      const item = (surface === "blog" ? blog : homeCandidates(source, surface))[0] ?? null;
+      const item = selectLatestHomeItem(source, surface);
       if (item === null) return [];
       return [Object.freeze({
         surface,
@@ -541,25 +504,13 @@ export function getHomeViewModel(source: V3Source): HomeViewModel {
     })
   );
 
+  const eligible = new Set(source.listFeatured("article", "ru").map((record) => record.entityId));
+  const articles = getBlogViewModel(source).items.filter((item) => eligible.has(item.entityId));
   return Object.freeze({
+    articles: Object.freeze(articles),
     entrances: HOME_ENTRANCES,
     featured,
-    readingPath: getCacheReadingPath(source),
-    otherReading: blog.slice(1, 5).map(record => ({
-      ...normalizeListItem(record),
-      label: homeItemLabel(record, "blog"),
-      reason: record.description,
-      sourceName: null,
-      publishedLabel: formatRussianDate(record.publishedAt)
-    })),
-    selected: selectReadings(source, HOME_SELECTED_READINGS),
-    handbookLinks: Object.freeze(([
-      ["platform-area", "inference-plane", "Исполнение моделей"],
-      ["platform-component", "prefix-cache", "Префиксный кэш"]
-    ] as const).flatMap(([type, entityId, title]) => {
-      const record = findEligibleFeatured(source, type, entityId);
-      return record ? [Object.freeze({ ...normalizeListItem(record), title })] : [];
-    }))
+    readingPath: getCacheReadingPath(source)
   });
 }
 
@@ -614,43 +565,51 @@ function findEligibleFeatured(
   return record;
 }
 
-type ReadingChoice = readonly [entityId: string, label: string, reason: string, displayTitle?: string];
+type ReadingChoice = readonly [entityId: string, label: string, reason: string];
 
 const BLOG_SELECTED_READINGS = [
   [
     "hybrid-reasoners-in-production",
     "Когда одной модели нужен не один сервер",
-    "Когда короткие ответы и длинные рассуждения могут делить один пул."
+    "Разбираю, почему короткие ответы и длинные рассуждения мешают друг другу — и когда общий пул всё же разумен."
   ],
   [
     "cache-locality-is-a-routing-problem",
     "Как кэш меняет маршрутизацию",
-    "Как выбор реплики и очередь меняют выигрыш от совпавшего префикса."
+    "Совпавший префикс ещё не гарантирует быстрый ответ. Смотрю, как выбор реплики и очередь меняют результат."
   ],
   [
     "effective-cost-habr",
     "Что считать в стоимости модели",
-    "Как попадания в кэш меняют стоимость запроса."
+    "Сравниваю стоимость запросов с учётом попаданий в кэш. Цена миллиона токенов оказывается только частью расчёта."
   ]
 ] as const satisfies readonly ReadingChoice[];
 
-const HOME_SELECTED_READINGS = [
+const BLOG_READING_JOURNEY = [
   [
-    "kv-offload-economics",
-    "Когда возвращать кэш на GPU",
-    "Перенос готового кэша тоже занимает время. Разбираю, когда он окупается."
+    "workload-shape-over-model-name",
+    "Описать нагрузку",
+    "Длина входа и ответа, параллельные запросы и повторы задают требования к инференсу."
   ],
-  BLOG_SELECTED_READINGS[0],
+  [
+    "hybrid-reasoners-in-production",
+    "Выбрать общий или отдельный пул",
+    "Затем разбираю, когда разные запросы могут делить один пул, а когда начинают мешать друг другу."
+  ],
+  [
+    "cache-locality-is-a-routing-problem",
+    "Учесть кэш и очередь",
+    "Внутри пула смотрю на выбор реплики: что даст повторное использование префикса и сколько придётся ждать."
+  ],
   [
     "effective-cost-habr",
-    "Что считать в стоимости модели",
-    "Считаем стоимость запроса с учётом попаданий в кэш.",
-    "Погоди переезжать на дешёвую модель"
+    "Пересчитать стоимость",
+    "С учётом попаданий в кэш возвращаюсь к расчёту стоимости запросов."
   ]
 ] as const satisfies readonly ReadingChoice[];
 
 function selectReadings(source: V3Source, choices: readonly ReadingChoice[]): readonly SelectedReading[] {
-  return Object.freeze(choices.flatMap(([entityId, label, reason, displayTitle]) => {
+  return Object.freeze(choices.flatMap(([entityId, label, reason]) => {
     const record = findEligibleFeatured(source, "article", entityId);
     if (
       record?.type !== "article" ||
@@ -659,11 +618,9 @@ function selectReadings(source: V3Source, choices: readonly ReadingChoice[]): re
 
     return [Object.freeze({
       ...normalizeListItem(record),
-      ...(displayTitle === undefined ? {} : { displayTitle }),
       label,
       reason,
-      sourceName: record.sourceName,
-      ...(record.publishedAt === null ? {} : { publishedLabel: formatRussianDate(record.publishedAt) })
+      sourceName: record.sourceName
     })];
   }));
 }
@@ -705,9 +662,12 @@ export function getBlogViewModel(source: V3Source): BlogViewModel {
       })
   );
 
+  const journey = selectReadings(source, BLOG_READING_JOURNEY);
   return Object.freeze({
     items,
-    selected: selectReadings(source, BLOG_SELECTED_READINGS)
+    readingPath: getCacheReadingPath(source),
+    selected: selectReadings(source, BLOG_SELECTED_READINGS),
+    journey: journey.length >= 2 ? journey : Object.freeze([])
   });
 }
 
@@ -924,11 +884,7 @@ export function getPlatformMapViewModel(source: V3Source): PlatformMapViewModel 
 
       const isPublic = record.publicationStatus === "published";
       const href = isPublic ? getCanonicalUrl(record) : null;
-      const statusLabel = !isPublic
-        ? "Планируется"
-        : record.reviewStatus === "stale"
-          ? "Нужна проверка"
-          : "Доступно";
+      const statusLabel = isPublic ? "Опубликовано" : "Запланировано";
 
       return Object.freeze({
         entityId: record.entityId,
@@ -942,7 +898,7 @@ export function getPlatformMapViewModel(source: V3Source): PlatformMapViewModel 
     })
   );
 
-  return Object.freeze({ areas, intersections: PLATFORM_INTERSECTIONS });
+  return Object.freeze({ areas });
 }
 
 const PLATFORM_QUESTIONS = [
@@ -961,20 +917,22 @@ const PLATFORM_QUESTIONS = [
   {
     id: "replica-choice", type: "platform-component", entityId: "prefix-cache", fragment: "#experiment",
     question: "Отправить запрос к тёплой или свободной реплике?",
-    outcome: "Меняйте очередь, время обработки входа и доступность префикса. Посмотрите, когда выгоднее другая реплика.",
+    outcome: "Измените очередь и долю общего префикса в учебном расчёте. Посмотрите, где меняется выбор маршрута.",
     action: "Сравнить маршруты", format: "Интерактивный расчёт"
   },
   {
     id: "prompt-drift", type: "case", entityId: "agent-session-cache-reuse", fragment: "",
     question: "Инструменты те же, порядок другой. Что изменилось для кэша?",
-    outcome: "Проверка двух запросов локальным анализатором. Показывает изменение входа; модель и кэш в этом примере не запускаются.",
+    outcome: "Сравните два запроса локально и найдите место, где разошлись их префиксы.",
     action: "Повторить проверку", format: "Синтетический кейс"
   }
 ] as const;
 
 function getPlatformQuestions(source: V3Source): readonly PlatformQuestionViewModel[] {
   return Object.freeze(PLATFORM_QUESTIONS.flatMap((choice) => {
-    const record = findEligibleFeatured(source, choice.type, choice.entityId);
+    const record = choice.type === "article"
+      ? findEligibleFeatured(source, choice.type, choice.entityId)
+      : findPublicByEntityId(source, choice.type, choice.entityId);
     if (record === null || (record.type === "article" && record.kind !== "native")) return [];
     if (record.type === "case" && record.caseKind !== "synthetic") return [];
     return [Object.freeze({
@@ -1002,18 +960,13 @@ export function getPlatformLandingViewModel(source: V3Source): PlatformLandingVi
   }
   if (project.type !== "project") throw new Error("audit-prompt-caching has an invalid type");
 
-  const hasStaleReference = [area, component, caseRecord].some(
-    (record) => record.reviewStatus === "stale"
-  );
   const entryModes: PlatformLandingViewModel["entryModes"] = Object.freeze([
     PLATFORM_MAP_ENTRY_MODE,
     Object.freeze({
       id: "vertical",
       index: "02",
       title: "Разобраться по порядку",
-      description: hasStaleReference
-        ? "От исполнения запросов к префиксному кэшу, синтетическому примеру и локальной проверке. Часть материалов требует повторной проверки."
-        : "От исполнения запроса к префиксному кэшу: механизм, учебный пример и проверка своего проекта.",
+      description: "Проследите, где запрос ждёт, что можно использовать повторно и как увидеть разницу на своих данных.",
       href: "#current-vertical"
     })
   ]);
@@ -1024,38 +977,32 @@ export function getPlatformLandingViewModel(source: V3Source): PlatformLandingVi
       index: "01",
       title: area.title,
       meta: "Область",
-      outcome: "Разделить обязанности: что решают шлюз, планировщик и сервер модели. Понять, где искать очередь, память и кэш.",
-      href: getCanonicalUrl(area),
-      statusLabel: area.reviewStatus === "stale" ? "Нужна проверка" : "Проверено"
+      outcome: "Разделите время ожидания в очереди и время работы модели. Они растут по разным причинам.",
+      href: getCanonicalUrl(area)
     }),
     Object.freeze({
       entityId: component.entityId,
       index: "02",
       title: component.title,
       meta: "Компонент",
-      outcome: "Разобрать повторное использование префикса, выбор реплики и метрики. Сравнить маршруты на учебном расчёте.",
-      href: getCanonicalUrl(component),
-      statusLabel:
-        component.reviewStatus === "stale" ? "Нужна проверка" : "Проверено"
+      outcome: "Сравните два маршрута. Дождаться свободного места на сервере с кэшем или пересчитать вход на соседнем?",
+      href: getCanonicalUrl(component)
     }),
     Object.freeze({
       entityId: caseRecord.entityId,
       index: "03",
       title: caseRecord.title,
-      meta: "Кейс",
-      outcome: "Повторить проверку порядка инструментов на двух подготовленных запросах. Это проверка формы входа без запуска модели.",
-      href: getCanonicalUrl(caseRecord),
-      statusLabel:
-        caseRecord.reviewStatus === "stale" ? "Нужна проверка" : "Синтетический кейс"
+      meta: "Синтетический кейс",
+      outcome: "Поменяйте местами два инструмента и сравните общую часть запросов без запуска модели.",
+      href: getCanonicalUrl(caseRecord)
     }),
     Object.freeze({
       entityId: project.entityId,
       index: "04",
       title: project.title,
-      meta: "Проект",
-      outcome: "Запустить локальный аудит своего запроса и собрать данные для дальнейшей диагностики кэша.",
-      href: getCanonicalUrl(project),
-      statusLabel: "Открытый проект"
+      meta: "Открытый проект",
+      outcome: "Найдите первое отличие в паре очищенных запросов с помощью локального анализатора.",
+      href: getCanonicalUrl(project)
     })
   ]);
 
@@ -1147,8 +1094,6 @@ export function getReferenceDetailViewModel(
     href: getCanonicalUrl(record),
     typeLabel: referenceTypeLabel(record),
     reviewStatus: record.reviewStatus,
-    reviewStatusLabel:
-      record.reviewStatus === "stale" ? "Нужна повторная проверка" : "Проверено",
     reviewedAt: record.reviewedAt,
     reviewedLabel: formatRussianDate(record.reviewedAt),
     publishedAt: record.publishedAt,

@@ -89,9 +89,10 @@ export default async function TalkPage({
         kindLabel={TALK_FORMAT_LABELS[record.format]}
         title={record.title}
         lead={record.abstract}
-        authorHref="/about"
         bylineLabel="Участник"
+        authorHref="/about"
         facts={facts}
+        toc={[{ title: "Ключевые выводы", url: "#takeaways", depth: 2 }, ...(record.toc ?? [])]}
         media={record.thumbnail !== null ? (
           <a
             href={record.recordingUrl ?? record.thumbnail.sourceUrl}
@@ -113,10 +114,14 @@ export default async function TalkPage({
         ) : null}
         primaryAction={record.recordingUrl ? { label: "Смотреть запись", href: record.recordingUrl, external: true } : undefined}
         related={related}
-        contactLabel="Читать канал «AI да парень!»"
+        contactLabel={
+          record.format === "podcast"
+            ? "Обсудить выпуск"
+            : record.format === "stream" ? "Обсудить стрим" : "Пригласить выступить"
+        }
       >
-        <section>
-          <h2>Ключевые выводы</h2>
+        <section className="prose reader-takeaways">
+          <h2 id="takeaways">Ключевые выводы</h2>
           <ul>
             {record.takeaways.map((takeaway) => (
               <li key={takeaway.label}>

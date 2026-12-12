@@ -19,15 +19,17 @@ it("omits empty navigation", () => {
   expect(renderToStaticMarkup(createElement(ContentToc, {}))).toBe("");
 });
 
-it("offers a closed disclosure for reference pages while keeping compiled links", () => {
-  const html = renderToStaticMarkup(createElement(ContentToc, { variant: "reference", toc: [
+
+it("starts collapsed on mobile with a control pointing to the compiled list", () => {
+  const html = renderToStaticMarkup(createElement(ContentToc, { toc: [
     { title: "Метрики", url: "#метрики-2", depth: 2 },
     { title: "Подробности", url: "#details", depth: 3 }
   ] }));
-  expect(html).toMatch(/<details\b/);
-  expect(html).not.toMatch(/<details[^>]*\bopen(?:=|\s|>)/);
-  expect(html).toMatch(/<summary\b[^>]*>Содержание/);
+  const listId = html.match(/aria-controls="([^"]+)"/)?.[1];
+  expect(html).toContain('aria-expanded="false"');
+  expect(html).toContain('aria-label="Содержание"');
+  expect(listId).toBeTruthy();
+  expect(html).toContain(`<ol id="${listId}"`);
   expect(html).toContain('href="#метрики-2"');
   expect(html).not.toContain('href="#details"');
-  expect(renderToStaticMarkup(createElement(ContentToc, { variant: "reference" }))).toBe("");
 });

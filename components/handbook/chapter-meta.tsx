@@ -103,7 +103,7 @@ export function ChapterMeta({
     updatedLabel && (locale === "ru" ? `Обновлено ${updatedLabel}` : `Updated ${updatedLabel}`);
 
   return (
-    <div className="mb-6 flex flex-wrap gap-2">
+    <div data-chapter-meta="" className="mb-6 flex flex-wrap gap-2">
       <Badge variant="outline">{labelFor(levelLabels[locale], level)}</Badge>
       <Badge variant="muted">{statusLabel}</Badge>
       {updatedText ? <Badge variant="outline">{updatedText}</Badge> : null}

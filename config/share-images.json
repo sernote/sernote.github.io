@@ -1,0 +1,22 @@
+{
+  "/ai-platform": "ai-platform",
+  "/ai-platform/areas/inference-plane": "inference-plane",
+  "/ai-platform/cases/agent-session-cache-reuse": "agent-session-cache-reuse",
+  "/ai-platform/components/prefix-cache": "prefix-cache",
+  "/ai-platform/map": "map",
+  "/blog/agents-built-it-users-arrived": "agents-built-it-users-arrived",
+  "/blog/ai-platform-before-gpu": "ai-platform-before-gpu",
+  "/blog/cache-locality-is-a-routing-problem": "cache-locality-is-a-routing-problem",
+  "/blog/hybrid-reasoners-in-production": "hybrid-reasoners-in-production",
+  "/blog/kv-offload-economics": "kv-offload-economics",
+  "/blog/llm-gateway-retry-storm": "llm-gateway-retry-storm",
+  "/blog/prefix-cache-without-token-price": "prefix-cache-without-token-price",
+  "/blog/reasoning-effort-without-cache-reset": "reasoning-effort-without-cache-reset",
+  "/blog/roles-in-llm-prompts": "roles-in-llm-prompts",
+  "/blog/simulate-ai-platform-before-prod": "simulate-ai-platform-before-prod",
+  "/blog/sticky-sessions-vs-prefix-routing": "sticky-sessions-vs-prefix-routing",
+  "/blog/what-cache-router-knows": "what-cache-router-knows",
+  "/blog/workload-shape-over-model-name": "workload-shape-over-model-name",
+  "/projects/audit-prompt-caching": "audit-prompt-caching",
+  "/projects/drylay": "drylay"
+}

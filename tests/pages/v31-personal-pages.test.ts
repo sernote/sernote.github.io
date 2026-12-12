@@ -296,13 +296,12 @@ const v3Source = {
 } as V3Source;
 
 const cacheArticle = nativeArticle("cache-locality-is-a-routing-problem", "article", "2026-09-05");
-const kvOffloadArticle = nativeArticle("kv-offload-economics", "article", "2026-09-05");
 const discoverySource: V3Source = {
   ...v3Source,
   listPublic: (type, locale) => [
     ...v3Source.listPublic(type, locale),
     ...((type === undefined || type === "article") && (locale === undefined || locale === "ru")
-      ? [cacheArticle, kvOffloadArticle]
+      ? [cacheArticle]
       : [])
   ],
   listFeatured: (type, locale) => discoverySource.listPublic(type, locale)
@@ -370,7 +369,7 @@ describe("v3.1 personal-page view models", () => {
       "/ai-platform"
     ]);
     expect(model.entrances[2]?.description).toBe(
-      "Карта и\u00a0практический справочник по production AI-платформам."
+      "Карта запроса, инженерные разборы и эксперименты."
     );
     expect(model.featured.map(({ surface, item }) => [surface, item.entityId])).toEqual([
       ["blog", "hybrid-reasoners-in-production"],
@@ -418,97 +417,6 @@ describe("v3.1 personal-page view models", () => {
     expect(model.items.every(({ topics }) => (topics?.length ?? 0) > 0)).toBe(true);
   });
 
-  it("keeps canonical Home reading metadata while applying its own title and teasers", () => {
-    const externalCost = publicEntity("effective-cost-habr");
-    if (externalCost.type !== "article") throw new Error("Expected external article fixture");
-    const canonicalTitle = externalCost.title;
-    const model = getHomeViewModel(discoverySource);
-
-    expect(model.selected?.map(({ entityId }) => entityId)).toEqual([
-      "kv-offload-economics",
-      "hybrid-reasoners-in-production",
-      "effective-cost-habr"
-    ]);
-    expect(model.selected?.[0]).toMatchObject({
-      title: kvOffloadArticle.title,
-      description: kvOffloadArticle.description,
-      reason: "Перенос готового кэша тоже занимает время. Разбираю, когда он окупается.",
-      publishedLabel: "5 сентября 2026 года"
-    });
-    expect(model.selected?.at(-1)).toMatchObject({
-      title: externalCost.title,
-      displayTitle: "Погоди переезжать на дешёвую модель",
-      reason: "Считаем стоимость запроса с учётом попаданий в кэш.",
-      href: externalCost.sourceUrl,
-      sourceName: externalCost.sourceName,
-      linkKind: "external",
-      publishedLabel: "10 марта 2026 года"
-    });
-    expect(Object.isFrozen(model.selected)).toBe(true);
-    expect(model.selected?.every(Object.isFrozen)).toBe(true);
-    expect(getBlogViewModel(discoverySource).selected?.at(-1)).toMatchObject({
-      title: externalCost.title,
-      reason: "Как попадания в кэш меняют стоимость запроса."
-    });
-    expect(getBlogViewModel(discoverySource).selected?.at(-1)).not.toHaveProperty("displayTitle");
-    expect(publicEntity("effective-cost-habr").title).toBe(canonicalTitle);
-    expect(getHomeViewModel(replacePublicEntity(discoverySource, "kv-offload-economics", null)).selected?.map(({ entityId }) => entityId)).toEqual([
-      "hybrid-reasoners-in-production", "effective-cost-habr"
-    ]);
-  });
-
-  it("builds frozen handbook links from eligible source chapters", () => {
-    const links = getHomeViewModel(v3Source).handbookLinks;
-
-    expect(links?.map(({ entityId, title, href }) => ({ entityId, title, href }))).toEqual([
-      { entityId: "inference-plane", title: "Исполнение моделей", href: "/ai-platform/areas/inference-plane" },
-      { entityId: "prefix-cache", title: "Префиксный кэш", href: "/ai-platform/components/prefix-cache" }
-    ]);
-    expect(Object.isFrozen(links)).toBe(true);
-    expect(links?.every(Object.isFrozen)).toBe(true);
-    expect(links?.every(({ linkKind }) => linkKind === "internal")).toBe(true);
-  });
-
-  it("omits missing, unpublished or stale Home chapters and projects even if the source features them", () => {
-    for (const entityId of ["inference-plane", "prefix-cache", "audit-prompt-caching"]) {
-      const entity = publicEntity(entityId);
-      const replacements = [null, ...[
-        { publicationStatus: "draft" },
-        { publicationStatus: "archived" },
-        { reviewStatus: "stale" },
-        { type: "talk" }
-      ].map((patch) => ({ ...entity, ...patch } as V3SourceItem))];
-
-      for (const replacement of replacements) {
-        const model = getHomeViewModel(replacePublicEntity(v3Source, entityId, replacement));
-        expect(model.handbookLinks?.some((item) => item.entityId === entityId)).toBe(false);
-        expect(model.readingPath?.some((item) => item.entityId === entityId)).toBe(false);
-      }
-      for (const method of ["listPublic", "listFeatured"] as const) {
-        const source: V3Source = {
-          ...v3Source,
-          [method]: (...args: Parameters<V3Source["listPublic"]>) => v3Source[method](...args)
-            .filter((record) => record.entityId !== entityId)
-        };
-        const model = getHomeViewModel(source);
-        expect(model.handbookLinks?.some((item) => item.entityId === entityId)).toBe(false);
-        expect(model.readingPath?.some((item) => item.entityId === entityId)).toBe(false);
-      }
-    }
-  });
-
-  it("falls back to an eligible native text when the preferred Home article is unavailable", () => {
-    let source = replacePublicEntity(discoverySource, "cache-locality-is-a-routing-problem", null);
-    source = replacePublicEntity(source, "kv-offload-economics", {
-      ...kvOffloadArticle, publicationStatus: "draft"
-    } as V3SourceItem);
-    const model = getHomeViewModel(source);
-
-    expect(model.readingPath?.some((item) => item.contentType === "article")).toBe(false);
-    expect(model.featured.find((entry) => entry.surface === "blog")?.item.entityId).toBe("hybrid-reasoners-in-production");
-    expect(model.selected?.some((item) => item.entityId === "kv-offload-economics")).toBe(false);
-  });
-
   it("builds ordered reading selections without changing external canonical URLs or native chronology", () => {
     const model = getBlogViewModel(discoverySource);
     const externalCost = publicEntity("effective-cost-habr");
@@ -518,8 +426,12 @@ describe("v3.1 personal-page view models", () => {
       "cache-locality-is-a-routing-problem",
       "effective-cost-habr"
     ]);
-    expect(model).not.toHaveProperty("journey");
-    expect(model).not.toHaveProperty("readingPath");
+    expect(model.journey?.map(({ entityId }) => entityId)).toEqual([
+      "workload-shape-over-model-name",
+      "hybrid-reasoners-in-production",
+      "cache-locality-is-a-routing-problem",
+      "effective-cost-habr"
+    ]);
     if (externalCost.type !== "article") throw new Error("Expected external article fixture");
     expect(model.selected?.at(-1)).toMatchObject({
       href: externalCost.sourceUrl,
@@ -528,7 +440,6 @@ describe("v3.1 personal-page view models", () => {
     });
     expect(model.items.map(({ entityId }) => entityId)).toEqual([
       "cache-locality-is-a-routing-problem",
-      "kv-offload-economics",
       "hybrid-reasoners-in-production",
       "workload-shape-over-model-name",
       "ai-platform-before-gpu",
@@ -536,7 +447,9 @@ describe("v3.1 personal-page view models", () => {
     ]);
     expect(model.items.every(({ articleKind }) => articleKind === "native")).toBe(true);
     expect(Object.isFrozen(model.selected)).toBe(true);
+    expect(Object.isFrozen(model.journey)).toBe(true);
     expect(model.selected?.every(Object.isFrozen)).toBe(true);
+    expect(model.journey?.every(Object.isFrozen)).toBe(true);
   });
 
   it.each([
@@ -555,9 +468,12 @@ describe("v3.1 personal-page view models", () => {
     expect(model.selected?.map(({ entityId }) => entityId)).toEqual([
       "hybrid-reasoners-in-production", "cache-locality-is-a-routing-problem"
     ]);
+    expect(model.journey?.map(({ entityId }) => entityId)).toEqual([
+      "workload-shape-over-model-name", "hybrid-reasoners-in-production", "cache-locality-is-a-routing-problem"
+    ]);
   });
 
-  it("requires reading choices to be both public and featured", () => {
+  it("requires reading choices to be both public and featured, and omits a one-step journey", () => {
     for (const method of ["listPublic", "listFeatured"] as const) {
       const source: V3Source = {
         ...discoverySource,
@@ -566,6 +482,7 @@ describe("v3.1 personal-page view models", () => {
       };
       const model = getBlogViewModel(source);
       expect(model.selected?.some(({ entityId }) => entityId === "effective-cost-habr")).toBe(false);
+      expect(model.journey?.some(({ entityId }) => entityId === "effective-cost-habr")).toBe(false);
     }
 
     let source = discoverySource;
@@ -574,6 +491,7 @@ describe("v3.1 personal-page view models", () => {
     }
     const model = getBlogViewModel(source);
     expect(model.selected).toEqual([]);
+    expect(model.journey).toEqual([]);
   });
 
   it("builds complete Materials groups and keeps external publications newest first without local routes", () => {

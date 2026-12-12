@@ -170,11 +170,23 @@ const projectSchema = z
   })
   .strict();
 
+const chapterMetadata = {
+  section: nonEmptyText.optional(),
+  level: nonEmptyText.optional(),
+  status: z.enum(["draft", "published", "archived"]).optional(),
+  audience: z.array(nonEmptyText).min(1).optional(),
+  tags: z.array(nonEmptyText).optional(),
+  related: z.array(kebabCaseId).optional(),
+  published: calendarDate.nullable().optional(),
+  updated: calendarDate.optional()
+};
+
 const platformAreaSchema = z
   .object({
     ...sharedBaseShape,
     ...referenceEvidenceShape,
     type: z.literal("platform-area"),
+    ...chapterMetadata,
     slug: kebabCaseId,
     order: z.number().int(),
     mapBoundary: nonEmptyText,
@@ -189,14 +201,7 @@ const platformComponentSchema = z
     ...sharedBaseShape,
     ...referenceEvidenceShape,
     type: z.literal("platform-component"),
-    section: nonEmptyText.optional(),
-    level: nonEmptyText.optional(),
-    status: z.enum(["draft", "published", "archived"]).optional(),
-    audience: z.array(nonEmptyText).min(1).optional(),
-    tags: z.array(nonEmptyText).optional(),
-    related: z.array(kebabCaseId).optional(),
-    published: calendarDate.nullable().optional(),
-    updated: calendarDate.optional(),
+    ...chapterMetadata,
     slug: kebabCaseId,
     primaryAreaId: kebabCaseId,
     relatedAreaIds: z.array(kebabCaseId),
@@ -228,7 +233,7 @@ export const v3FrontmatterSchema = z
     caseSchema
   ])
   .superRefine((record, context) => {
-    if (record.type === "platform-component") {
+    if (record.type === "platform-component" || record.type === "platform-area") {
       const fields = ["section", "level", "status", "audience", "tags", "related", "published", "updated"] as const;
       if (fields.some((field) => record[field] !== undefined)) {
         for (const field of fields) {

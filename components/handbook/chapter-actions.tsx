@@ -36,7 +36,7 @@ export function ChapterActions({ locale = "en", itemId }: ChapterActionsProps) {
   const isBookmarked = bookmarks.has(itemId);
 
   return (
-    <div className="mb-8 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card/45 p-3">
+    <div data-chapter-actions="" className="mb-8 flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card/45 p-3">
       <Button
         type="button"
         variant={isRead ? "secondary" : "outline"}

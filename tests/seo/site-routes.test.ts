@@ -59,8 +59,9 @@ describe("v3 site route policy", () => {
   it("defines the exact compact Russian primary navigation", () => {
     expect(RU_PRIMARY_NAV).toEqual([
       { label: "Блог", href: "/blog" },
-      { label: "Материалы", href: "/materials" },
       { label: "AI Platform", href: "/ai-platform" },
+      { label: "drylay", href: "/projects/drylay" },
+      { label: "Материалы", href: "/materials" },
       { label: "Обо мне", href: "/about" }
     ]);
     expect(getNavItems("ru")).toEqual(RU_PRIMARY_NAV);
@@ -173,7 +174,7 @@ describe("personal master brand and metadata alternates", () => {
     ["talks", "Выступления — Сергей Нотевский"],
     ["projects", "Проекты — Сергей Нотевский"],
     ["aiPlatform", "AI Platform — Сергей Нотевский"],
-    ["aiPlatformMap", "Карта AI Platform — Сергей Нотевский"],
+    ["aiPlatformMap", "Путь запроса · Карта AI Platform — Сергей Нотевский"],
     ["about", "Обо мне — Сергей Нотевский"],
     ["contact", "Контакт — Сергей Нотевский"]
   ] as const)(
@@ -224,7 +225,7 @@ describe("personal master brand and metadata alternates", () => {
     });
     expect(metadata.openGraph).toMatchObject({
       type: "article",
-      images: [{ url: `https://notevskii.tech/og/${article.entityId}.png` }],
+      images: [{ url: `https://notevskii.tech/media/share/${article.entityId}.jpg` }],
       url: "https://notevskii.tech/blog/ai-platform-before-gpu/",
       publishedTime: "2026-07-22",
       modifiedTime: "2026-07-22",
@@ -471,7 +472,7 @@ describe("personal master brand and metadata alternates", () => {
 
   it("uses the reviewed Russian metadata copy verbatim", () => {
     expect(v3MarketingMetadata("home").description).toBe(
-      "Личный сайт Сергея Нотевского: статьи, выступления, открытые проекты и практический справочник по production AI-платформам."
+      "Сергей Нотевский разбирает работу AI-платформ на примерах. Пройдите путь запроса, найдите задержку и сравните решения в симуляторе drylay."
     );
     expect(v3MarketingMetadata("work").description).toBe(
       "Выступления, открытые инженерные проекты и внешние публикации Сергея Нотевского о production AI-платформах."

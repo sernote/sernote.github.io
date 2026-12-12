@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DocsBody } from "fumadocs-ui/page";
 
+import { ReaderCode } from "@/components/editorial/reader-code";
 import { getMDXComponents } from "@/components/mdx";
 import {
   AiPlatformMdxLink as EditorialMdxLink,
@@ -50,7 +51,7 @@ export default async function PlatformCasePage({
       <JsonLd data={buildReferenceStructuredData(record, model)} />
       <ReferenceDetailPage model={model}>
         <DocsBody className="[&_code]:break-all [&_pre_code]:break-normal">
-          <MDX components={getMDXComponents({ a: EditorialMdxLink })} />
+          <MDX components={getMDXComponents({ a: EditorialMdxLink, pre: ReaderCode })} />
         </DocsBody>
       </ReferenceDetailPage>
     </>

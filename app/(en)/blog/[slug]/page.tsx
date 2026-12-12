@@ -11,6 +11,8 @@ import {
   type DetailRelatedItem
 } from "@/components/pages/v31-content-detail-page";
 import { EditorialMdxLink } from "@/components/editorial/mdx-link";
+import { ReaderTable } from "@/components/editorial/reader-table";
+import { ReaderCode } from "@/components/editorial/reader-code";
 import { getMDXComponents } from "@/components/mdx";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getCanonicalUrl } from "@/lib/content-v3/registry";
@@ -89,10 +91,10 @@ export default async function ArticlePage({
         series={getCacheSeries(v3Source, record.entityId)}
         toc={record.toc}
         related={related}
-        contactLabel="Читать канал «AI да парень!»"
+        contactLabel="Обсудить материал"
       >
         <DocsBody>
-          <MDX components={getMDXComponents({ a: EditorialMdxLink })} />
+          <MDX components={getMDXComponents({ a: EditorialMdxLink, pre: ReaderCode, table: ReaderTable })} />
         </DocsBody>
       </V31ContentDetailPage>
     </>

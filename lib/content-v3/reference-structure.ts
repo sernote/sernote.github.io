@@ -3,42 +3,32 @@ export type ReferenceStructureContentType =
   | "platform-component"
   | "case";
 
+const chapterPlan = Object.freeze({
+  headings: Object.freeze([
+    "Проблема",
+    "Симптомы",
+    "Ментальная модель",
+    "Архитектура",
+    "Метрики",
+    "Компромиссы",
+    "Антипаттерны",
+    "Чеклист",
+    "Связанные главы"
+  ]),
+  markers: Object.freeze([] as string[])
+});
+
 const REFERENCE_STRUCTURE_PLAN = Object.freeze({
-  "platform-area": Object.freeze({
-    headings: Object.freeze([
-      "Как устроено исполнение моделей",
-      "Кто задаёт доступ, качество и границы данных",
-      "Профиль нагрузки важнее названия модели",
-      "Где помогает кэш префикса",
-      "Что измерять от очереди до результата",
-      "Как связаны скорость, память и отказы",
-      "Какие данные передавать между областями",
-      "Где разобрать кэш подробнее",
-      "С чего начать нагрузочную проверку"
-    ]),
-    markers: Object.freeze([] as string[])
-  }),
-  "platform-component": Object.freeze({
-    headings: Object.freeze([
-      "Проблема",
-      "Симптомы",
-      "Ментальная модель",
-      "Архитектура",
-      "Метрики",
-      "Компромиссы",
-      "Антипаттерны",
-      "Чеклист",
-      "Связанные главы"
-    ]),
-    markers: Object.freeze([] as string[])
-  }),
+  "platform-area": chapterPlan,
+  "platform-component": chapterPlan,
   case: Object.freeze({
     headings: Object.freeze([
-      "Откуда берётся перестановка",
-      "Два запроса",
+      "Два шага агента",
+      "Где обрывается совпадение",
       "Как повторить проверку",
-      "Что изменить в агенте",
-      "Как проверить работу кэша"
+      "Что означает AP-2",
+      "Можно ли просто отсортировать список",
+      "Как проверить эффект на модели"
     ]),
     markers: Object.freeze(["synthetic-disclosure"])
   })

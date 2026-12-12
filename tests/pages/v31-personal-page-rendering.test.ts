@@ -33,6 +33,10 @@ const listItem = (entityId: string, title: string, href: string) => ({
 });
 
 const homeModel: HomeViewModel = {
+  articles: [{
+    ...listItem("workload-shape-over-model-name", "Workload shape важнее названия модели", "/blog/workload-shape-over-model-name"),
+    articleKind: "native", editorialFormat: "note", sourceName: null, publishedAt: "2026-07-22", publishedLabel: "22 июля 2026 года"
+  }],
   entrances: [
     { id: "blog", index: "01", label: "Блог", description: "Статьи и заметки", href: "/blog" },
     { id: "materials", index: "02", label: "Материалы", description: "Публичные материалы", href: "/materials" },
@@ -42,10 +46,6 @@ const homeModel: HomeViewModel = {
     { surface: "blog", label: "Заметка", item: listItem("workload-shape-over-model-name", "Workload shape важнее названия модели", "/blog/workload-shape-over-model-name") },
     { surface: "materials", label: "Подкаст", item: { ...listItem("podcast", "Зачем Битрикс24 своя AI-платформа?", "/talks/bitrix24-ai-platform-podcast"), contentType: "talk" } },
     { surface: "ai-platform", label: "AI Platform", item: { ...listItem("prefix-cache", "Prefix Cache", "/ai-platform/components/prefix-cache"), contentType: "platform-component" } }
-  ],
-  handbookLinks: [
-    { ...listItem("inference-plane", "Исполнение моделей", "/ai-platform/areas/inference-plane"), contentType: "platform-area" },
-    { ...listItem("prefix-cache", "Префиксный кэш", "/ai-platform/components/prefix-cache"), contentType: "platform-component" }
   ]
 };
 
@@ -118,6 +118,7 @@ describe("v3.1 personal pages", () => {
     expect(viewModels).toContain("export const TALK_FORMAT_LABELS");
     expect(talkPage).toContain("TALK_FORMAT_LABELS");
     expect(talkPage).toContain('record.format === "stream" ? "Дата эфира"');
+    expect(talkPage).toContain('record.format === "stream" ? "Обсудить стрим"');
     expect(talkPage).toContain('value: TALK_FORMAT_LABELS[record.format]');
     expect(talkPage).toContain('kindLabel={TALK_FORMAT_LABELS[record.format]}');
     expect(talkPage).toContain('label: "Запись опубликована"');
@@ -126,7 +127,9 @@ describe("v3.1 personal pages", () => {
       'item.type === "talk" ? TALK_FORMAT_LABELS[item.format] : "AI Platform"'
     );
     expect(talkPage).toContain("formatTimestampLabel(takeaway.timestampSeconds)");
-    expect(talkPage).toContain('bylineLabel="Участник"');
+    expect(talkPage).toContain('record.format === "podcast"');
+    expect(talkPage).toContain('"Обсудить выпуск"');
+    expect(talkPage).toContain('"Пригласить выступить"');
   });
 
   it("formats talk timestamps on both sides of one hour", () => {
@@ -134,7 +137,7 @@ describe("v3.1 personal pages", () => {
     expect(formatTimestampLabel(4236)).toBe("1:10:36");
   });
 
-  it("renders the author, a fallback reading and handbook links without requiring selections", () => {
+  it("presents the author, latest entries and the three destination sections", () => {
     const html = renderToStaticMarkup(
       createElement(HomePageContent, { model: homeModel })
     );
@@ -144,94 +147,25 @@ describe("v3.1 personal pages", () => {
     expect(html).toContain("AI Platform Lead в Битрикс24");
     expect(html).not.toContain("Статьи, выступления и рабочая система знаний об AI Platform.");
     expect(html).not.toContain('data-home-intro=""');
-    expect(html).not.toContain("Сейчас");
-    expect(html).not.toContain('aria-labelledby="selected-reading-heading"');
+    expect(html).toContain("Новое в блоге");
+    expect(html).toContain('href="/ai-platform/map"');
+    expect(html).toContain('href="/projects/drylay"');
+    expect(count(html, /class="summit-link /g)).toBe(3);
+    expect(count(html, /href="\/ai-platform\/map\?trace=/g)).toBe(3);
+    expect(html).toContain("Остановить движение");
     expect(html).toContain("Все материалы");
+    expect(count(html, /data-home-entrance=/g)).toBe(3);
     expect(html).toContain("Workload shape важнее названия модели");
     expect(html).toContain("Заметка");
-    expect(html).toContain("Здесь разбираю, как работают модели под нагрузкой");
-    expect(html).not.toContain(AUTHOR_PROFILE.aboutIntro);
-    expect(html).toContain("Читать заметку");
-    expect(html).toContain(homeModel.featured[0].item.description);
-    expect(html).not.toContain("Почему запросу иногда выгоднее пересчитать префикс");
-    expect(html).toContain('href="/ai-platform/map"');
-    expect(html).toContain('href="/ai-platform/areas/inference-plane"');
-    expect(html).toContain('href="/ai-platform/components/prefix-cache"');
-    expect(html).not.toContain('aria-labelledby="home-project-heading"');
-    expect(html).not.toContain("От разбора к проверке");
-    expect(html).not.toContain("data-home-entrance");
+    expect(html).toContain(AUTHOR_PROFILE.aboutIntro);
+    expect(html).toContain("Читать блог");
+    expect(html).toContain("Зачем Битрикс24 своя AI-платформа?");
+    expect(html).toContain("Prefix Cache");
     expect(html).toContain('href="/blog"');
     expect(html).toContain('href="/materials"');
     expect(html).toContain('href="/ai-platform"');
     expect(html).not.toContain("Отвечаю за инференс");
     expect(html).not.toContain("Профессиональный контекст");
-  });
-
-  it("shows one reading column with dated articles beside the handbook and eligible project", () => {
-    const lead = listItem("cache-locality-is-a-routing-problem", "Главный разбор", "/blog/cache-locality-is-a-routing-problem");
-    const selected: SelectedReading[] = [
-      { ...listItem("new", "Свежий разбор", "/blog/new"), label: "Хранение кэша", reason: "Загрузка или пересчёт", sourceName: null, publishedLabel: "5 сентября 2026 года" },
-      { ...listItem("other", "Другой разбор", "/blog/other"), label: "Общий пул", reason: "Разные запросы в одном пуле", sourceName: null, publishedLabel: "21 августа 2026 года" },
-      { ...listItem("external", "Канонический заголовок внешней статьи", "https://example.com/authored"), displayTitle: "Внешняя статья", linkKind: "external", label: "Стоимость", reason: "Стоимость с учётом кэша", sourceName: "Хабр", publishedLabel: "10 марта 2026 года" }
-    ];
-    const html = renderToStaticMarkup(createElement(HomePageContent, {
-      model: {
-        ...homeModel,
-        otherReading: selected,
-        readingPath: [
-          { ...lead, action: "Читать разбор", outcome: "Понять механизм" },
-          { ...listItem("example", "Пример", "/ai-platform/components/prefix-cache#experiment"), contentType: "platform-component", action: "Изменить условия", outcome: "Сравнить варианты" },
-          { ...listItem("audit-prompt-caching", "Проект", "/projects/audit-prompt-caching#your-project"), contentType: "project", action: "Проверить проект", outcome: "Проверить запросы" }
-        ]
-      }
-    }));
-    const aside = html.match(/<aside[^>]*aria-label="Хэндбук и открытые проекты"[\s\S]*?<\/aside>/)?.[0] ?? "";
-    const articles = html.match(/<section[^>]*aria-labelledby="home-articles-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
-
-    expect(articles).toContain(homeModel.featured[0].item.title);
-    expect(articles).toContain("Все статьи");
-    expect(articles).toContain(homeModel.featured[0].item.description);
-    expect(articles).toContain("Читать заметку");
-    expect(count(articles, /<article\b/g)).toBe(4);
-    expect(aside).not.toContain(`href="${lead.href}"`);
-    expect(aside).toContain('href="/ai-platform/components/prefix-cache"');
-    expect(aside).toContain('href="/projects/audit-prompt-caching#your-project"');
-    expect(aside).toContain("Как запустить аудит");
-    expect(articles).toContain("Статьи");
-    for (const item of selected) {
-      expect(articles).toContain(item.displayTitle ?? item.title);
-      expect(articles).toContain(item.reason);
-      expect(articles).toContain(item.publishedLabel);
-    }
-    expect(articles).not.toContain("Канонический заголовок внешней статьи");
-    expect(articles).toContain("Хабр");
-    expect(articles).toContain("Внешняя ссылка, откроется в новой вкладке");
-    expect(articles).toMatch(/<a[^>]*href="https:\/\/example\.com\/authored"[^>]*target="_blank"[^>]*rel="noreferrer"/);
-    expect(html).not.toContain("Сейчас");
-  });
-
-  it("does not repeat the fallback lead as another reading choice", () => {
-    const html = renderToStaticMarkup(createElement(HomePageContent, {
-      model: { ...homeModel, otherReading: [{
-        ...homeModel.featured[0].item,
-        label: "Выбранный текст", reason: "Разбор", sourceName: null
-      }] }
-    }));
-    expect(count(html, /<article\b/g)).toBe(1);
-    expect(count(html, new RegExp(`>${homeModel.featured[0].item.title}<`, "g"))).toBe(1);
-  });
-
-  it("keeps navigation useful when no articles or optional handbook chapters are eligible", () => {
-    const html = renderToStaticMarkup(createElement(HomePageContent, {
-      model: { ...homeModel, featured: [], otherReading: [], readingPath: [], handbookLinks: [] }
-    }));
-
-    expect(html).not.toContain('aria-labelledby="home-articles-heading"');
-    expect(html).not.toContain('aria-labelledby="home-project-heading"');
-    expect(html).not.toContain('href="/ai-platform/components/prefix-cache"');
-    expect(html).not.toContain('href="/ai-platform/areas/inference-plane"');
-    expect(html).toContain('href="/ai-platform/map"');
-    expect(html).toContain("Все материалы");
   });
 
   it("renders every native Blog entry with format-specific actions", () => {
@@ -243,8 +177,9 @@ describe("v3.1 personal pages", () => {
     expect(html).toContain("Читать заметку");
     expect(html).toContain("ИИ-платформа начинается не с GPU");
     expect(html).toContain("Workload shape важнее названия модели");
-    expect(html).toContain("Фильтр");
-    expect(html).toContain("Поиск");
+    expect(html).toContain('aria-label="Фильтр публикаций"');
+    expect(html).toContain('aria-pressed="true">Все</button>');
+    expect(html).toContain('aria-label="Найти на сайте"');
     for (const item of blogModel.items) {
       expect(html).toMatch(new RegExp(`<h3[^>]*>\\s*<a[^>]*href="${item.href}"[^>]*>${item.title}</a>`));
     }
@@ -261,34 +196,41 @@ describe("v3.1 personal pages", () => {
     const html = renderToStaticMarkup(createElement(BlogPageContent, {
       model: {
         ...blogModel,
-        selected
+        selected,
+        journey: selected,
+        readingPath: [{ ...listItem("legacy-path", "Legacy path", "/old-cache-path"), action: "Legacy action", outcome: "Legacy outcome" }]
       }
     }));
 
     const selectedSection = html.match(/<section[^>]*aria-labelledby="selected-reading-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
+    const journey = html.match(/<nav[^>]*aria-labelledby="reading-journey-heading"[\s\S]*?<\/nav>/)?.[0] ?? "";
     expect(selectedSection).not.toBe("");
-    expect(count(html, /aria-labelledby="selected-reading-heading"/g)).toBe(1);
-    expect(html).not.toContain('aria-labelledby="reading-journey-heading"');
-    expect(html.indexOf('href="#blog-archive-heading"')).toBeGreaterThan(-1);
-    expect(html.indexOf('href="#blog-archive-heading"')).toBeLessThan(html.indexOf(selectedSection));
-    expect(html.indexOf(selectedSection)).toBeLessThan(html.indexOf('aria-labelledby="blog-archive-heading"'));
+    expect(journey).not.toBe("");
+    expect(html.indexOf(selectedSection)).toBeLessThan(html.indexOf(journey));
+    expect(html.indexOf(journey)).toBeLessThan(html.indexOf('aria-labelledby="blog-archive-heading"'));
     for (const item of selected) {
       expect(selectedSection).toContain(item.reason);
       expect(selectedSection).toContain(item.title);
       expect(selectedSection).toContain(item.label);
+      expect(journey).toContain(item.reason);
+      expect(journey).toContain(item.label);
     }
-    expect(selectedSection).toMatch(/<a[^>]*href="https:\/\/example\.com\/authored"[^>]*target="_blank"[^>]*rel="noreferrer"/);
-    expect(selectedSection).toContain("Хабр");
-    expect(selectedSection).toMatch(/<span[^>]*>В новой вкладке<\/span>/);
+    for (const section of [selectedSection, journey]) {
+      expect(section).toMatch(/<a[^>]*href="https:\/\/example\.com\/authored"[^>]*target="_blank"[^>]*rel="noreferrer"/);
+      expect(section).toContain("Хабр");
+      expect(section).toMatch(/<span[^>]*>В новой вкладке<\/span>/);
+    }
+    expect(html).not.toContain("/old-cache-path");
     expect(html).toContain(`href="${siteLinks.telegram}"`);
     expect(html).toContain('href="/rss.xml"');
   });
 
-  it("omits unavailable reading selections without hiding native entries", () => {
+  it("omits unavailable reading selections and a one-item journey without hiding native entries", () => {
     const html = renderToStaticMarkup(createElement(BlogPageContent, {
       model: {
         ...blogModel,
-        selected: []
+        selected: [],
+        journey: [{ ...listItem("single", "Один текст", "/blog/single"), label: "Начало", reason: "Причина", sourceName: null }]
       }
     }));
     expect(html).not.toContain('aria-labelledby="selected-reading-heading"');
@@ -312,7 +254,7 @@ describe("v3.1 personal pages", () => {
     expect(html).not.toContain("Открыть выступление");
     expect(html).not.toContain("58:10 · YouTube");
     expect(count(html, /data-publication=/g)).toBe(model.publications.length);
-    expect(count(html, /Читать канал/g)).toBe(1);
+    expect(count(html, /Написать в Telegram/g)).toBe(2);
     expect(html).not.toContain('href="/talks"');
     expect(html).not.toContain('href="/projects"');
   });
@@ -351,7 +293,11 @@ describe("v3.1 personal pages", () => {
     }));
     expect(count(fallback, /data-talk=/g)).toBe(materialsModel.talks.length);
     expect(fallback).not.toContain("data-featured-talk=");
-    expect(count(fallback, /<img[^>]*loading="lazy"/g)).toBe(materialsModel.talks.length);
+    const fallbackTalks = fallback.match(/<article[^>]*data-talk="[^"]+"[\s\S]*?<\/article>/g) ?? [];
+    expect(fallbackTalks).toHaveLength(materialsModel.talks.length);
+    for (const talk of fallbackTalks) expect(talk).toMatch(/<img[^>]*loading="lazy"/);
+    const main = fallback.match(/<main[^>]*>[\s\S]*?<\/main>/)?.[0] ?? "";
+    expect(count(main, /<img[^>]*loading="lazy"/g)).toBe(count(main, /<img /g));
   });
 
   it("orders watch, read and try sections and groups every publication without losing attribution or links", () => {
@@ -436,7 +382,7 @@ describe("v3.1 personal pages", () => {
     expect(html).not.toContain("Короткая биография для организаторов");
     expect(html).not.toContain("Как здесь оказался");
     expect(html).not.toContain("Кем не являюсь");
-    expect(count(html, /Читать канал/g)).toBe(1);
+    expect(count(html, /Написать в Telegram/g)).toBe(2);
     expect(html).toContain('href="/materials"');
     expect(html).toMatch(
       /<a[^>]+href="https:\/\/example\.com\/external"[^>]+target="_blank"[^>]+rel="noreferrer"/
@@ -474,26 +420,6 @@ describe("v3.1 personal pages", () => {
 });
 
 describe("v3.1 content detail shell", () => {
-  it("distinguishes participation in a recording from authorship of an article", () => {
-    const props = {
-      currentPath: "/talks/example",
-      kindLabel: "Подкаст",
-      title: "Разговор о платформе",
-      lead: "Разбор решений команды.",
-      authorHref: "/about",
-      contactLabel: "Читать канал"
-    };
-    const participant = renderToStaticMarkup(createElement(V31ContentDetailPage, {
-      ...props, bylineLabel: "Участник"
-    })).replace(/<[^>]+>/g, "");
-    const author = renderToStaticMarkup(createElement(V31ContentDetailPage, props))
-      .replace(/<[^>]+>/g, "");
-
-    expect(participant).toContain("Участник — Сергей Нотевский");
-    expect(participant).not.toContain("Автор — Сергей Нотевский");
-    expect(author).toContain("Автор — Сергей Нотевский");
-  });
-
   it("keeps one main, calm authorship, related items and one contact action", () => {
     const html = renderToStaticMarkup(
       createElement(
@@ -520,21 +446,4 @@ describe("v3.1 content detail shell", () => {
     expect(html).toContain("Связанные материалы");
     expect(count(html, />Обсудить материал</g)).toBe(1);
   });
-});
-
-it.each([1, 3])("fills the final row when displaying %i facts", (count) => {
-  const facts = Array.from({ length: count }, (_, i) => ({ label: String(i), value: "value" }));
-  const html = renderToStaticMarkup(createElement(V31ContentDetailPage, {
-    currentPath: "/projects/example", title: "Example", kindLabel: "Project", lead: "",
-    authorHref: "/about", contactLabel: "Contact", facts
-  }));
-  const grid = html.match(/<dl\b[^>]*>[\s\S]*?<\/dl>/)?.[0];
-  expect(grid).toBeDefined();
-  if (count === 1) {
-    expect(grid).not.toMatch(/sm:(grid-cols-2|col-span-2)/);
-  } else {
-    expect(grid).toContain("sm:grid-cols-2");
-    expect(grid?.match(/sm:col-span-2/g)).toHaveLength(1);
-    expect(grid).toMatch(/sm:col-span-2"><dt[^>]*>2<\/dt>/);
-  }
 });

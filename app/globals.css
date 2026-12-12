@@ -25,62 +25,42 @@
   --font-mono: var(--font-mono);
 }
 
-:root, html.dark {
+/*
+ * Ink and blue palette for the field manual.
+ * The site is dark-only: the Russian root layout forces `dark` on <html>, so
+ * page, portaled dialogs and Fumadocs prose/code all resolve the same tokens.
+ */
+:root {
   color-scheme: dark;
-  --background: #0b0d10;
-  --surface-subtle: #101318;
-  --surface-raised: #141920;
-  --foreground: #e8ecf0;
-  --card: #11151a;
-  --card-foreground: #e8ecf0;
-  --popover: #11151a;
-  --popover-foreground: #e8ecf0;
-  --primary: #86b6ff;
+  --background: #06090f;
+  --surface-subtle: #0a0f18;
+  --surface-raised: #111a29;
+  --foreground: #f3f6fc;
+  --card: #0e1521;
+  --card-foreground: #f3f6fc;
+  --popover: #0e1521;
+  --popover-foreground: #f3f6fc;
+  --primary: #79b2ff;
   --primary-foreground: #07111f;
   --secondary: #161b22;
-  --secondary-foreground: #e8ecf0;
+  --secondary-foreground: #f3f6fc;
   --muted: #13171d;
-  --muted-foreground: #9ba5b0;
+  --muted-foreground: #a7b2c5;
   --accent: #16202c;
   --accent-foreground: #dce9ff;
   --destructive: #ff8a7a;
   --border: rgb(200 214 232 / 0.11);
   --border-strong: rgb(200 214 232 / 0.2);
   --input: rgb(200 214 232 / 0.16);
-  --ring: #86b6ff;
+  --ring: #79b2ff;
+  --accent-line: rgb(134 182 255 / 0.55);
   --grid-line: rgb(134 182 255 / 0.045);
   --font-sans: "Onest Variable", "Onest", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "SFMono-Regular", "JetBrains Mono", "Roboto Mono", Consolas, monospace;
-}
-
-html.light {
-  color-scheme: light;
-  --background: #f6f7f9;
-  --foreground: #12171e;
-  --card: #ffffff;
-  --popover: #ffffff;
-  --primary: #1d5bbf;
-  --secondary: var(--muted);
-  --muted: #e9edf3;
-  --accent: #e5effc;
-  --destructive: #c43b2b;
-  --border: rgb(18 23 30 / 0.12);
-  --input: var(--border-strong);
-  --ring: var(--primary);
-  --surface-subtle: #eef1f5;
-  --surface-raised: #ffffff;
-  --primary-foreground: #ffffff;
-  --muted-foreground: #505b69;
-  --border-strong: rgb(18 23 30 / 0.22);
-  --accent-foreground: #123c82;
-  --grid-line: rgb(29 91 191 / 0.06);
-  --card-foreground: var(--foreground);
-  --popover-foreground: var(--foreground);
-  --secondary-foreground: var(--foreground);
+  --font-mono: "SFMono-Regular", "Menlo", "JetBrains Mono", "Roboto Mono", Consolas, monospace;
 }
 
 /* Map Fumadocs (prose, code blocks, callouts) onto the same palette. */
-html.light, html.dark {
+html.dark {
   --color-fd-background: var(--background);
   --color-fd-foreground: var(--foreground);
   --color-fd-muted: var(--muted);
@@ -120,7 +100,7 @@ body {
   color: var(--foreground);
 }
 
-html.dark #nd-docs-layout {
+#nd-docs-layout {
   color-scheme: dark;
   --background: #050608;
   --foreground: #f4f7f8;
@@ -332,7 +312,7 @@ a {
     top: 0;
     z-index: 40;
     border-bottom: 1px solid var(--border);
-    background: color-mix(in srgb, var(--background) 86%, transparent);
+    background: rgb(6 9 15 / 0.88);
     backdrop-filter: saturate(140%) blur(12px);
   }
 
@@ -368,7 +348,63 @@ a {
   /* Raised, hairline-framed surface for the one feature per page. */
   .panel {
     border: 1px solid var(--border-strong);
-    background: linear-gradient(180deg, var(--surface-raised), var(--card));
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--surface-raised), var(--surface-subtle));
+  }
+
+  /* Vertical step sequence with a connecting rail (reading paths, journeys). */
+  .step-rail {
+    position: relative;
+    counter-reset: none;
+  }
+
+  .step-rail > li {
+    position: relative;
+    padding-left: 2.25rem;
+  }
+
+  .step-rail > li::before {
+    content: "";
+    position: absolute;
+    top: 0.35rem;
+    left: 0.3125rem;
+    width: 0.5625rem;
+    height: 0.5625rem;
+    border: 1px solid var(--primary);
+    background: var(--background);
+    transform: rotate(45deg);
+  }
+
+  .step-rail > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 1.2rem;
+    bottom: -0.35rem;
+    left: 0.5625rem;
+    width: 1px;
+    background: linear-gradient(var(--accent-line), var(--border));
+  }
+
+  @media (min-width: 1024px) {
+    .step-rail[data-orientation="responsive"] > li {
+      padding-top: 2rem;
+      padding-left: 0;
+    }
+
+    .step-rail[data-orientation="responsive"] > li::before {
+      top: 0.25rem;
+      left: 0.125rem;
+    }
+
+    .step-rail[data-orientation="responsive"] > li:not(:last-child)::after {
+      top: 0.53rem;
+      right: -1.625rem;
+      bottom: auto;
+      left: 1.25rem;
+      width: auto;
+      height: 1px;
+      background: linear-gradient(to right, var(--accent-line), var(--border));
+    }
   }
 
   /* Arrow nudge used by entrance and feature links. */
@@ -427,8 +463,4 @@ a {
 
 .mdx-table-scroll td {
   font-variant-numeric: tabular-nums;
-}
-
-.editorial-shell .prose :where(figure.shiki, figure.shiki pre, figure.shiki div:has(> button), figure.shiki button) {
-  border-radius: 0 !important;
 }

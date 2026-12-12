@@ -1,7 +1,8 @@
 export const RU_PRIMARY_NAV = [
   { label: "Блог", href: "/blog" },
-  { label: "Материалы", href: "/materials" },
   { label: "AI Platform", href: "/ai-platform" },
+  { label: "drylay", href: "/projects/drylay" },
+  { label: "Материалы", href: "/materials" },
   { label: "Обо мне", href: "/about" }
 ] as const;
 
@@ -106,6 +107,7 @@ export function isActiveNavItem(currentPath: string, href: string): boolean {
   }
 
   if (target === "/materials") {
+    if (current === "/projects/drylay") return false;
     return ["/materials", "/work", "/talks", "/projects"].some((section) =>
       isPathWithin(current, section)
     );

@@ -1,4 +1,5 @@
 .figure {
+  container-type: inline-size;
   margin: 2.25rem 0;
   padding: clamp(1rem, 2.8vw, 1.5rem);
   border: 1px solid var(--border-strong);
@@ -190,7 +191,7 @@
   margin-top: 1rem;
 }
 
-@media (min-width: 640px) {
+@container (min-width: 40rem) {
   .kpis {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
@@ -214,7 +215,26 @@
   margin: 0.3rem 0 0;
   font: 600 0.95rem/1.2 var(--font-mono);
   color: var(--foreground);
-  white-space: nowrap;
+  text-wrap: balance;
+}
+
+/* The article rail and its table of contents can narrow this panel independently of the viewport. */
+@container (max-width: 19.5rem) {
+  .kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .kpiCard {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .kpiValue {
+    margin-top: 0;
+    text-align: right;
+  }
 }
 
 .kpiDanger {
