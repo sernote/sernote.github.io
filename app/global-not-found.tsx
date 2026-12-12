@@ -1,18 +1,42 @@
+import type { Metadata, Viewport } from "next";
+import Link from "next/link";
+import { ArrowLeft, BookOpen } from "lucide-react";
+import { EditorialShell } from "@/components/site/editorial-shell";
+import { Terrain } from "@/components/terrain/terrain";
+import RootLayout, { viewport as siteViewport } from "./(en)/layout";
+
+export const metadata: Metadata = {
+  title: "Страница не найдена | notevskii.tech",
+  icons: { icon: "/mark.svg" }
+};
+
+export const viewport: Viewport = siteViewport;
+
 export default function GlobalNotFound() {
   return (
-    <html lang="ru">
-      <head><title>Страница не найдена — Сергей Нотевский</title></head>
-      <body style={{ margin: 0, background: "#0b0d10", color: "#e8ecf0", fontFamily: "system-ui, sans-serif" }}>
-        <main id="main-content" style={{ maxWidth: 800, margin: "18vh auto", padding: "0 6vw" }}>
-          <p style={{ color: "#86b6ff" }}>404 · Сергей Нотевский</p>
-          <h1 style={{ fontSize: "clamp(2rem, 7vw, 5rem)" }}>Страница не найдена</h1>
-          <nav aria-label="Разделы сайта" style={{ display: "flex", flexWrap: "wrap", gap: 24 }}>
-            {Object.entries({ "/": "Главная", "/blog/": "Блог", "/materials/": "Материалы", "/ai-platform/": "AI Platform" }).map(([url, label]) => (
-              <a key={url} href={url} style={{ color: "#86b6ff" }}>{label}</a>
-            ))}
-          </nav>
-        </main>
-      </body>
-    </html>
+    <RootLayout>
+      <EditorialShell currentPath="/404" mainClassName="grid grid-cols-1">
+        <section className="author-hero recovery-hero">
+          <div className="atlas-frame">
+            <header className="author-intro">
+              <p className="author-role"><span aria-hidden />Ошибка 404</p>
+              <h1>Страница не найдена</h1>
+              <p className="author-deck">
+                Ссылка могла устареть. Попробуйте найти статью в блоге или вернитесь на главную.
+              </p>
+              <div className="author-actions">
+                <Link href="/" className="atlas-button atlas-primary">
+                  <ArrowLeft aria-hidden size={18} />На главную
+                </Link>
+                <Link href="/blog" className="atlas-button">
+                  <BookOpen aria-hidden size={18} />Читать блог
+                </Link>
+              </div>
+            </header>
+            <Terrain />
+          </div>
+        </section>
+      </EditorialShell>
+    </RootLayout>
   );
 }

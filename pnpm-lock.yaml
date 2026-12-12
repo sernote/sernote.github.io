@@ -32,6 +32,9 @@ importers:
       '@radix-ui/react-tooltip':
         specifier: ^1.2.8
         version: 1.2.8(@types/react-dom@19.2.3(@types/react@19.2.14))(@types/react@19.2.14)(react-dom@19.2.6(react@19.2.6))(react@19.2.6)
+      '@ser_no/drylay':
+        specifier: 0.2.2
+        version: 0.2.2
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1376,6 +1379,11 @@ packages:
 
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
+
+  '@ser_no/drylay@0.2.2':
+    resolution: {integrity: sha512-RtEunovNZKeCCJ6WJS+QDQFSlZfJgN2x9diIXmxXvExEHja60s0m/STmO1R1P8TU7lLr54vOmOsiQ22nqVI80w==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   '@shikijs/core@4.1.0':
     resolution: {integrity: sha512-jLJtSJeuFffqX6/inRE1zqU5aFv2hrszvYgq3OjbAgFRZiWv7abKMDdQzYxuSDfmUPQozZvI/kuy6VMTvnvqTQ==}
@@ -4848,6 +4856,8 @@ snapshots:
     optional: true
 
   '@rtsao/scc@1.1.0': {}
+
+  '@ser_no/drylay@0.2.2': {}
 
   '@shikijs/core@4.1.0':
     dependencies:

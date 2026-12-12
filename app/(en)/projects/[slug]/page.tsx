@@ -8,6 +8,7 @@ import {
   type DetailRelatedItem
 } from "@/components/pages/v31-content-detail-page";
 import { EditorialMdxLink } from "@/components/editorial/mdx-link";
+import { ReaderCode } from "@/components/editorial/reader-code";
 import { getMDXComponents } from "@/components/mdx";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getCanonicalUrl } from "@/lib/content-v3/registry";
@@ -73,15 +74,18 @@ export default async function ProjectPage({
         lead={record.description}
         authorHref="/about"
         facts={facts}
-        primaryAction={record.entityId === "audit-prompt-caching"
-          ? { label: "Проверить кэш в своём проекте", href: "#your-project" }
-          : { label: "Открыть на GitHub", href: record.repositoryUrl, external: true }}
+        repositoryUrl={record.repositoryUrl}
+        primaryAction={record.entityId === "drylay"
+          ? { label: "Запустить пример", href: "#first-dry-test" }
+          : record.entityId === "audit-prompt-caching"
+            ? { label: "Проверить кэш в своём проекте", href: "#your-project" }
+            : { label: "Открыть на GitHub", href: record.repositoryUrl, external: true }}
         toc={record.toc}
         related={related}
-        contactLabel="Читать канал «AI да парень!»"
+        contactLabel="Обсудить проект"
       >
         <DocsBody className="[&_code]:break-all [&_pre_code]:break-normal">
-          <MDX components={getMDXComponents({ a: EditorialMdxLink })} />
+          <MDX components={getMDXComponents({ a: EditorialMdxLink, pre: ReaderCode })} />
         </DocsBody>
       </V31ContentDetailPage>
     </>

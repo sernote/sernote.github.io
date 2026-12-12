@@ -538,6 +538,18 @@ describe("static export audit — production integration", () => {
   const auxPath = join(process.cwd(), "config/v3-export-auxiliary-paths.json");
   const hasExport = process.env.V31_EXPORT_INTEGRATION === "1";
 
+  it.runIf(hasExport)("keeps the Russian 404 and its recovery links on every fallback path", () => {
+    for (const path of AUXILIARY) {
+      const html = readFileSync(join(outDir, path), "utf8");
+      expect(html).toContain('<html lang="ru"');
+      expect(html).toMatch(/<h1>Страница не\sнайдена<\/h1>/);
+      expect(html).toMatch(/<meta name="robots" content="noindex"/);
+      expect(html).not.toContain('rel="canonical"');
+      expect(html).toMatch(/<a [^>]*href="\/"[^>]*>[^]*?На главную/);
+      expect(html).toMatch(/<a [^>]*href="\/blog\/?"/);
+    }
+  });
+
   it.runIf(hasExport)("passes the audit against the real export", () => {
     const result = spawnSync(
       process.execPath,

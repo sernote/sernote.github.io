@@ -1,0 +1,60 @@
+/* Inlined on archived pages and redirects, which load no Next.js assets. */
+:root {
+  color-scheme: dark;
+  background: #070a10;
+  color: #c8d2e0;
+  font: 106.25%/1.7 system-ui, sans-serif;
+}
+body, figure { margin: 0; }
+a { color: #86bcff; text-underline-offset: .24em; }
+a:hover { color: white; }
+a:focus-visible { outline: 2px solid #91caff; outline-offset: 5px; }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 1rem; top: .5rem; padding: .3rem 1rem; background: #0e1a2a; }
+main { margin: auto; max-width: 44rem; padding: clamp(3rem, 8vw, 6rem) 5.5vw; overflow-wrap: anywhere; }
+main:focus { outline: none; }
+.archive-state {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6rem 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #253044;
+  margin-bottom: 2rem;
+  font-size: .875rem;
+}
+.archive-state strong { color: #8fc2ff; }
+.archive-state time { font-family: ui-monospace, monospace; color: #9dabbd; }
+.archive-state p { flex-basis: 100%; margin: 0; }
+.document-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 550; }
+.document-link::after { content: "→"; }
+.archive-state .document-link { margin-left: auto; }
+/* The archive has no bookmark controls or local history. */
+[data-chapter-actions] { display: none; }
+[data-chapter-meta] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .85rem;
+  margin: 1.5rem 0;
+  color: #9fb2ce;
+  font-size: .82rem;
+  line-height: 1.45;
+}
+[data-chapter-meta] > div { max-width: 100%; }
+h1, h2, h3 { text-wrap: balance; color: #f5f8ff; line-height: 1.16; font-weight: 600; }
+h1 { font-size: clamp(2rem, 5.4vw, 3.1rem); margin: .5em 0; letter-spacing: -.04em; }
+h2 { margin: 2.1em 0 .65em; font-size: clamp(1.4rem, 3vw, 1.8rem); letter-spacing: -.025em; }
+h3 { margin-top: 1.8em; }
+ul, ol { padding-left: 1.4em; }
+li { margin-bottom: .5rem; }
+li::marker { color: #76aeff; }
+code { font-family: ui-monospace, monospace; font-size: .9em; color: #b8d9ff; }
+pre { background: #0f1723; padding: 1rem; border-radius: .5rem; white-space: pre-wrap; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; line-height: 1.55; }
+td, th { padding: .6em; text-align: left; border: 1px solid #2a3546; }
+th { background: #101926; }
+@media (max-width: 530px) {
+  .archive-state .document-link { order: 1; margin-left: 0; }
+  table { display: block; overflow: auto; }
+  th, td { min-width: 8rem; }
+}

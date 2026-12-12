@@ -1,8 +1,13 @@
-import { SiteSearch } from "@/components/site/site-search";
-import { getSearchIndex } from "@/lib/content-v3/search-index";
-import { v3Source } from "@/lib/content-v3/source";
 import "../globals.css";
 import "@fontsource-variable/onest";
+import "./atlas.css";
+import "./platform.css";
+import "./reader.css";
+import "./collections.css";
+
+import { SearchIndexProvider } from "@/components/site/site-search";
+import { getSearchEntries } from "@/lib/content-v3/search";
+import { v3Source } from "@/lib/content-v3/source";
 
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
@@ -15,7 +20,7 @@ const siteConfig = getSiteConfig("ru");
 export const metadata: Metadata = {
   alternates: { types: { "application/rss+xml": [{ url: "/rss.xml", title: "Материалы Сергея Нотевского (RSS)" }] } },
   icons: {
-    icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/icon.svg", type: "image/svg+xml" }],
+    icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/mark.svg", type: "image/svg+xml" }],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }]
   },
   metadataBase: new URL(siteConfig.url),
@@ -34,16 +39,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "dark light",
-  themeColor: "#0b0d10"
+  colorScheme: "dark",
+  themeColor: "#06090f"
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ru" className="dark" suppressHydrationWarning>
+    <html lang="ru" className="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col antialiased">
-        <RootProvider search={{ enabled: false }} theme={{ defaultTheme: "dark", enableSystem: false, attribute: "class" }}>
-          <SiteSearch entries={getSearchIndex(v3Source)}>{children}</SiteSearch>
+        <RootProvider search={{ enabled: false }} theme={{ defaultTheme: "dark", enableSystem: false, forcedTheme: "dark" }}>
+          <SearchIndexProvider entries={getSearchEntries(v3Source)}>{children}</SearchIndexProvider>
         </RootProvider>
       </body>
     </html>

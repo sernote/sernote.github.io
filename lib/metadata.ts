@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import shareImages from "@/config/share-images.json";
 import imageKeys from "@/config/og-images.json";
 import { AUTHOR_PROFILE } from "@/lib/author-profile";
 import { getCanonicalUrl } from "@/lib/content-v3/registry";
@@ -33,12 +34,13 @@ function absoluteUrl(locale: Locale, path: string) {
   return canonicalUrl(localizedPath(path, locale));
 }
 
+const coverForPath: Readonly<Record<string, string>> = shareImages;
 const availableImages = new Set(imageKeys);
 const OG_IMAGE = {
-  url: publicFileUrl("/og-image-dark.png"),
+  url: publicFileUrl("/media/share/notevskii-v2.png"),
   width: 1200,
   height: 630,
-  alt: "Сергей Нотевский — production AI platforms"
+  alt: "Сергей Нотевский — AI Platform Lead в Битрикс24"
 };
 
 const V3_RU_MARKETING_PAGES = {
@@ -47,7 +49,7 @@ const V3_RU_MARKETING_PAGES = {
     alternatePath: null,
     title: "Сергей Нотевский — AI Platform Lead",
     description:
-      "Личный сайт Сергея Нотевского: статьи, выступления, открытые проекты и практический справочник по production AI-платформам."
+      "Сергей Нотевский разбирает работу AI-платформ на примерах. Пройдите путь запроса, найдите задержку и сравните решения в симуляторе drylay."
   },
   blog: {
     path: "/blog",
@@ -89,14 +91,14 @@ const V3_RU_MARKETING_PAGES = {
     alternatePath: null,
     title: "AI Platform — Сергей Нотевский",
     description:
-      "Карта ответственности и практический reference Сергея Нотевского по построению production AI-платформ."
+      "Инженерный справочник по AI-платформам. Разберите путь запроса к модели, сравните маршруты и узнайте, как очередь и кэш влияют на скорость ответа."
   },
   aiPlatformMap: {
     path: "/ai-platform/map",
     alternatePath: null,
-    title: "Карта AI Platform — Сергей Нотевский",
+    title: "Путь запроса · Карта AI Platform — Сергей Нотевский",
     description:
-      "Семь областей ответственности production AI-платформы: назначение, границы, связи и честный статус материалов."
+      "Интерактивная карта запроса к языковой модели. Сравните четыре сценария и посмотрите, как очередь, кэш и генерация меняют время ответа."
   },
   about: {
     path: "/about",
@@ -133,9 +135,10 @@ export function createPageMetadata({
   description: string;
 }): Metadata {
   const siteConfig = getSiteConfig(locale);
-  const image = imageKey && availableImages.has(imageKey)
-    ? { ...OG_IMAGE, url: publicFileUrl(`/og/${imageKey}.png`), alt: title }
-    : OG_IMAGE;
+  const cover = locale === "ru" ? coverForPath[path] : undefined;
+  const imagePath = cover ? `/media/share/${cover}.jpg`
+    : imageKey && availableImages.has(imageKey) ? `/og/${imageKey}.png` : null;
+  const image = imagePath ? { ...OG_IMAGE, url: publicFileUrl(imagePath), alt: title } : OG_IMAGE;
   const canonical = absoluteUrl(locale, path);
   const alternateLocale = locale === "ru" ? "en" : "ru";
   let alternateUrl: string | null = null;
@@ -301,14 +304,15 @@ export function referenceMetadata(record: V3Reference): Metadata {
     record.locale === "en"
       ? canonicalPath.replace(/^\/en(?=\/|$)/, "") || "/"
       : canonicalPath;
-  const title = `${record.title} — AI Platform`;
+  const synthetic = record.type === "case" && record.caseKind === "synthetic";
+  const title = synthetic ? `${record.title} — синтетический кейс` : `${record.title} — AI Platform`;
   const metadata = createPageMetadata({
     imageKey: record.entityId,
     locale: record.locale,
     path: unprefixedPath,
     alternatePath: null,
     title,
-    description: record.description
+    description: synthetic ? `Синтетический пример. ${record.description}` : record.description
   });
 
   return {

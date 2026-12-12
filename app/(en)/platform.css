@@ -1,0 +1,163 @@
+/* The handbook and the request trace share a scale and the same three intervals. */
+.atlas-page {
+  padding-top: clamp(40px, 4vw, 64px);
+  padding-bottom: clamp(64px, 7vw, 112px);
+}
+.atlas-page-title {
+  font-size: clamp(3rem, 5.7vw, 5.4rem);
+  font-weight: 590;
+  line-height: 1.08;
+  letter-spacing: -.057em;
+  margin: .25em 0 .32em -.04em;
+}
+.atlas-section-title {
+  font-size: clamp(1.65rem, 2.75vw, 2.6rem);
+  font-weight: 560;
+  line-height: 1.15;
+  letter-spacing: -.04em;
+  text-wrap: balance;
+}
+.atlas-lead {
+  color: var(--ink-soft);
+  font-size: clamp(1.12rem, 1.5vw, 1.32rem);
+  line-height: 1.55;
+  max-width: 42em;
+  letter-spacing: -.018em;
+  text-wrap: pretty;
+}
+.atlas-text-link, .platform-areas details a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--primary);
+  font-size: .96rem;
+  font-weight: 520;
+}
+.atlas-text-link:is(a):hover, a:hover .atlas-text-link, .platform-areas details a:hover { color: #b7d8ff; }
+.atlas-text-link svg { flex-shrink: 0; transition: transform .23s; }
+a:hover .atlas-text-link svg { transform: translateX(3px); }
+.atlas-block { margin-top: clamp(56px, 5vw, 84px); }
+.platform-cover {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 7%;
+  padding-block: 1rem;
+}
+.platform-cover .atlas-page-title { font-size: clamp(3.3rem, 6.7vw, 6.25rem); }
+.platform-preview {
+  display: grid;
+  padding: clamp(22px, 3vw, 38px);
+  gap: 1.45rem;
+  border: 1px solid #344058;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at top right,#16469666,transparent 80%), radial-gradient(#96bfff15 1px,transparent 1px) 0 0 / 16px 16px, #0a111e;
+  font-size: .9rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  transition: border-color .3s;
+}
+.platform-preview:hover { border-color: #527ac6; }
+.platform-preview > span { display: flex; align-items: center; gap: .65rem; color: var(--foreground); font-size: 1.1rem; font-weight: 550; }
+.platform-preview > span svg { color: var(--primary); }
+.platform-preview > span svg:last-child { margin-left: auto; }
+.platform-preview div > div:first-child { display: flex; justify-content: space-between; margin-bottom: .52rem; }
+.platform-preview strong { color: var(--foreground); font-weight: 500; }
+.preview-line {
+  display: flex;
+  align-items: stretch;
+  background-color: #182338;
+  height: 10px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.preview-line i, .preview-key span::before { background-color: #6484ab; }
+.preview-line i { width: calc(50% / 12); border-right: 1px solid #0a1428; }
+.preview-line i:nth-child(2), .preview-key span:nth-child(2)::before { background: #ab90ff; }
+.preview-line i:nth-child(3), .preview-key span:nth-child(3)::before { background: #4d9eff; }
+.preview-line i:nth-child(2) { width: calc(65% / 12); }
+.preview-line i:nth-child(3) { width: calc(185% / 12); }
+.preview-line.queue i:nth-child(2) { width: calc(965% / 12); }
+.preview-line.miss i:nth-child(3) { width: calc(1085% / 12); }
+.preview-key { display: flex; gap: 1.35rem; flex-wrap: wrap; font-size: .81rem; }
+.preview-key span::before { content: ""; display: inline-block; width: .55rem; height: .55rem; border-radius: 2px; margin-right: .45rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .preview-line { transform-origin: left; animation: trace-draw 1s cubic-bezier(.15,.75,.2,1) backwards; }
+  .preview-line.queue { animation-delay: .1s; }
+  .preview-line.miss { animation-delay: .2s; }
+}
+@keyframes trace-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.question-list, .platform-resources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 18px;
+  margin-top: 2rem;
+}
+.question-list a, .platform-resources a {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: clamp(24px,2.55vw,40px);
+  background: var(--surface-subtle);
+  transition: background .22s, border-color .22s;
+}
+:is(.question-list,.platform-resources) a:hover { border-color: #4369a5; background-color: #0d1727; }
+.question-list h3, .platform-resources h2 {
+  font-size: clamp(1.28rem,1.9vw,1.7rem);
+  line-height: 1.28;
+  font-weight: 550;
+  letter-spacing: -.03em;
+  text-wrap: pretty;
+}
+.question-list p:not(.atlas-kicker) { font-size: 1rem; line-height: 1.65; color: var(--ink-soft); margin: -.3rem 0 .8rem; }
+:is(.question-list,.platform-resources) .atlas-text-link { margin-top: auto; }
+.platform-resources { margin-top: 4rem; }
+.platform-resources a:first-child {
+  background-image: radial-gradient(ellipse at bottom right,#15449188,transparent 80%), radial-gradient(#96bfff22 1px,transparent 1px);
+  background-size: auto, 14px 14px;
+}
+.platform-resources h2 { margin-bottom: 1rem; }
+.atlas-sequence { margin-top: 1.85rem; border-top: 1px solid var(--border); }
+.atlas-sequence a, .platform-areas summary {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 1.35fr 1.5rem;
+  gap: 1rem 2rem;
+  align-items: center;
+  min-height: 44px;
+  padding: 1.5rem 0;
+}
+.atlas-sequence a, .platform-areas details { border-bottom: 1px solid var(--border); }
+.atlas-sequence a > span { font: .8rem var(--font-mono); color: var(--primary); }
+.atlas-sequence h3, .platform-areas strong { font-size: clamp(1.08rem, 1.4vw, 1.3rem); line-height: 1.35; font-weight: 550; letter-spacing: -.02em; }
+.atlas-sequence a:hover h3, .atlas-sequence svg, .platform-areas svg, .platform-areas summary:hover strong { color: var(--primary); }
+.atlas-sequence a > p, .platform-areas summary span:nth-child(3), .platform-areas details p { line-height: 1.65; color: var(--ink-soft); }
+.platform-areas details:first-of-type { border-top: 1px solid var(--border); }
+.platform-areas summary { list-style: none; cursor: pointer; }
+.platform-areas summary::-webkit-details-marker { display: none; }
+.platform-areas summary svg { transition: transform .2s; }
+.platform-areas details[open] summary svg { transform: rotate(45deg); }
+.platform-areas details > div { margin-left: 4.5rem; padding-bottom: 1.75rem; }
+.platform-areas details p { max-width: 750px; }
+.platform-areas details a { margin-top: 1rem; min-height: 40px; flex-wrap: wrap; }
+.platform-areas details small { font-size: .825rem; color: var(--muted-foreground); margin-left: .3em; }
+@media (max-width: 980px) {
+  .platform-cover { grid-template-columns: 1fr; gap: 2.5rem; padding-block: 0; }
+  .atlas-sequence a, .platform-areas summary { gap: .6rem .8rem; grid-template-columns: 1.5rem 1fr 1.3fr 1.3rem; }
+  .platform-areas details > div { margin-left: 2.3rem; }
+}
+@media (max-width: 760px) {
+  .atlas-page { padding-top: 34px; }
+  .atlas-lead { font-size: 1.065rem; }
+  .platform-cover { gap: 2rem; }
+  .platform-cover .author-actions { flex-wrap: wrap; }
+  .platform-cover .atlas-button { padding-inline: .85rem; font-size: .85rem; gap: .4rem; }
+  .platform-preview { padding: 18px; gap: 1.1rem; }
+  .preview-key { font-size: .73rem; gap: .86rem; }
+  .question-list, .platform-resources { grid-template-columns: 1fr; gap: 1rem; margin-top: 1.5rem; }
+  .atlas-sequence a, .platform-areas summary { grid-template-columns: 1.4rem minmax(0,1fr) 1.25rem; padding-block: 1.3rem; }
+  .atlas-sequence a > p, .platform-areas summary span:nth-child(3) { grid-column: 2/3; font-size: .93rem; }
+  .atlas-sequence a svg, .platform-areas summary svg { grid-column: 3; grid-row: 1; }
+}
