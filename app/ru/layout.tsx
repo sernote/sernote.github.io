@@ -19,7 +19,6 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     url: `${siteConfig.url}/ru`,
-    siteName: siteConfig.name,
     type: "website"
   }
 };

@@ -33,7 +33,6 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     url: siteConfig.url,
-    siteName: siteConfig.name,
     type: "website"
   }
 };

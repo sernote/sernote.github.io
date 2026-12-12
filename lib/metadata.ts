@@ -12,7 +12,7 @@ import type {
   V3Project,
   V3Talk
 } from "@/lib/content-v3/schema";
-import { getDictionary, getSiteConfig, localizedPath, type Locale } from "@/lib/i18n";
+import { getDictionary, localizedPath, type Locale } from "@/lib/i18n";
 import { canonicalUrl, publicFileUrl } from "@/lib/seo/urls";
 import { getActualAlternate } from "@/lib/site-routes";
 
@@ -43,11 +43,23 @@ const OG_IMAGE = {
   alt: "Сергей Нотевский — AI Platform Lead в Битрикс24"
 };
 
-const V3_RU_MARKETING_PAGES = {
+type MarketingPage = {
+  path: string;
+  alternatePath: string | null;
+  title: string;
+  description: string;
+  preview?: { title: string; description: string };
+};
+
+const V3_RU_MARKETING_PAGES: Record<V3MarketingPageKey, MarketingPage> = {
   home: {
     path: "/",
     alternatePath: null,
     title: "Сергей Нотевский — AI Platform Lead",
+    preview: {
+      title: "Как устроена AI-платформа",
+      description: "Проследите путь запроса на карте и проверьте в drylay, как одна строка в промпте меняет время ответа модели."
+    },
     description:
       "Сергей Нотевский разбирает работу AI-платформ на примерах. Пройдите путь запроса, найдите задержку и сравните решения в симуляторе drylay."
   },
@@ -55,6 +67,10 @@ const V3_RU_MARKETING_PAGES = {
     path: "/blog",
     alternatePath: null,
     title: "Блог — Сергей Нотевский",
+    preview: {
+      title: "Блог об AI-платформах",
+      description: "Почему растёт очередь к модели, когда помогает кэш и сколько стоит ответ? Разбираю на примерах."
+    },
     description:
       "Авторские разборы и короткие инженерные заметки о production AI-платформах. Внешние материалы ведут прямо на исходную площадку."
   },
@@ -62,6 +78,10 @@ const V3_RU_MARKETING_PAGES = {
     path: "/materials",
     alternatePath: null,
     title: "Материалы — Сергей Нотевский",
+    preview: {
+      title: "Доклады, интервью и проекты",
+      description: "Как выбрать модель для продукта, когда выгоднее свой сервер и на чём можно сэкономить при разработке AI-агентов."
+    },
     description:
       "Выступления, интервью, открытые проекты и внешние публикации Сергея Нотевского о production AI-платформах."
   },
@@ -90,6 +110,10 @@ const V3_RU_MARKETING_PAGES = {
     path: "/ai-platform",
     alternatePath: null,
     title: "AI Platform — Сергей Нотевский",
+    preview: {
+      title: "Справочник по AI-платформам",
+      description: "Когда стоит подождать занятую реплику с прогретым кэшем, а когда лучше отправить запрос на свободную?"
+    },
     description:
       "Инженерный справочник по AI-платформам. Разберите путь запроса к модели, сравните маршруты и узнайте, как очередь и кэш влияют на скорость ответа."
   },
@@ -97,6 +121,10 @@ const V3_RU_MARKETING_PAGES = {
     path: "/ai-platform/map",
     alternatePath: null,
     title: "Путь запроса · Карта AI Platform — Сергей Нотевский",
+    preview: {
+      title: "Путь запроса к модели",
+      description: "Сравните четыре сценария на интерактивной карте. Посмотрите, как очередь и кэш влияют на время до первого токена."
+    },
     description:
       "Интерактивная карта запроса к языковой модели. Сравните четыре сценария и посмотрите, как очередь, кэш и генерация меняют время ответа."
   },
@@ -104,6 +132,10 @@ const V3_RU_MARKETING_PAGES = {
     path: "/about",
     alternatePath: null,
     title: "Обо мне — Сергей Нотевский",
+    preview: {
+      title: "Как я пришёл к AI Platform",
+      description: "Чем я занимаюсь в Битрикс24, о чём пишу и как со мной связаться."
+    },
     description:
       "Сергей Нотевский — AI Platform Lead в Битрикс24: инженерная практика и публичные материалы."
   },
@@ -114,10 +146,7 @@ const V3_RU_MARKETING_PAGES = {
     description:
       "Связаться с Сергеем Нотевским по вопросам архитектуры ИИ-платформ, выступлений и открытых проектов."
   }
-} as const satisfies Record<
-  V3MarketingPageKey,
-  { path: string; alternatePath: string | null; title: string; description: string }
->;
+};
 
 export function createPageMetadata({
   locale,
@@ -134,7 +163,6 @@ export function createPageMetadata({
   title: string;
   description: string;
 }): Metadata {
-  const siteConfig = getSiteConfig(locale);
   const cover = locale === "ru" ? coverForPath[path] : undefined;
   const imagePath = cover ? `/media/share/${cover}.jpg`
     : imageKey && availableImages.has(imageKey) ? `/og/${imageKey}.png` : null;
@@ -175,7 +203,6 @@ export function createPageMetadata({
       title,
       description,
       url: canonical,
-      siteName: siteConfig.name,
       type: "website",
       locale: locale === "ru" ? "ru_RU" : "en_US",
       images: [image]
@@ -195,9 +222,12 @@ export function v3MarketingMetadata(key: V3MarketingPageKey): Metadata {
     throw new Error(`Unknown v3 marketing page: ${String(key)}`);
   }
 
+  // The cover already credits the author. Keep the personal title for the document.
+  const { preview, ...details } = page;
   return {
-    ...createPageMetadata({ locale: "ru", ...page }),
-    title: { absolute: page.title }
+    ...createPageMetadata({ locale: "ru", ...details, ...preview }),
+    title: { absolute: page.title },
+    description: page.description
   };
 }
 

@@ -168,25 +168,36 @@ describe("personal master brand and metadata alternates", () => {
   });
 
   it.each([
-    ["home", "Сергей Нотевский — AI Platform Lead"],
-    ["blog", "Блог — Сергей Нотевский"],
+    ["home", "Сергей Нотевский — AI Platform Lead", "Как устроена AI-платформа"],
+    ["blog", "Блог — Сергей Нотевский", "Блог об AI-платформах"],
+    ["materials", "Материалы — Сергей Нотевский", "Доклады, интервью и проекты"],
+    ["aiPlatform", "AI Platform — Сергей Нотевский", "Справочник по AI-платформам"],
+    ["aiPlatformMap", "Путь запроса · Карта AI Platform — Сергей Нотевский", "Путь запроса к модели"],
+    ["about", "Обо мне — Сергей Нотевский", "Как я пришёл к AI Platform"]
+  ] as const)("keeps the author in the document title and on the cover for %s", (key, title, preview) => {
+    const metadata = v3MarketingMetadata(key);
+
+    expect(metadata.title).toEqual({ absolute: title });
+    expect(metadata.openGraph).not.toHaveProperty("siteName");
+    expect(metadata.openGraph).toMatchObject({ title: preview });
+    const description = metadata.openGraph?.description;
+    expect(description).toBeTruthy();
+    expect(description).not.toMatch(/Нотевск/);
+    expect(metadata.twitter).toMatchObject({ title: preview, description });
+  });
+
+  it.each([
     ["work", "Материалы — Сергей Нотевский"],
     ["talks", "Выступления — Сергей Нотевский"],
     ["projects", "Проекты — Сергей Нотевский"],
-    ["aiPlatform", "AI Platform — Сергей Нотевский"],
-    ["aiPlatformMap", "Путь запроса · Карта AI Platform — Сергей Нотевский"],
-    ["about", "Обо мне — Сергей Нотевский"],
     ["contact", "Контакт — Сергей Нотевский"]
-  ] as const)(
-    "uses an absolute title for the %s page without changing social titles",
-    (key, expectedTitle) => {
-      const metadata = v3MarketingMetadata(key);
+  ] as const)("defaults to the document title for %s without a preview override", (key, title) => {
+    const metadata = v3MarketingMetadata(key);
 
-      expect(metadata.title).toEqual({ absolute: expectedTitle });
-      expect(metadata.openGraph).toMatchObject({ title: expectedTitle });
-      expect(metadata.twitter).toMatchObject({ title: expectedTitle });
-    }
-  );
+    expect(metadata.title).toEqual({ absolute: title });
+    expect(metadata.openGraph).toMatchObject({ title });
+    expect(metadata.twitter).toMatchObject({ title });
+  });
 
   it("emits native article canonical, timestamps, and author metadata without hreflang", () => {
     const article: V3Article = {
