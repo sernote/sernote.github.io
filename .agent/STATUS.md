@@ -1,5 +1,7 @@
 # Status
 
+12 December 2026 · Link previews. The home page and five section pages now have their own Open Graph and Twitter copy. The cover credits the author, so previews omit the extra site-name line. The local `pnpm verify` run passed, including checks on the exported HTML. Comparing all 29 canonical pages with the previous release confirmed unchanged document titles, search descriptions, page text, canonical links and cover images.
+
 12 December 2026 · Site v2 integrated on top of `931c264`. The dark home page links its animated terrain to the request map with four scenarios and seven steps. The drylay project page runs a reproducible comparison in a client-side worker. Search, article navigation, filters, both embedded blog demos, RSS and legacy URLs remain available. All 13 blog sources are byte-identical to the base revision. Local lint, type checks, tests, static build and export audits passed for 29 canonical pages, 35 aliases and 54 archives. Browser checks covered the map, drylay simulation, blog filters, article series, demo controls and reduced motion. The memory demo now adapts its metrics to the available column width.
 
 Wave 2 review fixes passed verification. The English archives preserve punctuation and highlighted token spacing. The default social card uses a fresh URL, and tests cover all 23 manifest images and the article image URL. Verification passed with 447 tests, 8 skipped, 123 generated pages, 46 export integration checks and both route audits.

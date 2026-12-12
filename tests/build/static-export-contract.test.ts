@@ -550,6 +550,24 @@ describe("static export audit — production integration", () => {
     }
   });
 
+  it.runIf(hasExport)("keeps the author credit on the cover out of the visible link preview text", () => {
+    for (const path of ["", "about", "blog", "materials", "ai-platform", "ai-platform/map"]) {
+      const html = readFileSync(join(outDir, path, "index.html"), "utf8");
+      expect(html).toMatch(/<title>[^<]*Сергей Нотевский[^<]*<\/title>/);
+      const field = (key: string) => {
+        const tags = [...html.matchAll(new RegExp(`<meta (?:property|name)="${key}" content="([^"]+)"`, "g"))];
+        expect(tags, `/${path} ${key}`).toHaveLength(1);
+        return tags[0][1];
+      };
+      expect(html).not.toContain('property="og:site_name"');
+      for (const key of ["title", "description"]) {
+        const text = field(`og:${key}`);
+        expect(text).not.toMatch(/Нотевск/);
+        expect(field(`twitter:${key}`)).toBe(text);
+      }
+    }
+  });
+
   it.runIf(hasExport)("passes the audit against the real export", () => {
     const result = spawnSync(
       process.execPath,
