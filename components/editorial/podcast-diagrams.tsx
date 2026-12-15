@@ -49,3 +49,76 @@ export function AgentStopDiagram() {
     </figure>
   );
 }
+
+export function ExcessivenessCycleDiagram() {
+  const waves = [
+    [
+      "01",
+      "Токены («токенмаксинг»)",
+      "Циклы, рои агентов и облачные упряжки сжигают миллиарды токенов под субсидированной подпиской.",
+      "Граница: делить оркестратора и воркеров, считать цену решённой задачи"
+    ],
+    [
+      "02",
+      "Контекст (окно на миллион)",
+      "Внимание проседает в середине длинного входа, а каждый лишний килобайт оплачивается на следующем ходе.",
+      "Граница: компакшн задолго до края окна и замер на своих задачах"
+    ],
+    [
+      "03",
+      "Рассуждения (effort на максимум)",
+      "Модель находит ответ сразу, но тратит лимит на сомнения; смена effort посреди диалога бьёт по кэшу.",
+      "Граница: средний effort по умолчанию, максимум — как явная эскалация"
+    ]
+  ];
+  return (
+    <figure className={`${styles.figure} not-prose`} aria-labelledby="excessiveness-cycle-caption">
+      <figcaption id="excessiveness-cycle-caption" className={styles.caption}>
+        Три волны избыточности в агентных сценариях
+      </figcaption>
+      <p className={styles.lead}>Каждый раз ручку выкручивают в максимум — и счёт растёт быстрее пользы.</p>
+      <ol className={styles.stages}>
+        {waves.map(([number, title, detail, bound]) => (
+          <li key={number} className={styles.stage}>
+            <span className={styles.number} aria-hidden="true">{number}</span>
+            <div>
+              <strong>{title}</strong>
+              <p>{detail}</p>
+              <span className={styles.evidence}>{bound}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <p className={styles.footer}>Одного ума модели недостаточно: бюджет определяют ограничения вокруг неё.</p>
+    </figure>
+  );
+}
+
+export function HarnessFitDiagram() {
+  return (
+    <figure className={`${styles.figure} not-prose`} aria-labelledby="harness-fit-caption">
+      <figcaption id="harness-fit-caption" className={styles.caption}>
+        Почему переезд между моделями ломает процесс
+      </figcaption>
+      <div className={styles.comparison}>
+        <div className={styles.unbounded}>
+          <p className={styles.label}>«Выкрутим самую умную модель»</p>
+          <p className={styles.loop}>Одна модель <span aria-hidden="true">→</span> Чужая упряжка <span aria-hidden="true">→</span> Старый промпт</p>
+          <p>Тяжёлая модель сжигает полподписки на рутине, чужой харнесс режет качество, а промпт от GPT срывает тормоза у Claude.</p>
+          <div className={styles.return}>↻ Квартальная смена лидера превращается в переделку всего процесса</div>
+        </div>
+        <div className={styles.bounded}>
+          <p className={styles.label}>Контур под задачу</p>
+          <p className={styles.loop}>Модель <span aria-hidden="true">+</span> Упряжка <span aria-hidden="true">+</span> Правила</p>
+          <ul className={styles.outcomes}>
+            <li><span>Роль модели</span><strong>Оркестратор для плана, воркер или workflow для рутины</strong></li>
+            <li><span>Упряжка и компакшн</span><strong>Родной харнесс или RL-адаптер; сжатие до деградации</strong></li>
+            <li><span>Глубина рассуждений</span><strong>Средний effort по умолчанию, эскалация по сложности</strong></li>
+            <li><span>Инструкции под характер</span><strong>Ограничения для проактивных моделей, рамки глубины для дотошных</strong></li>
+          </ul>
+        </div>
+      </div>
+      <p className={styles.footer}>В бенчмарке и в проде всегда работает связка: модель + упряжка + effort + инструкции.</p>
+    </figure>
+  );
+}

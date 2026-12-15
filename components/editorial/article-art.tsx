@@ -2,6 +2,7 @@ import Image from "next/image";
 
 const plates: Record<string, [file: string, topic: string]> = {
   "llm-gateway-retry-storm": ["retries", "LLM-шлюз"],
+  "cost-of-a-solved-task": ["cost", "AI-агенты"],
   "prefix-cache-without-token-price": ["prefixes", "Префиксный кэш"],
   "simulate-ai-platform-before-prod": ["simulation", "drylay"],
   "reasoning-effort-without-cache-reset": ["effort", "Рассуждения"],
