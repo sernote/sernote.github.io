@@ -6,6 +6,19 @@ export type CacheRoutingInput = {
   prefixAvailable: boolean;
 };
 
+const INITIAL_INPUT: CacheRoutingInput = {
+  warmQueueMs: 100,
+  coldQueueMs: 100,
+  coldPrefillMs: 600,
+  warmPrefillMs: 80,
+  prefixAvailable: true
+};
+
+export const cacheRoutingPresets = {
+  warmWins: INITIAL_INPUT,
+  coldWins: { ...INITIAL_INPUT, warmQueueMs: 900 }
+} satisfies Record<string, CacheRoutingInput>;
+
 export type CacheRouteCandidate = {
   queueMs: number;
   prefillMs: number;

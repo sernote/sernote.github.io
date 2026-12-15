@@ -1,3 +1,4 @@
+import { platformAreaIds as CANONICAL_PLATFORM_AREAS } from "./handbook";
 import type { ContentToc, V3Source, V3SourceItem } from "./source-core";
 import { getCanonicalUrl, type V3Type } from "./registry";
 
@@ -148,31 +149,15 @@ export type PlatformMapViewModel = Readonly<{
   areas: readonly PlatformMapAreaViewModel[];
 }>;
 
-export type PlatformQuestionViewModel = V3ListItemViewModel & Readonly<{
-  id: string;
-  question: string;
-  outcome: string;
-  action: string;
-}>;
-
 export type PlatformLandingViewModel = Readonly<{
-  questions?: readonly PlatformQuestionViewModel[];
-  introduction?: V3ListItemViewModel | null;
-  entryModes: readonly Readonly<{
-    id: "map" | "vertical";
-    index: string;
-    title: string;
-    description: string;
-    href: string;
-  }>[];
-  vertical: readonly Readonly<{
-    entityId: string;
-    index: string;
-    title: string;
-    meta: string;
-    href: string;
-    outcome?: string;
-  }>[];
+  introduction: V3ListItemViewModel | null;
+  pool: V3ListItemViewModel | null;
+  cache: Readonly<{
+    inference: V3ListItemViewModel;
+    prefix: V3ListItemViewModel;
+    example: V3ListItemViewModel;
+    audit: V3ListItemViewModel;
+  }>;
 }>;
 
 export type ReferenceContentType = "platform-area" | "platform-component" | "case";
@@ -274,24 +259,6 @@ const HOME_ENTRANCES: HomeViewModel["entrances"] = Object.freeze([
     href: "/ai-platform"
   })
 ]);
-
-const CANONICAL_PLATFORM_AREAS = Object.freeze([
-  "strategy-boundaries",
-  "control-plane",
-  "inference-plane",
-  "context-agent-runtime",
-  "quality-lifecycle",
-  "operations-economics",
-  "security-ownership"
-] as const);
-
-const PLATFORM_MAP_ENTRY_MODE = Object.freeze({
-  id: "map" as const,
-  index: "01",
-  title: "Путь запроса",
-  description: "Интерактивная карта от сборки контекста до последнего фрагмента ответа.",
-  href: "/ai-platform/map"
-});
 
 function metaFor(record: V3SourceItem): string {
   switch (record.type) {
@@ -901,52 +868,6 @@ export function getPlatformMapViewModel(source: V3Source): PlatformMapViewModel 
   return Object.freeze({ areas });
 }
 
-const PLATFORM_QUESTIONS = [
-  {
-    id: "shared-pool", type: "article", entityId: "hybrid-reasoners-in-production", fragment: "",
-    question: "Можно ли держать разные сценарии в одном пуле?",
-    outcome: "Когда короткие ответы и длинные рассуждения мешают друг другу, а когда общий пул всё же разумен.",
-    action: "Разобрать выбор пула", format: "Авторский разбор"
-  },
-  {
-    id: "cache-latency", type: "platform-component", entityId: "prefix-cache", fragment: "#метрики",
-    question: "Кэш сработал. Почему первый токен всё равно приходит поздно?",
-    outcome: "Какие наблюдения связывают чтение кэша, выбранную реплику и время ожидания.",
-    action: "Перейти к метрикам", format: "Глава · метрики"
-  },
-  {
-    id: "replica-choice", type: "platform-component", entityId: "prefix-cache", fragment: "#experiment",
-    question: "Отправить запрос к тёплой или свободной реплике?",
-    outcome: "Измените очередь и долю общего префикса в учебном расчёте. Посмотрите, где меняется выбор маршрута.",
-    action: "Сравнить маршруты", format: "Интерактивный расчёт"
-  },
-  {
-    id: "prompt-drift", type: "case", entityId: "agent-session-cache-reuse", fragment: "",
-    question: "Инструменты те же, порядок другой. Что изменилось для кэша?",
-    outcome: "Сравните два запроса локально и найдите место, где разошлись их префиксы.",
-    action: "Повторить проверку", format: "Синтетический кейс"
-  }
-] as const;
-
-function getPlatformQuestions(source: V3Source): readonly PlatformQuestionViewModel[] {
-  return Object.freeze(PLATFORM_QUESTIONS.flatMap((choice) => {
-    const record = choice.type === "article"
-      ? findEligibleFeatured(source, choice.type, choice.entityId)
-      : findPublicByEntityId(source, choice.type, choice.entityId);
-    if (record === null || (record.type === "article" && record.kind !== "native")) return [];
-    if (record.type === "case" && record.caseKind !== "synthetic") return [];
-    return [Object.freeze({
-      ...normalizeListItem(record),
-      id: choice.id,
-      question: choice.question,
-      outcome: choice.outcome,
-      action: choice.action,
-      meta: choice.format,
-      href: `${getCanonicalUrl(record)}${choice.fragment}`
-    })];
-  }));
-}
-
 export function getPlatformLandingViewModel(source: V3Source): PlatformLandingViewModel {
   const area = requirePublicEntity(source, "platform-area", "inference-plane");
   const component = requirePublicEntity(source, "platform-component", "prefix-cache");
@@ -960,59 +881,20 @@ export function getPlatformLandingViewModel(source: V3Source): PlatformLandingVi
   }
   if (project.type !== "project") throw new Error("audit-prompt-caching has an invalid type");
 
-  const entryModes: PlatformLandingViewModel["entryModes"] = Object.freeze([
-    PLATFORM_MAP_ENTRY_MODE,
-    Object.freeze({
-      id: "vertical",
-      index: "02",
-      title: "Разобраться по порядку",
-      description: "Проследите, где запрос ждёт, что можно использовать повторно и как увидеть разницу на своих данных.",
-      href: "#current-vertical"
-    })
-  ]);
+  function featuredArticle(id: string) {
+    const article = findEligibleFeatured(source, "article", id);
+    return article?.type === "article" && article.kind === "native" ? normalizeListItem(article) : null;
+  }
 
-  const vertical: PlatformLandingViewModel["vertical"] = Object.freeze([
-    Object.freeze({
-      entityId: area.entityId,
-      index: "01",
-      title: area.title,
-      meta: "Область",
-      outcome: "Разделите время ожидания в очереди и время работы модели. Они растут по разным причинам.",
-      href: getCanonicalUrl(area)
-    }),
-    Object.freeze({
-      entityId: component.entityId,
-      index: "02",
-      title: component.title,
-      meta: "Компонент",
-      outcome: "Сравните два маршрута. Дождаться свободного места на сервере с кэшем или пересчитать вход на соседнем?",
-      href: getCanonicalUrl(component)
-    }),
-    Object.freeze({
-      entityId: caseRecord.entityId,
-      index: "03",
-      title: caseRecord.title,
-      meta: "Синтетический кейс",
-      outcome: "Поменяйте местами два инструмента и сравните общую часть запросов без запуска модели.",
-      href: getCanonicalUrl(caseRecord)
-    }),
-    Object.freeze({
-      entityId: project.entityId,
-      index: "04",
-      title: project.title,
-      meta: "Открытый проект",
-      outcome: "Найдите первое отличие в паре очищенных запросов с помощью локального анализатора.",
-      href: getCanonicalUrl(project)
-    })
-  ]);
-
-  const introduction = findEligibleFeatured(source, "article", "ai-platform-before-gpu");
   return Object.freeze({
-    entryModes,
-    vertical,
-    questions: getPlatformQuestions(source),
-    introduction: introduction?.type === "article" && introduction.kind === "native"
-      ? normalizeListItem(introduction) : null
+    cache: Object.freeze({
+      inference: normalizeListItem(area),
+      prefix: normalizeListItem(component),
+      example: normalizeListItem(caseRecord),
+      audit: normalizeListItem(project)
+    }),
+    introduction: featuredArticle("ai-platform-before-gpu"),
+    pool: featuredArticle("hybrid-reasoners-in-production")
   });
 }
 
@@ -1074,17 +956,29 @@ export function getReferenceDetailViewModel(
     primaryArea = requirePrimaryArea(source, componentRecord.primaryAreaId);
   }
 
+  const canonical = (href: string) => href.replace(/\/(?=#|$)/, "");
+  const used = new Set([canonical(getCanonicalUrl(record))]);
+  for (const href of record.links ?? []) used.add(canonical(href));
+  function firstMention(href: string) {
+    const key = canonical(href);
+    if (used.has(key)) return false;
+    used.add(key);
+    return true;
+  }
   const sources = Object.freeze(
-    record.sources.map((sourceRecord) =>
+    record.sources.filter(({ url }) => firstMention(url)).map(sourceRecord =>
       Object.freeze({
         ...sourceRecord,
         verifiedLabel: formatRussianDate(sourceRecord.verifiedAt)
       })
     )
   );
-  const related = Object.freeze(
-    source.getRelatedForPage(record, 4).map((relatedRecord) => normalizeListItem(relatedRecord))
-  );
+  const published = source.listPublic(undefined, "ru");
+  const preferred = "related" in record && record.related
+    ? record.related.flatMap(id => published.filter(item => item.entityId === id)) : [];
+  const related = Object.freeze([...preferred, ...source.getRelatedForPage(record, 4)]
+    .map(item => normalizeListItem(item))
+    .filter(({ href }) => firstMention(href)).slice(0, 4));
   const model: ReferenceDetailViewModel = Object.freeze({
     entityId: record.entityId,
     contentType: type,

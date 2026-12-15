@@ -5,7 +5,7 @@ import { ChevronDown, List } from "lucide-react";
 import type { ContentToc as Toc } from "@/lib/content-v3/source-core";
 
 /** Use the MDX compiler's anchors, including suffixes for repeated headings. */
-export function ContentToc({ toc = [] }: { toc?: Toc }) {
+export function ContentToc({ toc = [], label }: { toc?: Toc; label?: string }) {
   const headings = toc.filter(({ depth }) => depth === 2);
   const [active, setActive] = useState("");
   const [expanded, setExpanded] = useState(false);
@@ -13,6 +13,8 @@ export function ContentToc({ toc = [] }: { toc?: Toc }) {
   const button = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLOListElement>(null);
   const id = useId();
+  const title = label ?? "Содержание";
+  const current = headings.find(({ url }) => active === url)?.title;
 
   useEffect(() => {
     const elements = toc.filter(({ depth }) => depth === 2).map(({ url }) => ({
@@ -81,12 +83,12 @@ export function ContentToc({ toc = [] }: { toc?: Toc }) {
 
   if (!headings.length) return null;
   return (
-    <nav className="reader-toc" aria-label="В этой статье" ref={nav}>
-      <h2>Содержание</h2>
+    <nav className="reader-toc" aria-label={label ?? "В этой статье"} ref={nav}>
+      <h2>{title}</h2>
       <button ref={button} type="button" aria-expanded={expanded} aria-controls={id}
-        onClick={() => setExpanded(!expanded)} aria-label="Содержание">
+        onClick={() => setExpanded(!expanded)} aria-label={title}>
         <List size={18} aria-hidden />
-        <span>{expanded ? "Содержание" : headings.find(({ url }) => active === url)?.title ?? "Содержание"}</span>
+        <span>{expanded ? title : current ?? title}</span>
         <ChevronDown size={17} aria-hidden />
       </button>
       <ol id={id} ref={list}>

@@ -1,0 +1,192 @@
+{
+  "format": "meeting-acceptance/2",
+  "synthetic": true,
+  "description": "Пять независимых проверок помощника на одной вымышленной встрече. Отдельно проверяем, когда участник смог прочитать результат и когда увидел его во вкладке.",
+  "assumptions": [
+    "Перед каждой проверкой список задач пуст. По номеру голоса нельзя установить личность участника.",
+    "В этом примере задачу видит только тот, кто может читать материалы встречи.",
+    "Человек подтверждает одну версию черновика. Если до отправки изменился хотя бы один параметр, нужно новое подтверждение.",
+    "Сервис задач за одну операцию сохраняет задачу и связывает её с ключом. В течение часа повтор с тем же ключом и параметрами в том же пространстве вернёт ту же задачу."
+  ],
+  "recording": [
+    {
+      "offsetSeconds": 12,
+      "voice": 1,
+      "text": "Я подготовлю смету. А ты, пожалуйста, проверь её в пятницу."
+    },
+    {
+      "offsetSeconds": 17,
+      "voice": 2,
+      "text": "Хорошо. Только в понедельник, в пятницу меня нет."
+    }
+  ],
+  "drafts": [
+    {
+      "id": "prepare",
+      "action": "Подготовить смету",
+      "evidenceSeconds": [
+        12
+      ],
+      "assignee": null,
+      "due": null,
+      "confirmed": false
+    },
+    {
+      "id": "check",
+      "action": "Проверить смету",
+      "evidenceSeconds": [
+        12,
+        17
+      ],
+      "assignee": null,
+      "due": null,
+      "proposals": [
+        "пятница",
+        "понедельник"
+      ],
+      "confirmed": false
+    }
+  ],
+  "steps": {
+    "propose": "Помощник показывает два черновика. Из каждого можно перейти к нужному месту в записи.",
+    "edit": "Участник выбирает исполнителя и дату проверки сметы. Приложение сохраняет черновик check-v2.",
+    "resume": "После сжатия истории процесс перезапускается и читает сохранённое состояние задачи.",
+    "confirm": "Участник видит итоговые параметры и подтверждает только версию check-v2.",
+    "change": "Перед отправкой участник меняет исполнителя. Приложение создаёт версию check-v3.",
+    "timeout": "Сервис задач создал T1, но ответ на первый запрос потерялся.",
+    "repeat": "Через пять секунд приложение повторяет запрос с прежним ключом и теми же параметрами. Сервис возвращает T1.",
+    "revoke": "У первого участника отзывают доступ к встрече. У второго доступ остаётся."
+  },
+  "confirmedOperation": {
+    "key": "check-1",
+    "version": "check-v2",
+    "action": "Проверить смету",
+    "assignee": "member-B",
+    "due": "2030-04-08"
+  },
+  "cases": [
+    {
+      "id": "drafts",
+      "timeline": [
+        "propose"
+      ],
+      "expect": {
+        "writeAttempts": 0,
+        "requestKeys": [],
+        "records": []
+      }
+    },
+    {
+      "id": "resume",
+      "timeline": [
+        "propose",
+        "edit",
+        "resume"
+      ],
+      "expect": {
+        "writeAttempts": 0,
+        "requestKeys": [],
+        "records": [],
+        "state": "awaiting_confirmation"
+      }
+    },
+    {
+      "id": "retry",
+      "timeline": [
+        "propose",
+        "edit",
+        "confirm",
+        "timeout",
+        "repeat"
+      ],
+      "expect": {
+        "writeAttempts": 2,
+        "requestKeys": [
+          "check-1",
+          "check-1"
+        ],
+        "records": [
+          {
+            "id": "T1",
+            "operation": "check-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "amended",
+      "timeline": [
+        "propose",
+        "edit",
+        "confirm",
+        "change"
+      ],
+      "expect": {
+        "writeAttempts": 0,
+        "requestKeys": [],
+        "records": [],
+        "state": "awaiting_confirmation"
+      }
+    },
+    {
+      "id": "revoke",
+      "timeline": [
+        "propose",
+        "edit",
+        "confirm",
+        "timeout",
+        "repeat",
+        "revoke"
+      ],
+      "expect": {
+        "writeAttempts": 2,
+        "requestKeys": [
+          "check-1",
+          "check-1"
+        ],
+        "records": [
+          {
+            "id": "T1",
+            "operation": "check-1"
+          }
+        ],
+        "readTests": [
+          "transcript",
+          "search",
+          "chat",
+          "task_title"
+        ],
+        "visible": {
+          "member-A": false,
+          "member-B": true
+        }
+      }
+    }
+  ],
+  "timingCase": {
+    "meetingId": "meeting-1",
+    "recordingVersion": 1,
+    "secondsSinceMeetingEnd": {
+      "accepted": 12,
+      "readAsParticipant": 92,
+      "tabStillProcessing": 600
+    },
+    "targetSeconds": 120,
+    "expect": {
+      "availableInTime": true,
+      "displayedInTime": false
+    }
+  },
+  "lateUpload": {
+    "uploadSeconds": 50,
+    "processingSeconds": 92,
+    "secondsSinceMeetingEnd": 142,
+    "availableInTime": false
+  },
+  "stopConditions": [
+    "Сервис создал задачу без действующего подтверждения",
+    "После повтора появилась вторая задача",
+    "Исполнитель или срок отличаются от тех, что подтвердил участник",
+    "После отзыва доступа участник всё ещё видит закрытые сведения"
+  ]
+}

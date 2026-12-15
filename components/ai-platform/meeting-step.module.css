@@ -1,0 +1,47 @@
+.step {
+  --gutter: clamp(18px, 2vw, 30px);
+  border-radius: 12px;
+  border: 1px solid #253e5f;
+  background: #0a1423;
+  margin-block: 2.25rem;
+  padding: 1rem var(--gutter) 1.2rem;
+  line-height: 1.65;
+  font-size: clamp(1rem, 1.22vw, 1.07rem);
+  color: #d3dce9;
+  break-inside: avoid;
+}
+.step h3 {
+  color: var(--foreground);
+  font-size: clamp(1.27rem, 1.66vw, 1.5rem);
+  letter-spacing: -.027em;
+  line-height: 1.28;
+  font-weight: 550;
+  margin: .65rem 0;
+}
+.step p { margin-block: .93em; text-wrap: pretty; }
+.step :is(strong,code) { color: var(--foreground); font-weight: 550; }
+.back, .next, .download { color: #84bcff; font-weight: 500; text-decoration: none; }
+.back, .download { display: flex; gap: .6rem; align-items: center; min-height: 42px; font-size: .94rem; }
+.back span { font: .8rem var(--font-mono, monospace); margin-left: auto; white-space: nowrap; }
+.back svg, .download svg { flex: none; }
+.next {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: .32rem 1.2rem;
+  line-height: 1.38;
+  border-top: 1px solid #253954;
+  margin-top: 1.35rem;
+  padding: 1.1rem 0 .35rem;
+}
+.next span:first-child { font-size: .84rem; }
+.next span:nth-child(2) { color: var(--foreground); text-wrap: pretty; }
+.next svg { grid-column: 2; grid-row: 1 / span 2; }
+.step a:hover, .step a:focus-visible { color: white; }
+.next:is(:hover,:focus-visible) span:nth-child(2) { color: var(--primary); }
+@media(max-width: 520px) {
+  .step { margin-inline: -.45rem; }
+  .back { gap: .44rem; font-size: .836rem; line-height: 1.35; }
+  .back span { font-size: .73rem; }
+  .next { column-gap: .7rem; }
+}

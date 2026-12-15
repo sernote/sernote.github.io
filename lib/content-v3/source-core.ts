@@ -24,6 +24,7 @@ export type V3SourceItem<T extends V3Frontmatter = V3Frontmatter> = T & {
   body: MDXContent;
   sourcePath: string;
   toc: ContentToc;
+  links?: readonly string[];
 };
 
 export type V3RouteParam = {
@@ -45,6 +46,7 @@ type NormalizedEntry = {
   body: MDXContent;
   sourcePath: string;
   toc: ContentToc;
+  links: readonly string[];
 };
 
 const GENERATED_RUNTIME_KEYS = [
@@ -77,7 +79,12 @@ function normalizeEntry<T extends GeneratedV3Entry>(entry: T): NormalizedEntry {
     delete metadata[key];
   }
 
-  return { metadata, body: entry.body, sourcePath: safeSourcePath(entry.info), toc: Object.freeze([...(entry.toc ?? [])]) };
+  const links: string[] = [];
+  if (Array.isArray(entry.extractedReferences)) {
+    for (const link of entry.extractedReferences) if (typeof link?.href === "string") links.push(link.href);
+  }
+  return { metadata, body: entry.body, sourcePath: safeSourcePath(entry.info),
+    toc: Object.freeze([...(entry.toc ?? [])]), links: Object.freeze(links) };
 }
 
 function sourceIdentity(record: Pick<V3Frontmatter, "type" | "locale" | "entityId">): string {
@@ -100,7 +107,7 @@ export function createV3Source<T extends GeneratedV3Entry>(entries: readonly T[]
       throw new Error(`Missing generated source entry for ${sourceIdentity(record)}`);
     }
     return Object.freeze(
-      Object.assign({}, record, { body: entry.body, sourcePath: entry.sourcePath, toc: entry.toc })
+      Object.assign({}, record, { body: entry.body, sourcePath: entry.sourcePath, toc: entry.toc, links: entry.links })
     );
   }
 

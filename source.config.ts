@@ -3,6 +3,7 @@ import { pageSchema } from "fumadocs-core/source/schema";
 import { z } from "zod";
 
 import { v3FrontmatterSchema } from "./lib/content-v3/schema";
+import { handbookIndex } from "./lib/content-v3/handbook-index";
 
 const handbookPageSchema = pageSchema.extend({
   section: z.enum([
@@ -59,7 +60,8 @@ export const docsRu = defineDocs({
 export const v3Content = defineCollections({
   type: "doc",
   dir: "content/v3",
+  postprocess: { extractLinkReferences: true },
   schema: v3FrontmatterSchema
 });
 
-export default defineConfig();
+export default defineConfig({ plugins: [handbookIndex] });

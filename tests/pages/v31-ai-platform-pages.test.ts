@@ -1,21 +1,45 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createElement, type ComponentType } from "react";
+import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import { actualV3Source } from "../fixtures/v3-source";
+import { handbookMetrics } from "../../lib/content-v3/handbook-metrics";
+import { getHandbook } from "../../lib/content-v3/handbook";
 import { PlatformMap } from "../../components/ai-platform/platform-map";
+import { activeBookPart } from "../../components/ai-platform/handbook-location";
 import {
   AiPlatformMapPageContent,
   AiPlatformPageContent,
   AiPlatformReferencePage
 } from "../../components/pages/v31-ai-platform-pages";
+import { getPlatformLandingViewModel } from "../../lib/content-v3/view-models";
 import type {
-  PlatformLandingViewModel,
   PlatformMapViewModel,
   ReferenceBreadcrumbItemViewModel,
   ReferenceDetailViewModel
 } from "../../lib/content-v3/view-models";
+
+describe("Book section tracking", () => {
+  const parts = [
+    { id: "quality-lifecycle", top: -180 },
+    { id: "operations-economics", top: 336 },
+    { id: "security-ownership", top: 861 }
+  ];
+
+  it("keeps the clicked heading when two anchors share the same bottom scroll position", () => {
+    expect(activeBookPart(parts, 165, true, "security-ownership")).toBe("security-ownership");
+    expect(activeBookPart(parts, 165, true, "operations-economics")).toBe("operations-economics");
+  });
+
+  it("uses the last part after manual scrolling and ignores obsolete fragments", () => {
+    expect(activeBookPart(parts, 165, true, "contents")).toBe("security-ownership");
+    expect(activeBookPart(parts, 165, true, "quality-lifecycle")).toBe("security-ownership");
+    expect(activeBookPart(parts, 165, false, "security-ownership")).toBe("quality-lifecycle");
+    expect(activeBookPart([], 165, false, null)).toBeUndefined();
+  });
+});
 
 const mapModel: PlatformMapViewModel = Object.freeze({
   areas: Object.freeze(
@@ -41,32 +65,7 @@ const mapModel: PlatformMapViewModel = Object.freeze({
   ),
 });
 
-const landingModel: PlatformLandingViewModel = Object.freeze({
-  entryModes: Object.freeze([
-    Object.freeze({ id: "map", index: "01", title: "Карта областей", description: "Семь зон.", href: "/ai-platform/map" }),
-    Object.freeze({ id: "vertical", index: "02", title: "Вертикаль", description: "Один путь.", href: "#current-vertical" })
-  ]),
-  vertical: Object.freeze([
-    Object.freeze({ entityId: "inference-plane", index: "01", title: "Inference Plane", meta: "Область", href: "/ai-platform/areas/inference-plane" }),
-    Object.freeze({ entityId: "prefix-cache", index: "02", title: "Prefix Cache", meta: "Компонент", href: "/ai-platform/components/prefix-cache" }),
-    Object.freeze({ entityId: "agent-session-cache-reuse", index: "03", title: "Agent session cache reuse", meta: "Синтетический кейс", href: "/ai-platform/cases/agent-session-cache-reuse" }),
-    Object.freeze({ entityId: "audit-prompt-caching", index: "04", title: "audit-prompt-caching", meta: "Открытый проект", href: "/projects/audit-prompt-caching" })
-  ]),
-  introduction: Object.freeze({
-    entityId: "ai-platform-before-gpu", contentType: "article", title: "Исходный заголовок введения",
-    description: "Введение", meta: "Авторская статья", href: "/blog/ai-platform-before-gpu", linkKind: "internal"
-  }),
-  questions: Object.freeze([
-    ["shared-pool", "/blog/hybrid-reasoners-in-production"],
-    ["cache-latency", "/ai-platform/components/prefix-cache#метрики"],
-    ["replica-choice", "/ai-platform/components/prefix-cache#experiment"],
-    ["prompt-drift", "/ai-platform/cases/agent-session-cache-reuse"]
-  ].map(([id, href]) => Object.freeze({
-    id, entityId: id, contentType: "article" as const, title: `Источник ${id}`,
-    question: `Вопрос ${id}`, outcome: `Разбор ${id}`, action: `Открыть ${id}`,
-    description: "Описание", meta: "Формат", href, linkKind: "internal" as const
-  })))
-});
+const landingModel = getPlatformLandingViewModel(actualV3Source);
 
 const primaryArea: ReferenceBreadcrumbItemViewModel = Object.freeze({
   entityId: "inference-plane",
@@ -105,57 +104,135 @@ const referenceModel: ReferenceDetailViewModel = Object.freeze({
   isSynthetic: false
 });
 
-const Reference = AiPlatformReferencePage as ComponentType<{
-  model: ReferenceDetailViewModel;
-}>;
+const book = getHandbook(actualV3Source);
+const destinations = Object.fromEntries(handbookMetrics.map(metric => {
+  const chapter = book.flatMap(part => part.chapters).find(chapter => chapter.id === metric.chapter)!;
+  return [metric.term, { chapter, href: chapter.href + "/#example" }];
+}));
+function Reference({ model, children }: { model: ReferenceDetailViewModel; children?: ReactNode }) {
+  return createElement(AiPlatformReferencePage, { model, book }, children);
+}
 
 function count(html: string, pattern: RegExp): number {
   return html.match(pattern)?.length ?? 0;
 }
 
 describe("v3.1 AI Platform landing", () => {
-  it("puts direct answers and the complete reading sequence alongside the interactive map", () => {
-    const html = renderToStaticMarkup(
-      createElement(AiPlatformPageContent, { model: landingModel })
-    );
-
+  it("opens on the engineering map with direct access to the handbook and the request trace", () => {
+    const html = renderToStaticMarkup(createElement(AiPlatformPageContent, { model: landingModel, book, destinations }));
     expect(count(html, /<main\b/g)).toBe(1);
     expect(count(html, /<h1\b/g)).toBe(1);
-    expect(count(html, /data-platform-question=/g)).toBe(4);
-    expect(html).toContain('href="#current-vertical"');
-    expect(count(html, /data-vertical-node=/g)).toBe(4);
-    expect(html).toContain('data-platform-hero=""');
+    const hero = html.slice(html.indexOf('data-platform-hero'), html.indexOf('data-manual='));
+    expect(hero).toContain('href="#contents"');
+    expect(hero).toContain('href="/ai-platform/map"');
+    expect(hero).not.toMatch(/data-write-replay|repeat-key|вторая\s+задача|глагол\s+на\s+кнопке/iu);
+    expect(hero).toContain('data-system-map=""');
+    expect(hero).toContain("980 мс");
+    expect(hero).toContain("700 мс");
+    expect(hero).toContain("280 мс");
+    expect(hero).toContain("До конца prefill");
+    expect(hero).not.toMatch(/>Роутер<|>Функции</u);
+    expect(html).not.toContain("data-fabric=");
+    expect(html).not.toMatch(/data-platform-question=|data-vertical-node=|platform-drylay|platform-reading/);
     expect(html).toContain('href="/ai-platform/map"');
     expect(html).toContain('href="/blog/ai-platform-before-gpu"');
-    expect(html).toContain("Исходный заголовок введения");
-    for (const question of landingModel.questions ?? []) {
-      const section = html.match(new RegExp(`<a[^>]*data-platform-question="${question.id}"[\\s\\S]*?<\\/a>`))?.[0] ?? "";
-      expect(section).not.toBe("");
-      expect(section).toContain(`href="${question.href}"`);
-      expect(section).toContain(question.question);
-      expect(section).toContain(question.outcome);
+    expect(html.indexOf('id="situations"')).toBeLessThan(html.indexOf('id="contents"'));
+    const lab = html.slice(0, html.indexOf('id="contents"'));
+    for (const path of ["/ai-platform/map/#request", "/ai-platform/map/#compare", "/ai-platform/map/#architecture",
+      "/ai-platform/components/prefix-cache/#experiment", "/ai-platform/cases/agent-session-cache-reuse/#tool-order",
+      "/ai-platform/components/drylay-experiment"]) {
+      expect(lab.replaceAll('/#', '#')).toContain('href="' + path.replace('/#', '#') + '"');
     }
-    expect(html.indexOf('id="handbook-questions"')).toBeLessThan(html.indexOf('id="current-vertical"'));
-    expect(html).toContain('href="/projects/drylay"');
-    expect(html).toContain("Синтетический кейс");
+    const third = html.slice(html.indexOf('id="inference-plane"'), html.indexOf('id="context-agent-runtime"'));
+    expect(third).toContain('href="/ai-platform/cases/agent-session-cache-reuse"');
+    expect(third).toContain('href="/projects/audit-prompt-caching"');
     expect(html).not.toContain("Запланировано");
+  });
+
+  it("pre-renders a diagnosis and two real chapter destinations for each selectable node", () => {
+    const html = renderToStaticMarkup(createElement(AiPlatformPageContent, { model: landingModel, book, destinations }));
+    const nodes = new Map([
+      ["search", ["retrieval", "embeddings"]],
+      ["agent", ["context-agent-runtime", "security-ownership"]],
+      ["tools", ["tool-execution", "quality-lifecycle"]],
+      ["limits", ["admission", "workload"]],
+      ["gateway", ["control-plane", "rollout"]],
+      ["router", ["prefix-cache", "drylay-experiment"]],
+      ["cache", ["batching", "prefix-cache"]],
+      ["inference", ["inference-plane", "batching"]],
+      ["queue", ["inference-plane", "capacity"]]
+    ]);
+    const chapters = book.flatMap(part => part.chapters);
+    const controls = html.match(/<input[^>]+name="platform-node"[^>]+>/g) ?? [];
+    expect(controls).toHaveLength(nodes.size);
+    expect(controls.filter(input => input.includes('checked=""'))).toHaveLength(1);
+    for (const [id, ids] of nodes) {
+      const radio = controls.find(item => item.includes(`value="${id}"`));
+      expect(radio).toContain(`aria-controls="inspect-${id}"`);
+      const detail = html.match(new RegExp(`<section id="inspect-${id}"[^]*?</section>`))?.[0] ?? "";
+      expect(detail, id).toContain("<h2");
+      expect(count(detail, /<p\b/g)).toBeGreaterThanOrEqual(2);
+      expect(count(detail, /<a\b/g)).toBe(2);
+      for (const slug of ids) {
+        const chapter = chapters.find(item => item.id === slug)!;
+        expect(detail).toContain(`href="${chapter.href}"`);
+        expect(detail).toContain(chapter.title);
+      }
+    }
+  });
+
+  it("exports the actual book in order with no client interaction", () => {
+    const html = renderToStaticMarkup(createElement(AiPlatformPageContent, { model: landingModel, book, destinations }));
+    const outline = [...html.matchAll(/data-chapter="([^"]+)"/g)].map(match => match[1]);
+    expect(outline).toEqual(book.flatMap(part => part.chapters.map(item => item.id)));
+    for (const section of ["contents", "meeting", "metrics", "templates", "situations"]) {
+      expect(html).toContain('id="' + section + '"');
+      expect(html).toContain('href="#' + section + '"');
+    }
+    expect(count(html, /data-metric=/g)).toBe(12);
+    expect(html).toContain('data-metric="TPOT"');
+    for (const file of ["ai-scenario.md", "ai-costs.csv", "ai-migration.md", "ai-incident.md", "ai-evals.jsonl", "ai-release.md"]) {
+      expect(html).toContain('download="' + file + '"');
+      expect(existsSync("public/files/" + file)).toBe(true);
+    }
+  });
+
+  it("pre-renders all four exercises, chapter links and the scenario worksheet", () => {
+    const html = renderToStaticMarkup(createElement(AiPlatformPageContent, { model: landingModel, book, destinations }));
+    for (const id of ["retries", "unit-cost", "quality", "tool-call"]) {
+      expect(html).toContain(`href="#${id}"`);
+      expect(html).toContain(`id="${id}"`);
+      expect(html).toMatch(new RegExp(`<article[^>]+data-lab="${id}"`));
+    }
+    expect(count(html, /data-active="true"/g)).toBe(1);
+    expect(html.replaceAll("\u00a0", " ")).toContain("Операторы приняли 72 из 100 ответов по возвратам. Для выпуска нужно хотя бы 90. Эта версия не прошла проверку.");
+    for (const slug of ["components/retries", "components/tool-execution", "areas/quality-lifecycle", "components/unit-economics"]) {
+      expect(html.slice(0, html.indexOf('id="contents"'))).toContain('href="/ai-platform/' + slug + '"');
+    }
+    for (const id of ["retries", "unit-economics", "tool-execution", "quality-lifecycle"]) {
+      const chapter = book.flatMap(part => part.chapters).find(item => item.id === id)!;
+      expect(html).toContain(`Глава ${chapter.number} · ${chapter.title}`);
+    }
+    expect(html).toContain('download="ai-scenario.md"');
+    expect(readFileSync("public/files/ai-scenario.md", "utf-8")).toContain("Учебный пример");
   });
 
   it("omits empty optional blocks and keeps workflow labels out of the reading path", () => {
     const html = renderToStaticMarkup(createElement(AiPlatformPageContent, {
-      model: { ...landingModel, questions: [], introduction: null }
+      model: { ...landingModel, pool: null, introduction: null }, book, destinations
     }));
-    expect(html).not.toContain('id="handbook-questions"');
+    expect(html).not.toContain('href="/blog/hybrid-reasoners-in-production"');
     expect(html).not.toContain('href="/blog/ai-platform-before-gpu"');
     expect(html).not.toContain("Нужна проверка");
-    expect(count(html, /data-vertical-node=/g)).toBe(4);
+    expect(html).toContain('href="/projects/audit-prompt-caching"');
   });
 });
 
 describe("AI Platform request map", () => {
   it("answers seven ownership questions with one link to an available chapter", () => {
-    const html = renderToStaticMarkup(createElement(PlatformMap, { model: mapModel }));
+    const html = renderToStaticMarkup(createElement(PlatformMap, { model: mapModel, book }));
     expect(count(html, /data-platform-area=/g)).toBe(7);
+    expect(html).toContain('href="/ai-platform/#templates"');
     expect(count(html, /<summary>/g)).toBe(7);
     expect(count(html, /data-area-link=/g)).toBe(1);
     expect(count(html, /data-area-status="Опубликовано"/g)).toBe(1);
@@ -163,13 +240,29 @@ describe("AI Platform request map", () => {
   });
 
   it("exports a readable first trace alongside scenario and stage controls", () => {
-    const html = renderToStaticMarkup(createElement(AiPlatformMapPageContent, { model: mapModel }));
+    const html = renderToStaticMarkup(createElement(AiPlatformMapPageContent, { model: mapModel, book }));
     expect(html).toContain("Путь запроса");
+    expect(html).toContain('data-fabric=""');
+    expect(count(html, /href="\?trace=\w+&amp;step=\w+#request"/g)).toBe(3);
+    expect(html).toContain('id="request"');
     expect(html).toContain("Учебные данные");
     expect(count(html, /data-step=/g)).toBe(7);
+    expect(html).toContain("TTFT 300 мс");
+    expect(html).toContain("Весь ответ <b>1,5 с</b>");
     expect(count(html, /aria-pressed=/g)).toBe(11);
     expect(count(html, /aria-pressed="true"/g)).toBe(2);
     expect(html).toContain("Холодный кэш");
+    expect(html).toContain('href="#compare"');
+    expect(html).toContain('id="compare"');
+    expect(html).toContain('id="responsibility"');
+    expect(html).toContain('id="architecture"');
+    expect(count(html, /data-trace-index=/g)).toBe(4);
+    expect(count(html, /data-missing="true"/g)).toBe(3);
+    expect(html).toContain('href="/ai-platform/components/retrieval"');
+    expect(html).toContain("Команда инференса");
+    expect(html).toContain("Разработчик агента и владелец инструмента");
+    expect(count(html, /inputMode="decimal"/gi)).toBe(14);
+    expect(html).toContain("Б − А");
     expect(html).toContain('href="/projects/drylay#first-dry-test"');
     expect(html).toContain('href="/ai-platform"');
   });
@@ -186,6 +279,9 @@ describe("v3.1 AI Platform reference shells", () => {
       renderToStaticMarkup(createElement(Reference, { model }, createElement("h2", null, "Содержание")))
     );
 
+    expect(html[0]).toContain('href="/ai-platform/map/#compare"');
+    expect(html[1]).toContain('href="#experiment"');
+    expect(html[2]).toContain('href="#tool-order"');
     expect(html[0]).toContain('data-reference-type="platform-area"');
     expect(html[0]).not.toContain('aria-label="Назначение и граница"');
     expect(html[1]).toContain('data-reference-type="platform-component"');
@@ -194,12 +290,41 @@ describe("v3.1 AI Platform reference shells", () => {
     expect(html[2]).not.toContain('aria-label="Назначение и граница"');
     for (const output of html) {
       const text = output.replace(/<[^>]+>/g, "");
-      expect(text).toContain("Автор — Сергей Нотевский");
-      expect(text).toContain("Применимость");
-      expect(text).toContain("Ограничения");
-      expect(text).toContain("Источники");
+      expect(text).toContain("Автор · Сергей Нотевский");
+      expect(text).toContain("Когда пригодится");
+      expect(text).toContain("Что учесть");
+      expect(text).toContain("Источники и куда дальше");
+      expect(output).not.toMatch(/reader-footer|related-reference-heading/);
+      expect(output).toContain('class="reader-sequence"');
       expect(count(output, /data-related-reference=/g)).toBeLessThanOrEqual(4);
     }
+  });
+
+  it("keeps the publication link without the corporate byline inside the handbook", () => {
+    const href = "https://example.org/articles/one";
+    const html = renderToStaticMarkup(createElement(Reference, {
+      model: {
+        ...referenceModel,
+        related: [{
+          entityId: "external-article", contentType: "article", linkKind: "external", href,
+          title: "Исходная статья", description: "Материал автора", meta: "Издание · блог компании · внешний материал"
+        }]
+      }
+    }));
+    expect(html).toContain('href="' + href + '"');
+    expect(html).toContain("example.org · внешний материал");
+    expect(html).not.toContain("блог компании");
+  });
+
+  it("links chapters across part boundaries and distinguishes related reading", () => {
+    const html = renderToStaticMarkup(createElement(Reference, {
+      model: { ...referenceModel, entityId: "drylay-experiment", href: "/ai-platform/components/drylay-experiment" }
+    }));
+    expect(html).toContain("Глава 13 из 26");
+    expect(html).toContain('aria-label="Главы хэндбука"');
+    expect(html).toMatch(/<a(?=[^>]+rel="prev")(?=[^>]+href="\/ai-platform\/components\/async-jobs")/);
+    expect(html).toMatch(/<a(?=[^>]+rel="next")(?=[^>]+href="\/ai-platform\/areas\/context-agent-runtime")/);
+    expect(html).not.toContain('data-related-reference="async-jobs"');
   });
 
   it("shows update and source dates without editorial review alerts", () => {

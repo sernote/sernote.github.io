@@ -1,0 +1,56 @@
+.flow, .bars {
+  container-type: inline-size;
+  margin: 1.8rem 0;
+  padding: 0;
+  border-block: 1px solid var(--border);
+  break-inside: avoid;
+  font-size: .94rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+.flow {
+  list-style: none;
+  display: grid;
+  grid-auto-columns: minmax(0,1fr);
+  grid-auto-flow: column;
+  gap: 1.2rem;
+  padding-block: 1.35rem;
+  background-image: radial-gradient(#719bcd22 .7px,transparent .8px);
+  background-size: 14px 14px;
+}
+.flow li { position: relative; padding-inline: .35rem; overflow-wrap: anywhere; }
+.flow li > span { color: var(--primary); font: .81rem var(--font-mono, monospace); }
+.flow li > strong { display: block; color: var(--foreground); margin-block: .45rem .22rem; font-weight: 575; }
+.flow li > p { margin: 0; font-size: .91rem; }
+.flow li > svg { position: absolute; top: .2rem; right: .3rem; color: var(--primary); }
+.bars { padding-block: 1.25rem 1.5rem; }
+.bars figcaption { font-weight: 570; color: var(--foreground); margin-bottom: 1.2rem; }
+.bars dl { margin: 0; display: grid; gap: .9rem; }
+.bars dl > div, .bars dd { display: grid; gap: 1rem; align-items: center; }
+.bars dl > div { grid-template-columns: minmax(0,1fr) 55%; }
+.bars dd { grid-template-columns: 1fr 4.5rem; margin: 0; }
+.track, .track > span { height: .56rem; display: block; border-radius: 2px; }
+.track { background: #42659538; }
+.track > span { background: var(--primary); }
+.bars strong { color: var(--foreground); letter-spacing: -.014em; text-align: right; font: 500 .95rem var(--font-mono, monospace); font-variant-numeric: tabular-nums; }
+@container (width < 560px) {
+  .flow li { grid-column: 1; display: grid; grid-template-columns: 2rem minmax(0,1fr); }
+  .flow li > span { grid-row: span 2; line-height: 1.45rem; }
+  .flow li > strong { margin-top: 0; }
+  .flow li > svg { top: unset; right: unset; bottom: -1.1rem; left: .3rem; transform: rotate(90deg); }
+  .bars dl > div { grid-template-columns: 1fr; gap: .15rem; }
+  .bars dl { gap: .65rem; }
+  .bars dd { gap: .5rem; }
+}
+@media print {
+  .flow, .bars { color: inherit; }
+  .track > span { print-color-adjust: exact; }
+}
+.panels { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.panels p { margin-block: 0 .9rem; }
+.panels dl > div { grid-template-columns: 2.2rem 1fr; gap: .55rem; }
+.panels dl dd { grid-template-columns: 1fr 3.7rem; gap: .5rem; }
+.panels > div + div .track > span { background-color: #54cfca; }
+@container (width < 530px) {
+  .panels { grid-template-columns: 1fr; gap: 1.5rem; }
+}

@@ -1,0 +1,228 @@
+.map {
+  --edge: #28394f;
+  --pad: clamp(22px, 2.2vw, 38px);
+  display: grid;
+  grid-template-columns: 1.175fr 1fr;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  background: #0a101b;
+  overflow: clip;
+}
+
+.blueprint {
+  background: radial-gradient(#29405c73 .85px, transparent 1px) 0 0 / 17px 17px, #080e18;
+  border-right: 1px solid var(--edge);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.42rem var(--pad) 1.35rem;
+}
+.blueprint fieldset { min-inline-size: 0; }
+.blueprint legend {
+  width: 100%;
+  font-size: 1.18rem;
+  letter-spacing: -.025em;
+  font-weight: 530;
+}
+.blueprint legend small { float: right; margin-top: .25rem; color: #a9bdd8; font-size: .84rem; font-weight: 440; letter-spacing: -.01em; }
+.grid {
+  --col: clamp(2rem, 3.55vw, 3.7rem);
+  --row: clamp(1.48rem, 1.92vw, 2.1rem);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--row) var(--col);
+  margin-block: 1.18rem;
+}
+.node {
+  min-height: 4.94rem;
+  padding: .7rem .2rem;
+  background: #0e1929;
+  border: 1px solid #33445d;
+  border-radius: 9px;
+  position: relative;
+  display: flex;
+  gap: .53rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(.89rem, 1.1vw, 1.03rem);
+  line-height: 1.15;
+  letter-spacing: -.014em;
+  font-weight: 480;
+  color: #dae4f4;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color .16s, background-color .16s, border-color .16s;
+}
+.node input { position: absolute; inset: 0; height: 100%; width: 100%; opacity: 0; cursor: pointer; }
+.node svg { color: #90b5e7; }
+.label { white-space: nowrap; }
+.node:hover { border-color: #608cc3; background: #14253c; color: white; }
+.node:has(:checked) { border-color: #549eff; color: white; background: #133569; }
+.node:has(:checked) svg { color: #9acaff; }
+.node:has(:focus-visible) { outline: 2px solid #b5dbff; outline-offset: 4px; }
+
+/* The incoming edge is anchored to the destination node. */
+.node i { position: absolute; top: 50%; left: 100%; width: calc(var(--col) + 2px); height: 0; border-top: 1px dashed #577191; pointer-events: none; }
+.node:is([data-node="tools"], [data-node="router"]) i { right: 100%; left: auto; }
+.node:is([data-node="gateway"], [data-node="queue"]) i {
+  left: 50%; top: auto; bottom: 100%;
+  width: 0; height: calc(var(--row) + 2px);
+  border-top: 0; border-left: 1px solid #629fe9;
+}
+.node:is([data-node="router"], [data-node="inference"]) i { border-top: 1px solid #629fe9; }
+.node[data-node="inference"] i { transform: rotate(180deg); }
+.node:is([data-node="gateway"], [data-node="router"], [data-node="queue"], [data-node="inference"]) i::after {
+  content: "";
+  position: absolute;
+  right: 2px; bottom: -3px;
+  width: 7px; height: 7px;
+  border-right: 1.5px solid #80b9ff;
+  border-bottom: 1.5px solid #80b9ff;
+  transform: rotate(-45deg);
+}
+.node:is([data-node="gateway"], [data-node="queue"]) i::after { right: -3px; bottom: 2px; transform: rotate(45deg); }
+.legend { display: flex; gap: 1.5rem; font-size: .82rem; line-height: 1.4; color: #acbbce; }
+.legend span { display: inline-flex; align-items: center; gap: .55rem; }
+.legend span::before { content: ""; width: 1.6rem; border-top: 1px solid #78aff6; }
+.legend span + span::before { border-top: 1px dashed #7591b6; }
+
+.inspector { min-width: 0; padding: 1.55rem var(--pad) 1.25rem; }
+.inspector section { display: flex; flex-direction: column; }
+.inspector h2 { font-size: clamp(1.5rem, 2.05vw, 2rem); font-weight: 550; line-height: 1.18; letter-spacing: -.034em; }
+.inspector p { color: var(--ink-soft); font-size: clamp(.97rem, 1.16vw, 1.075rem); line-height: 1.54; letter-spacing: -.009em; margin-top: .42em; }
+.example { margin: 1.25rem 0 auto; padding-bottom: 1.25rem; }
+.example strong { display: block; font-size: clamp(1.08rem, 1.41vw, 1.26rem); line-height: 1.35; font-weight: 520; letter-spacing: -.017em; text-wrap: pretty; }
+.routing { width: 100%; margin: .7rem 0 .65rem; border-collapse: collapse; font-size: clamp(.85rem, 1.05vw, .94rem); font-variant-numeric: tabular-nums; }
+.routing :is(th, td) { font-weight: 450; text-align: right; padding: .22rem 0; white-space: nowrap; }
+.routing tr > * + * { padding-inline-start: .4rem; }
+.routing th:first-child { text-align: left; }
+.routing thead { color: #98acc5; font-size: .92em; }
+.routing thead th { vertical-align: bottom; }
+.routing tbody { color: #dae6f7; }
+.routing tbody tr + tr { border-top: 1px solid #26364a; }
+.routing tbody tr:last-child td:last-child { color: #75e1cb; font-weight: 550; }
+.read a {
+  color: var(--primary);
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  align-items: center;
+  min-height: 45px;
+  gap: .8rem;
+  border-top: 1px solid #233349;
+  padding-block: .53rem;
+  font-size: clamp(.91rem, 1.1vw, 1.015rem);
+  line-height: 1.39;
+  font-weight: 480;
+}
+.read a:hover { color: #c9e2ff; }
+.read span { font: .84em var(--font-mono, monospace); color: #a0b2cc; }
+
+/* Reserve enough room for the longest panel so that switching never moves the map. */
+@supports selector(:has(input:checked)) {
+  .inspector { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .inspector section { grid-area: 1 / 1; visibility: hidden; }
+  .map:has([value="search"]:checked) [data-inspect="search"],
+  .map:has([value="agent"]:checked) [data-inspect="agent"],
+  .map:has([value="tools"]:checked) [data-inspect="tools"],
+  .map:has([value="limits"]:checked) [data-inspect="limits"],
+  .map:has([value="gateway"]:checked) [data-inspect="gateway"],
+  .map:has([value="router"]:checked) [data-inspect="router"],
+  .map:has([value="cache"]:checked) [data-inspect="cache"],
+  .map:has([value="inference"]:checked) [data-inspect="inference"],
+  .map:has([value="queue"]:checked) [data-inspect="queue"] {
+    visibility: visible;
+  }
+}
+@supports not selector(:has(input:checked)) {
+  .map { display: block; }
+  .blueprint { display: none; }
+  .inspector section + section { margin-top: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* Even a one-frame transition delays focus changes and preserves the old grid gap on resize. */
+  .map, .map * { transition-property: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inspector section { transition: opacity .19s, translate .19s; }
+  @starting-style {
+    .inspector section { opacity: 0; translate: 0 3px; }
+  }
+  .node:is([data-node="gateway"], [data-node="router"], [data-node="queue"], [data-node="inference"]) i::before {
+    content: "";
+    position: absolute;
+    width: 5px; height: 5px;
+    top: -3px; left: -3px; border-radius: 50%;
+    background-color: #b7dbff;
+    opacity: 0;
+    animation: horizontal .62s var(--delay) ease-in-out;
+  }
+  .node[data-node="gateway"] { --delay: .24s; }
+  .node[data-node="router"] { --delay: .86s; }
+  .node[data-node="queue"] { --delay: 1.48s; }
+  .node[data-node="inference"] { --delay: 2.1s; }
+  .node:is([data-node="gateway"], [data-node="queue"]) i::before { animation-name: vertical; }
+  @keyframes horizontal {
+    15%, 80% { opacity: 1; }
+    to { translate: var(--col) 0; }
+  }
+  @keyframes vertical {
+    15%, 80% { opacity: 1; }
+    to { translate: 0 var(--row); }
+  }
+}
+@media (max-width: 1160px) {
+  .map { --pad: 1.25rem; grid-template-columns: 1.07fr 1fr; }
+  .grid { --col: 1.5rem; }
+  .node { font-size: .84rem; }
+}
+@media (max-width: 1010px) {
+  .map { --pad: 1rem; }
+  .grid { --col: 1.18rem; }
+  .node { font-size: .78rem; }
+}
+@media (max-width: 920px) {
+  .map { display: block; --pad: clamp(1rem, 3.2vw, 1.6rem); }
+  .blueprint { border: 0; border-bottom: 1px solid var(--edge); }
+  .grid { --col: 7vw; --row: 1.3rem; }
+  .node { min-height: 4.45rem; font-size: .94rem; }
+  .inspector { padding: 1.3rem var(--pad) 1rem; }
+  .example { margin-top: 1rem; padding-bottom: 1rem; }
+}
+@media (max-width: 600px) {
+  .map { border-radius: 12px; }
+  .blueprint { padding: 1rem var(--pad); }
+  .blueprint legend { font-size: 1rem; }
+  .blueprint legend small { margin-top: .15rem; font-size: .75rem; }
+  .routing { font-size: clamp(.74rem, 3.52vw, .88rem); }
+  .grid { --row: 1.05rem; --col: 4.8vw; margin-block: .9rem; }
+  .node { min-height: 3.75rem; font-size: clamp(.72rem, 3.05vw, .9rem); padding: .4rem .05rem; gap: .38rem; }
+  .node svg { width: 19px; height: 19px; }
+  .legend { font-size: .74rem; gap: 1.05rem; }
+  .legend span { gap: .36rem; }
+  .legend span::before { width: 1.08rem; }
+  .inspector h2 { font-size: 1.4rem; }
+  .inspector p { font-size: .95rem; line-height: 1.47; }
+}
+@media (max-width: 480px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(max(6.35rem, 26vw), 1fr); }
+}
+@media (max-width: 385px) {
+  .blueprint legend small { font-size: .71rem; }
+  .blueprint legend { font-size: .935rem; }
+}
+@media (max-width: 420px) {
+  .map { --pad: .8rem; }
+  .grid { --col: 1rem; }
+}
+@media (max-width: 350px) {
+  .blueprint { padding-inline: .6rem; }
+  .grid { --col: .8rem; }
+  .routing thead th:last-child { width: 24%; white-space: normal; overflow-wrap: normal; }
+}
+@media print {
+  .map { display: block; }
+  .blueprint { display: none; }
+  .inspector.inspector section { visibility: visible; grid-area: auto; break-inside: avoid; margin-bottom: 1rem; }
+}

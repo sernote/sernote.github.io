@@ -19,7 +19,12 @@ const pages = Object.freeze({
 
 const transitions = Object.freeze([
   ["landing", "/ai-platform/map"],
-  ["landing", "#current-vertical"],
+  ["landing", "#situations"],
+  ["landing", "#contents"],
+  ["landing", "/ai-platform/map/#compare"],
+  ["landing", "/ai-platform/components/prefix-cache/#experiment"],
+  ["landing", "/ai-platform/cases/agent-session-cache-reuse/#tool-order"],
+  ["landing", "/ai-platform/components/drylay-experiment"],
   ["landing", "/ai-platform/areas/inference-plane"],
   ["landing", "/ai-platform/components/prefix-cache"],
   ["landing", "/ai-platform/cases/agent-session-cache-reuse"],

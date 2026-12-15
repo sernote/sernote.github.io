@@ -18,7 +18,43 @@
     "locale": "ru"
   },
   {
+    "source": "/ai-platform/areas/context-agent-runtime",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/areas/control-plane",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
     "source": "/ai-platform/areas/inference-plane",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/areas/operations-economics",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/areas/quality-lifecycle",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/areas/security-ownership",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/areas/strategy-boundaries",
     "destination": null,
     "behavior": "keep",
     "locale": "ru"
@@ -30,7 +66,115 @@
     "locale": "ru"
   },
   {
+    "source": "/ai-platform/components/admission",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/async-jobs",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/batching",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/capacity",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/drylay-experiment",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/embeddings",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/execution-path",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/incident",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/model-routing",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/model-selection",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/ownership",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
     "source": "/ai-platform/components/prefix-cache",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/retries",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/retrieval",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/rollout",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/speech",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/tool-execution",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/unit-economics",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/ai-platform/components/workload",
     "destination": null,
     "behavior": "keep",
     "locale": "ru"
@@ -395,7 +539,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/components/unit-economics"
   },
   {
     "source": "/handbook/evals/ai-quality-gate",
@@ -403,7 +547,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/areas/quality-lifecycle"
   },
   {
     "source": "/handbook/gateway/ai-gateway",
@@ -411,7 +555,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/areas/control-plane"
   },
   {
     "source": "/handbook/gateway/semantic-router",
@@ -419,7 +563,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/components/model-routing"
   },
   {
     "source": "/handbook/guardrails/guardrails",
@@ -427,11 +571,11 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/areas/security-ownership"
   },
   {
     "source": "/handbook/inference/embeddings-serving",
-    "destination": "/ai-platform/areas/inference-plane",
+    "destination": "/ai-platform/components/embeddings",
     "behavior": "static-alias",
     "locale": "ru"
   },
@@ -443,7 +587,7 @@
   },
   {
     "source": "/handbook/inference/stt-serving",
-    "destination": "/ai-platform/areas/inference-plane",
+    "destination": "/ai-platform/components/speech",
     "behavior": "static-alias",
     "locale": "ru"
   },
@@ -455,7 +599,7 @@
   },
   {
     "source": "/handbook/maturity-model",
-    "destination": "/ai-platform",
+    "destination": "/ai-platform/components/ownership",
     "behavior": "static-alias",
     "locale": "ru"
   },
@@ -465,7 +609,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/areas/operations-economics"
   },
   {
     "source": "/handbook/operating-model/ownership",
@@ -473,7 +617,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/components/ownership"
   },
   {
     "source": "/handbook/platform-map",
@@ -483,13 +627,13 @@
   },
   {
     "source": "/handbook/start-here",
-    "destination": "/ai-platform",
+    "destination": "/ai-platform/areas/strategy-boundaries",
     "behavior": "static-alias",
     "locale": "ru"
   },
   {
     "source": "/handbook/strategy/maas-vs-self-hosted",
-    "destination": "/ai-platform",
+    "destination": "/ai-platform/components/execution-path",
     "behavior": "static-alias",
     "locale": "ru"
   },
@@ -499,7 +643,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/components/execution-path"
   },
   {
     "source": "/handbook/templates/non-prod-cost-sheet",
@@ -507,7 +651,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/components/unit-economics"
   },
   {
     "source": "/handbook/templates/scenario-migration-rfc",
@@ -515,7 +659,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/components/rollout"
   },
   {
     "source": "/materials",
@@ -577,7 +721,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/components/unit-economics"
   },
   {
     "source": "/ru/handbook/evals/ai-quality-gate",
@@ -585,7 +729,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/areas/quality-lifecycle"
   },
   {
     "source": "/ru/handbook/gateway/ai-gateway",
@@ -593,7 +737,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/areas/control-plane"
   },
   {
     "source": "/ru/handbook/gateway/semantic-router",
@@ -601,7 +745,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/components/model-routing"
   },
   {
     "source": "/ru/handbook/guardrails/guardrails",
@@ -609,11 +753,11 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/areas/security-ownership"
   },
   {
     "source": "/ru/handbook/inference/embeddings-serving",
-    "destination": "/ai-platform/areas/inference-plane",
+    "destination": "/ai-platform/components/embeddings",
     "behavior": "static-alias",
     "locale": "ru"
   },
@@ -625,7 +769,7 @@
   },
   {
     "source": "/ru/handbook/inference/stt-serving",
-    "destination": "/ai-platform/areas/inference-plane",
+    "destination": "/ai-platform/components/speech",
     "behavior": "static-alias",
     "locale": "ru"
   },
@@ -637,7 +781,7 @@
   },
   {
     "source": "/ru/handbook/maturity-model",
-    "destination": "/ai-platform",
+    "destination": "/ai-platform/components/ownership",
     "behavior": "static-alias",
     "locale": "ru"
   },
@@ -647,7 +791,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/areas/operations-economics"
   },
   {
     "source": "/ru/handbook/operating-model/ownership",
@@ -655,7 +799,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/components/ownership"
   },
   {
     "source": "/ru/handbook/platform-map",
@@ -665,13 +809,13 @@
   },
   {
     "source": "/ru/handbook/start-here",
-    "destination": "/ai-platform",
+    "destination": "/ai-platform/areas/strategy-boundaries",
     "behavior": "static-alias",
     "locale": "ru"
   },
   {
     "source": "/ru/handbook/strategy/maas-vs-self-hosted",
-    "destination": "/ai-platform",
+    "destination": "/ai-platform/components/execution-path",
     "behavior": "static-alias",
     "locale": "ru"
   },
@@ -681,7 +825,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/components/execution-path"
   },
   {
     "source": "/ru/handbook/templates/non-prod-cost-sheet",
@@ -689,7 +833,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/components/unit-economics"
   },
   {
     "source": "/ru/handbook/templates/scenario-migration-rfc",
@@ -697,7 +841,7 @@
     "behavior": "archive",
     "locale": "ru",
     "archivedAt": "2026-08-02",
-    "archiveTarget": "/ai-platform"
+    "archiveTarget": "/ai-platform/components/rollout"
   },
   {
     "source": "/ru/projects",
