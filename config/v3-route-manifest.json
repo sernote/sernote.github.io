@@ -66,6 +66,12 @@
     "locale": "ru"
   },
   {
+    "source": "/blog/cost-of-a-solved-task",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
     "source": "/blog/hybrid-reasoners-in-production",
     "destination": null,
     "behavior": "keep",
