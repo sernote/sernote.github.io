@@ -29,10 +29,10 @@ Next.js App Router, React, TypeScript, Fumadocs MDX и Tailwind CSS. Сайт �
 - `/ai-platform/cases/agent-session-cache-reuse` — перестановка инструментов в двух синтетических запросах из `evidence/v3`
 - `/projects/audit-prompt-caching` — воспроизведение проверки в терминале
 
-В `/projects/drylay#first-dry-test` показан контрольный пример из `@ser_no/drylay@0.2.2`. Изменение параметров и запуск сравнения создают локальный Web Worker. При обновлении пакета сверяйте результаты с CLI, файлом лицензии и `tests/experiments/drylay.test.ts`. Выполнить исходный пример отдельно можно командой
+В `/projects/drylay#first-dry-test` встроен интерактивный стенд `drylay.tech` (`?embed=1`) с кейсом `timestamp-in-prompt`. Выполнить исходный пример отдельно в Node.js можно командой
 
 ```bash
-npx @ser_no/drylay@0.2.2 --lang ru case run timestamp-in-prompt
+npx @ser_no/drylay --lang ru case run timestamp-in-prompt
 ```
 
 ## Контент

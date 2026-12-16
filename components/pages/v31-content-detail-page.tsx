@@ -48,6 +48,8 @@ type V31ContentDetailPageProps = Readonly<{
   facts?: readonly DetailFact[];
   media?: ReactNode;
   primaryAction?: DetailAction;
+  secondaryAction?: DetailAction;
+  showcase?: ReactNode;
   repositoryUrl?: string;
   related?: readonly DetailRelatedItem[];
   contactLabel: string;
@@ -55,14 +57,14 @@ type V31ContentDetailPageProps = Readonly<{
   children?: ReactNode;
 }>;
 
-function Action({ action }: { action: DetailAction }) {
+function Action({ action, variant = "primary" }: { action: DetailAction; variant?: "primary" | "secondary" }) {
   const contents = (
     <>
       {action.label}
       {action.external ? <ArrowUpRight aria-hidden="true" className="size-4" /> : <ArrowRight aria-hidden="true" className="size-4" />}
     </>
   );
-  const className = "atlas-button atlas-primary";
+  const className = variant === "primary" ? "atlas-button atlas-primary" : "atlas-button";
   return action.external ? (
     <a href={action.href} target="_blank" rel="noreferrer" className={className}>
       {contents}<span className="sr-only">Внешняя ссылка, откроется в новой вкладке</span>
@@ -89,6 +91,8 @@ export function V31ContentDetailPage({
   facts = [],
   media,
   primaryAction,
+  secondaryAction,
+  showcase,
   repositoryUrl,
   related = [],
   contactLabel,
@@ -119,6 +123,7 @@ export function V31ContentDetailPage({
               {primaryAction ? (
                 <div className="reader-actions">
                   <Action action={primaryAction} />
+                  {secondaryAction ? <Action action={secondaryAction} variant="secondary" /> : null}
                   {repositoryUrl && primaryAction.href !== repositoryUrl ? (
                     <a className="atlas-button" href={repositoryUrl} target="_blank" rel="noreferrer">
                       GitHub<ArrowUpRight size={16} aria-hidden />
@@ -147,6 +152,7 @@ export function V31ContentDetailPage({
             <CopyLink />
           </div>
         </header>
+        {showcase ? showcase : null}
         <ArticleSeries series={series} />
         <ReaderBody toc={toc}>{children}</ReaderBody>
         {related.length ? (
