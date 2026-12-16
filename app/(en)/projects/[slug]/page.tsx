@@ -11,6 +11,7 @@ import { EditorialMdxLink } from "@/components/editorial/mdx-link";
 import { ReaderCode } from "@/components/editorial/reader-code";
 import { getMDXComponents } from "@/components/mdx";
 import { JsonLd } from "@/components/seo/json-ld";
+import { DrylayEmbed } from "@/components/tools/drylay-embed";
 import { getCanonicalUrl } from "@/lib/content-v3/registry";
 import { v3Source } from "@/lib/content-v3/source";
 import { projectMetadata } from "@/lib/metadata";
@@ -76,15 +77,19 @@ export default async function ProjectPage({
         facts={facts}
         repositoryUrl={record.repositoryUrl}
         primaryAction={record.entityId === "drylay"
-          ? { label: "Запустить пример", href: "#first-dry-test" }
+          ? { label: "Попробовать пример", href: "#first-dry-test" }
           : record.entityId === "audit-prompt-caching"
             ? { label: "Проверить кэш в своём проекте", href: "#your-project" }
             : { label: "Открыть на GitHub", href: record.repositoryUrl, external: true }}
+        secondaryAction={record.entityId === "drylay"
+          ? { label: "drylay.tech", href: "https://drylay.tech/?lang=ru", external: true }
+          : undefined}
+        showcase={record.entityId === "drylay" ? <DrylayEmbed /> : undefined}
         toc={record.toc}
         related={related}
         contactLabel="Обсудить проект"
       >
-        <DocsBody className="[&_code]:break-all [&_pre_code]:break-normal">
+        <DocsBody className="[&_code]:break-words [&_pre_code]:break-normal">
           <MDX components={getMDXComponents({ a: EditorialMdxLink, pre: ReaderCode })} />
         </DocsBody>
       </V31ContentDetailPage>
