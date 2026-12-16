@@ -1,9 +1,22 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronRight, Layers3, Map, ScanLine, Terminal, Waypoints } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronRight, GitCompareArrows, ListTree, Map } from "lucide-react";
 
+import { Architecture } from "@/components/ai-platform/architecture";
+import { BookNext, BookRail } from "@/components/ai-platform/book-reader";
+import reader from "@/components/ai-platform/book-reader.module.css";
+import { HandbookModes } from "@/components/ai-platform/handbook-modes";
+import { SystemMap } from "@/components/ai-platform/system-map";
+import { BookContents, MeetingPath } from "@/components/ai-platform/book-contents";
+import { meetingPath, type Handbook } from "@/lib/content-v3/handbook";
+import type { MetricDestinations } from "@/lib/content-v3/handbook-metrics";
+import { MetricReference } from "@/components/ai-platform/metric-reference";
+import { DecisionLab } from "@/components/ai-platform/decision-lab";
+import { Fabric } from "@/components/ai-platform/fabric";
 import { PlatformMap } from "@/components/ai-platform/platform-map";
+import { PlatformStart } from "@/components/ai-platform/platform-start";
 import { RequestMap } from "@/components/ai-platform/request-map";
+import { TraceComparison } from "@/components/ai-platform/trace-comparison";
 import { ArticleArt } from "@/components/editorial/article-art";
 import { ReaderBody } from "@/components/editorial/reader-body";
 import { CopyLink } from "@/components/editorial/copy-link";
@@ -15,123 +28,67 @@ import type {
   ReferenceDetailViewModel,
   V3ListItemViewModel
 } from "@/lib/content-v3/view-models";
-export { EditorialMdxLink as AiPlatformMdxLink } from "@/components/editorial/mdx-link";
 
-function SectionTitle({ children }: { children: ReactNode }) {
-  return <h2 className="atlas-section-title">{children}</h2>;
-}
-
-const symbols = [Layers3, ScanLine, Waypoints, Terminal];
-
-export function AiPlatformPageContent({ model }: { model: PlatformLandingViewModel }) {
-  const questions = model.questions ?? [];
-  const mapEntry = model.entryModes.find((entry) => entry.id === "map")!;
-  const verticalEntry = model.entryModes.find((entry) => entry.id === "vertical")!;
-
+export function AiPlatformPageContent({ model, book, destinations }: {
+  model: PlatformLandingViewModel;
+  book: Handbook;
+  destinations: MetricDestinations;
+}) {
   return (
     <EditorialShell currentPath="/ai-platform">
-      <div className="atlas-frame atlas-page">
-        <header className="platform-cover" data-platform-hero="">
-          <div>
-            <p className="atlas-kicker"><BookOpen size={18} aria-hidden />Инженерный справочник</p>
-            <h1 className="atlas-page-title">AI Platform</h1>
-            <p className="atlas-lead">
-              Два запроса к одной модели. Первый ответ начинается через 300 мс, второй — через 1,2 секунды. Где потерялись 900 мс?
-            </p>
+      <header className="platform-hero" data-platform-hero="">
+        <div className="atlas-frame">
+          <div className="platform-intro">
+            <div>
+              <p className="atlas-kicker"><BookOpen size={18} aria-hidden />Инженерный хэндбук Сергея Нотевского</p>
+              <h1 className="atlas-page-title">AI Platform</h1>
+            </div>
             <div className="author-actions">
-              <Link href={mapEntry.href} className="atlas-button atlas-primary">
-                Открыть карту <ArrowRight size={18} aria-hidden />
-              </Link>
-              <Link href={verticalEntry.href} className="atlas-button">Читать по порядку</Link>
+              <a href="#contents" className="atlas-button atlas-primary"><ListTree size={18} aria-hidden />Оглавление</a>
+              <Link href="/ai-platform/map" prefetch={false} className="atlas-button"><Map size={17} aria-hidden />Путь запроса</Link>
             </div>
           </div>
-          <Link href={mapEntry.href} className="platform-preview">
-            <span><Map size={18} aria-hidden />Путь запроса <ArrowUpRight size={18} aria-hidden /></span>
-            <div>
-              <div>Обычный чат <strong>300 мс</strong></div>
-              <div className="preview-line"><i /><i /><i /></div>
-            </div>
-            <div>
-              <div>Длинная очередь <strong>1 200 мс</strong></div>
-              <div className="preview-line queue"><i /><i /><i /></div>
-            </div>
-            <div>
-              <div>Холодный кэш <strong>1 200 мс</strong></div>
-              <div className="preview-line miss"><i /><i /><i /></div>
-            </div>
-            <div className="preview-key"><span>До реплики</span><span>Очередь</span><span>Prefill</span></div>
-          </Link>
-        </header>
-
-        {questions.length > 0 ? (
-          <section id="handbook-questions" className="atlas-block" aria-labelledby="handbook-questions-heading">
-            <SectionTitle><span id="handbook-questions-heading">Что мешает ответить быстрее</span></SectionTitle>
-            <div className="question-list">
-              {questions.map((question, index) => {
-                const Icon = symbols[index];
-                return (
-                  <Link key={question.id} data-platform-question={question.id} href={question.href}>
-                    <p className="atlas-kicker"><Icon size={19} aria-hidden />{question.meta}</p>
-                    <h3>{question.question}</h3>
-                    <p>{question.outcome}</p>
-                    <span className="atlas-text-link">{question.action}<ArrowRight size={16} aria-hidden /></span>
-                  </Link>
-                );
-              })}
-            </div>
-          </section>
-        ) : null}
-
-        <section id="current-vertical" className="atlas-block" aria-labelledby="platform-vertical-heading">
-          <SectionTitle><span id="platform-vertical-heading">От запроса до аудита кэша</span></SectionTitle>
-          <p className="mt-3 max-w-2xl leading-7 text-muted-foreground">{verticalEntry.description}</p>
-          <ol className="atlas-sequence">
-            {model.vertical.map((node) => (
-              <li key={node.entityId} data-vertical-node={node.entityId}>
-                <Link href={node.href}>
-                  <span>{node.index}</span>
-                  <div>
-                    <p className="mb-1.5 text-sm text-muted-foreground">{node.meta}</p>
-                    <h3>{node.title}</h3>
-                  </div>
-                  <p>{node.outcome}</p>
-                  <ArrowRight size={18} aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <div className="platform-resources">
-          <Link href="/projects/drylay">
-            <span className="atlas-kicker"><Terminal size={19} aria-hidden />Симулятор</span>
-            <h2>Что изменит ещё одна реплика?</h2>
-            <span className="atlas-text-link">Запустить drylay<ArrowRight size={16} aria-hidden /></span>
-          </Link>
-          {model.introduction ? (
-            <Link href={model.introduction.href}>
-              <span className="atlas-kicker"><Layers3 size={19} aria-hidden />Проектирование</span>
-              <h2>{model.introduction.title}</h2>
-              <span className="atlas-text-link">Читать в блоге<ArrowRight size={16} aria-hidden /></span>
-            </Link>
-          ) : null}
+          <SystemMap book={book} />
         </div>
-      </div>
+      </header>
+      <HandbookModes
+        situations={<DecisionLab cache={model.cache} book={book} />}
+        contents={<BookContents book={book} model={model} />}
+        meeting={<MeetingPath book={book} />}
+        metrics={<MetricReference destinations={destinations} />}
+        templates={<PlatformStart introduction={model.introduction} />}
+      />
     </EditorialShell>
   );
 }
 
-export function AiPlatformMapPageContent({ model }: { model: PlatformMapViewModel }) {
+export function AiPlatformMapPageContent({ model, book }: { model: PlatformMapViewModel; book: Handbook }) {
   return (
     <EditorialShell currentPath="/ai-platform/map">
-      <div className="atlas-frame atlas-page">
-        <header>
-          <Link href="/ai-platform" className="atlas-text-link"><ArrowLeft size={16} aria-hidden />AI Platform</Link>
-          <h1 className="atlas-page-title">Путь запроса</h1>
-          <p className="atlas-lead">Сравните четыре сценария и выберите этап, чтобы разобраться, куда уходит время.</p>
-        </header>
+      <header className="platform-map-heading">
+        <div className="atlas-frame">
+          <div className="platform-map-copy">
+            <Link href="/ai-platform/#situations" prefetch={false} className="atlas-text-link">
+              <ArrowLeft size={16} aria-hidden />Лаборатория
+            </Link>
+            <h1 className="atlas-page-title">Путь запроса</h1>
+            <p className="atlas-lead">В этом примере первый токен обычно приходит через 300 мс. Сравните два запроса, где его ждали 1,2 секунды. Один застрял в очереди, а для второго пришлось заново обработать весь промпт.</p>
+            <div className="author-actions">
+              <a className="atlas-button atlas-primary" href="#compare">
+                <GitCompareArrows size={18} aria-hidden />Сравнить трассы
+              </a>
+              <a className="atlas-text-link" href="#architecture">Схема платформы <ArrowDown size={15} aria-hidden /></a>
+              <a className="atlas-text-link" href="#responsibility">Кто за что отвечает <ArrowDown size={15} aria-hidden /></a>
+            </div>
+          </div>
+          <Fabric />
+        </div>
+      </header>
+      <div className="atlas-frame atlas-page platform-map-body">
         <RequestMap />
-        <PlatformMap model={model} />
+        <TraceComparison />
+        <Architecture book={book} />
+        <PlatformMap model={model} book={book} />
       </div>
     </EditorialShell>
   );
@@ -164,10 +121,13 @@ function Breadcrumb({ model }: { model: ReferenceDetailViewModel }) {
 }
 
 function RelatedReference({ item }: { item: V3ListItemViewModel }) {
+  const caption = item.linkKind === "external"
+    ? new URL(item.href).hostname + " · внешний материал"
+    : item.meta;
   const body = (
     <>
       <span>
-        <span className="block text-sm text-muted-foreground">{item.meta}</span>
+        <span className="block text-sm text-muted-foreground">{caption}</span>
         <span className="mt-1 block text-base font-semibold group-hover:text-primary group-focus-visible:text-primary">{item.title}</span>
       </span>
       {item.linkKind === "external" ? <ArrowUpRight aria-hidden="true" className="size-4 text-primary" /> : <ArrowRight aria-hidden="true" className="size-4 text-primary" />}
@@ -177,86 +137,130 @@ function RelatedReference({ item }: { item: V3ListItemViewModel }) {
   return item.linkKind === "external" ? (
     <a href={item.href} target="_blank" rel="noreferrer" className={className}>{body}<span className="sr-only">Внешняя ссылка, откроется в новой вкладке</span></a>
   ) : (
-    <Link href={item.href} className={className}>{body}</Link>
+    <Link prefetch={false} href={item.href} className={className}>{body}</Link>
   );
 }
 
-export function AiPlatformReferencePage({
-  model,
-  children
-}: {
+const practicalLinks: Record<string, { href: string; label: string; related: string; text: string }> = {
+  "inference-plane": {
+    href: "/ai-platform/map/#compare", label: "Сравнить две трассы",
+    related: "#где-кончается-очередь", text: "Где поставить таймеры"
+  },
+  "prefix-cache": {
+    href: "#experiment", label: "Сравнить две реплики",
+    related: "/ai-platform/map?trace=miss", text: "Если в кэше ничего нет"
+  },
+  "agent-session-cache-reuse": {
+    href: "#tool-order", label: "Поменять инструменты местами",
+    related: "#как-повторить-проверку", text: "Повторить у себя"
+  }
+};
+
+function Evidence({ model, items }: { model: ReferenceDetailViewModel; items: readonly V3ListItemViewModel[] }) {
+  return (
+    <details className={reader.evidence}>
+      <summary id="reference-evidence-heading">Источники и куда дальше <ChevronDown size={17} aria-hidden /></summary>
+      {items.length > 0 && (
+        <div className={reader.related}>
+          {items.map(item => (
+            <div key={item.href} data-related-reference={item.entityId}>
+              <RelatedReference item={item} />
+            </div>
+          ))}
+        </div>
+      )}
+      <h3>Когда пригодится</h3>
+      <p>{model.applicability}</p>
+      <h3>Что учесть</h3>
+      <p>{model.limitations}</p>
+      {model.sources.length > 0 && (
+        <>
+          <h3>Источники</h3>
+          <ul aria-label="Источники" className={reader.sources}>
+            {model.sources.map((source) => (
+              <li key={source.url}>
+                <a href={source.url} target="_blank" rel="noreferrer">
+                  <span>{source.title}<span>Дата обращения <time dateTime={source.verifiedAt}>{source.verifiedLabel}</time></span></span>
+                  <ArrowUpRight aria-hidden size={16} />
+                  <span className="sr-only">Внешняя ссылка, откроется в новой вкладке</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </details>
+  );
+}
+
+export function AiPlatformReferencePage({ model, book, children }: {
   model: ReferenceDetailViewModel;
+  book: Handbook;
   children?: ReactNode;
 }) {
-
+  const task = practicalLinks[model.entityId];
+  const chapters = book.flatMap(item => item.chapters);
+  const chapter = chapters.find(item => item.id === model.entityId);
+  const part = chapter && book.find(item => item.chapters.includes(chapter));
+  const index = chapter ? chapters.indexOf(chapter) : -1;
+  const alreadyLinked = chapter
+    ? [chapter.id, chapters[index - 1]?.id, chapters[index + 1]?.id]
+    : [model.entityId, model.parentComponent?.entityId, "audit-prompt-caching"];
+  const related = model.related.filter(item => !alreadyLinked.some(id => item.entityId === id));
   return (
     <EditorialShell currentPath={model.href}>
-      <article data-reference-type={model.contentType} className="reader atlas-frame">
-        <header className="reader-header">
-          <Breadcrumb model={model} />
-          <div className="reader-heading">
-            <div>
-              <p className="atlas-kicker">{model.typeLabel}</p>
-              <h1 id="reference-detail-title">{model.title}</h1>
-              <p className="reader-lead">{model.description}</p>
+      <article data-reference-type={model.contentType} className={`reader atlas-frame ${chapter ? reader.reader : ""}`}>
+        {chapter && part && <BookRail book={book} current={chapter} part={part} />}
+        <div className={reader.paper}>
+          <header className="reader-header">
+            {!chapter && <Breadcrumb model={model} />}
+            <div className="reader-heading">
+              <div>
+                {chapter && part ? (
+                  <p className={reader.volume}>
+                    <span>Глава {chapter.number} из {chapters.length}</span>
+                    <Link prefetch={false} href={"/ai-platform/#" + part.id}>{part.title}</Link>
+                    {meetingPath.some(([id]) => id === chapter.id) && (
+                      <a className={reader.example} href="#meeting-step">Пример с поручением <ArrowDown size={14} aria-hidden /></a>
+                    )}
+                  </p>
+                ) : <p className="atlas-kicker">{model.typeLabel}</p>}
+                <h1 id="reference-detail-title">{model.title}</h1>
+                <p className="reader-lead">{model.description}</p>
+                {task && (
+                  <div className="reader-actions">
+                    <a className="atlas-button" href={task.href}>
+                      {task.label}{task.href.startsWith("#") ? <ArrowDown size={16} aria-hidden /> : <ArrowRight size={16} aria-hidden />}
+                    </a>
+                    <a className="atlas-text-link" href={task.related}>{task.text}</a>
+                  </div>
+                )}
+              </div>
+              {!chapter && <ArticleArt id={model.entityId} />}
             </div>
-            <ArticleArt id={model.entityId} />
-          </div>
-          <div className="reader-byline">
-            <span>Автор — <Link href="/about">Сергей Нотевский</Link></span>
-            <span>Обновлено <time dateTime={model.updatedAt}>{formatRussianDate(model.updatedAt)}</time></span>
-            <CopyLink />
-          </div>
-        </header>
-
-        <ReaderBody toc={model.toc}>{children}</ReaderBody>
-
-        <section aria-labelledby="reference-evidence-heading" className="mt-14 border-t border-border pt-7">
-          <SectionTitle>
-            <span id="reference-evidence-heading">Источники и ограничения</span>
-          </SectionTitle>
-          <div className="panel mt-6 grid md:grid-cols-2">
-            <div className="border-b border-border p-5 md:border-b-0 md:border-r md:p-7">
-              <h3 className="text-base font-semibold">Применимость</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{model.applicability}</p>
+            <div className="reader-byline">
+              <span>Автор · <Link href="/about">Сергей Нотевский</Link></span>
+              <span>Обновлено <time dateTime={model.updatedAt}>{formatRussianDate(model.updatedAt)}</time></span>
+              <CopyLink />
             </div>
-            <div className="p-5 md:p-7">
-              <h3 className="text-base font-semibold">Ограничения</h3>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{model.limitations}</p>
-            </div>
-          </div>
-          <div className="mt-7 max-w-[760px]">
-            <h3 className="text-lg font-semibold">Источники</h3>
-            <ul className="m-0 mt-3 list-none border-t border-border p-0">
-              {model.sources.map((source) => (
-                <li key={source.url} className="border-b border-border">
-                  <a href={source.url} target="_blank" rel="noreferrer" className="group grid min-h-11 grid-cols-[minmax(0,1fr)_1.25rem] items-center gap-4 py-4 text-sm hover:text-primary">
-                    <span>{source.title}<span className="mt-1 block text-xs text-muted-foreground">Дата обращения <time dateTime={source.verifiedAt}>{source.verifiedLabel}</time></span></span>
-                    <ArrowUpRight aria-hidden="true" className="size-4 text-primary" />
-                    <span className="sr-only">Внешняя ссылка, откроется в новой вкладке</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {model.related.length > 0 ? (
-          <section aria-labelledby="related-reference-heading" className="mt-14 border-t border-border pt-7">
-            <SectionTitle><span id="related-reference-heading">Связанные материалы</span></SectionTitle>
-            <div className="max-w-[760px]">
-              {model.related.slice(0, 4).map((item) => (
-                <div key={`${item.contentType}:${item.entityId}`} data-related-reference={item.entityId}>
-                  <RelatedReference item={item} />
-                </div>
-              ))}
-            </div>
-          </section>
-        ) : null}
-        <footer className="reader-footer">
-          <Link href="/ai-platform" className="atlas-text-link"><ArrowLeft size={16} aria-hidden />Справочник</Link>
-          <Link href="/ai-platform/map" className="atlas-button"><Map size={17} aria-hidden />Карта платформы</Link>
-        </footer>
+          </header>
+          <ReaderBody toc={model.toc} tocTitle={chapter ? "В этой главе" : undefined}>
+            {children}
+            {chapter ? (
+              <BookNext chapters={chapters} current={chapter} />
+            ) : (
+              <nav className="reader-sequence" aria-label="От главы к практике">
+                {model.parentComponent && <Link prefetch={false} href={model.parentComponent.href} rel="prev">
+                  <span><ArrowLeft size={16} aria-hidden />Вернуться к главе</span>{model.parentComponent.title}
+                </Link>}
+                <Link prefetch={false} className="reader-later" href="/projects/audit-prompt-caching">
+                  <span>Проверить свой запрос <ArrowRight size={16} aria-hidden /></span>audit-prompt-caching
+                </Link>
+              </nav>
+            )}
+            <Evidence model={model} items={related} />
+          </ReaderBody>
+        </div>
       </article>
     </EditorialShell>
   );

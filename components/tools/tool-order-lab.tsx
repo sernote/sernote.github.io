@@ -37,14 +37,14 @@ export function ToolOrderLab() {
   const [swapped, setSwapped] = useState(true);
   const count = swapped ? difference : first.length;
   return (
-    <section className={`not-prose ${styles.lab}`} aria-label="Сравнение порядка инструментов">
-      <header><Braces size={20} aria-hidden />Порядок в массиве tools</header>
+    <section id="tool-order" className={`not-prose ${styles.lab}`} aria-label="Сравнение порядка инструментов">
+      <header><Braces size={20} aria-hidden />Функции в массиве tools</header>
       <div className={styles.example}>
         <Order label="Шаг 1" />
         <Order label="Шаг 2" reversed={swapped} />
         <button type="button" className="atlas-button" onClick={() => setSwapped(!swapped)}>
           <ArrowLeftRight size={17} aria-hidden />
-          {swapped ? "Выровнять порядок" : "Поменять местами"}
+          {swapped ? "Как на шаге 1" : "Поменять местами"}
         </button>
       </div>
       <div className={styles.result} role="status" aria-atomic>
@@ -53,7 +53,7 @@ export function ToolOrderLab() {
         <div aria-hidden><i style={{ width: `${100 * count / first.length}%` }} /></div>
         <p>{swapped
           ? <>Первое отличие в <code>tools[0].function.name</code>. Вместо <code>lookup_policy</code> первой идёт <code>write_file</code>.</>
-          : "Оба запроса совпадают целиком. Сравнение JSON ничего не говорит о наличии блоков в кэше."}</p>
+          : "Оба JSON совпадают до последнего байта. По файлам нельзя узнать, сохранились ли нужные блоки в кэше реплики."}</p>
       </div>
       <footer>
         {files.map(({ name, href }) => (

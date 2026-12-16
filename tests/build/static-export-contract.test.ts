@@ -550,6 +550,78 @@ describe("static export audit — production integration", () => {
     }
   });
 
+  it.runIf(hasExport)("ships the full-text index separately, with only real chapter fragments", () => {
+    const json = readFileSync(join(outDir, "handbook-index.json"), "utf8");
+    const { book, index } = JSON.parse(json) as import("../../lib/content-v3/handbook-search").HandbookSearchData;
+    const chapters = book.flatMap(part => part.chapters);
+    expect(Object.keys(index).sort()).toEqual(chapters.map(chapter => chapter.id).sort());
+    for (const file of ["index.html", "index.txt"]) {
+      const payload = readFileSync(join(outDir, "ai-platform", file), "utf8");
+      for (const passages of Object.values(index)) {
+        const paragraph = passages.map(([, , text]) => text).sort((a, b) => b.length - a.length)[0].split("\n").find(text => text.length > 100);
+        if (paragraph) expect(payload).not.toContain(paragraph.slice(0, 100));
+      }
+    }
+    for (const { href, id } of chapters) {
+      const chapter = readFileSync(join(outDir, href, "index.html"), "utf8");
+      for (const [anchor] of index[id]) if (anchor) expect(chapter, href + "#" + anchor).toContain('id="' + anchor + '"');
+    }
+  });
+
+  it.runIf(hasExport)("exports the metric references, linked meeting example and both handbook table layouts", () => {
+    const book = readFileSync(join(outDir, "ai-platform/index.html"), "utf8");
+    const metrics = book.match(/<details data-metric="[^"]+"[^]*?<\/details>/g) ?? [];
+    expect(metrics).toHaveLength(12);
+    for (const entry of metrics) {
+      const anchor = entry.match(/href="(\/ai-platform\/[^#"]+)#([^"]+)"/);
+      expect(anchor).toBeTruthy();
+      const chapter = readFileSync(join(outDir, anchor![1], "index.html"), "utf8");
+      expect(chapter).toContain('id="' + anchor![2] + '"');
+    }
+    const stops = [...book.matchAll(/href="(\/ai-platform\/[^"#]+\/)#meeting-step"/g)].map(match => match[1]);
+    expect(stops).toHaveLength(8);
+    expect(new Set(stops).size).toBe(stops.length);
+    for (const [index, path] of stops.entries()) {
+      const chapter = readFileSync(join(outDir, path, "index.html"), "utf8");
+      const walk = chapter.match(/<section id="meeting-step"[^]*?<\/section>/g) ?? [];
+      expect(walk, path).toHaveLength(1);
+      const next = stops[index + 1];
+      expect(walk[0]).toContain(next ? 'href="' + next + '#meeting-step"' : 'download="ai-meeting.json"');
+    }
+
+    const start = readFileSync(join(outDir, stops[0], "index.html"), "utf8");
+    expect(start).toContain('<th scope="row" role="rowheader">Встречи</th>');
+    expect(start).toMatch(/<td role="cell"><span aria-hidden="true"[^>]*>Что проверяем<\/span>Мог ли участник вовремя открыть протокол<\/td>/);
+    const experiment = readFileSync(join(outDir, "ai-platform/components/drylay-experiment/index.html"), "utf8");
+    expect(experiment).toContain('<td style="text-align:right"><strong>27,74</strong></td>');
+    expect(experiment).not.toContain('role="rowheader"');
+  });
+
+  it.runIf(hasExport)("exports the Python examples and one reading list without links repeated from the text", () => {
+    const lab = "files/handbook-lab.py";
+    expect(readFileSync(join(outDir, lab), "utf8")).toBe(readFileSync(join("public", lab), "utf8"));
+    const { book } = JSON.parse(readFileSync(join(outDir, "handbook-index.json"), "utf8")) as
+      import("../../lib/content-v3/handbook-search").HandbookSearchData;
+    const paths = [...book.flatMap(part => part.chapters.map(chapter => chapter.href)),
+      "/ai-platform/cases/agent-session-cache-reuse"];
+    let labs = 0;
+    for (const path of paths) {
+      const html = readFileSync(join(outDir, path, "index.html"), "utf8").split("</article>")[0];
+      const body = html.split('class="reader-body"')[1];
+      expect(body, path).toBeTruthy();
+      expect(body.match(/class="reader-sequence"/g), path).toHaveLength(1);
+      const parts = body.split('id="reference-evidence-heading"');
+      expect(parts, path).toHaveLength(2);
+      const used = new Set([...parts[0].matchAll(/href="([^"]+)"/g)].map(m => m[1]));
+      if (used.has("/" + lab)) labs++;
+      for (const [, url] of parts[1].split("</details>")[0].matchAll(/href="([^"]+)"/g)) {
+        expect(used.has(url), path + " repeats " + url).toBe(false);
+        used.add(url);
+      }
+    }
+    expect(labs).toBe(8);
+  });
+
   it.runIf(hasExport)("keeps the author credit on the cover out of the visible link preview text", () => {
     for (const path of ["", "about", "blog", "materials", "ai-platform", "ai-platform/map"]) {
       const html = readFileSync(join(outDir, path, "index.html"), "utf8");
@@ -577,10 +649,10 @@ describe("static export audit — production integration", () => {
     expect(result.status, result.stderr).toBe(0);
   });
 
-  it.runIf(hasExport)("has exactly 119 records split 30 keep / 35 alias / 54 archive", () => {
+  it.runIf(hasExport)("has exactly 143 records split 54 keep / 35 alias / 54 archive", () => {
     const records = JSON.parse(readFileSync(manifestPath, "utf8"));
-    expect(records).toHaveLength(119);
-    expect(records.filter((r: { behavior: string }) => r.behavior === "keep")).toHaveLength(30);
+    expect(records).toHaveLength(143);
+    expect(records.filter((r: { behavior: string }) => r.behavior === "keep")).toHaveLength(54);
     expect(records.filter((r: { behavior: string }) => r.behavior === "static-alias")).toHaveLength(35);
     expect(records.filter((r: { behavior: string }) => r.behavior === "archive")).toHaveLength(54);
     expect(records).toContainEqual({

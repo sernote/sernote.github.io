@@ -1,8 +1,8 @@
 import { createElement } from "react";
 import type { MDXContent } from "mdx/types";
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { frontmatter } from "fumadocs-core/content/md/frontmatter";
+import { actualV3Documents, actualV3Source } from "../fixtures/v3-source";
 import { describe, expect, it } from "vitest";
 
 import { referenceMetadata } from "../../lib/metadata";
@@ -632,56 +632,12 @@ const rolesInLlmPromptsBody = [
   "- [Playing Pretend: Do Expert Personas Improve the Accuracy of AI Assistants?](https://arxiv.org/abs/2512.05858): препринт на arXiv."
 ].join("\n");
 
-type ActualV3Document = {
-  sourcePath: string;
-  content: string;
-  data: Record<string, unknown>;
-};
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function readActualV3Documents(): ActualV3Document[] {
-  const contentRoot = join(process.cwd(), "content/v3");
-
-  function listMdxFiles(directory: string, prefix = ""): string[] {
-    return readdirSync(directory, { withFileTypes: true })
-      .flatMap((entry) => {
-        const sourcePath = prefix === "" ? entry.name : `${prefix}/${entry.name}`;
-        if (entry.isDirectory()) {
-          return listMdxFiles(join(directory, entry.name), sourcePath);
-        }
-        return entry.isFile() && entry.name.endsWith(".mdx") ? [sourcePath] : [];
-      })
-      .sort();
-  }
-
-  return listMdxFiles(contentRoot)
-    .sort()
-    .map((sourcePath) => {
-      const parsed = frontmatter(readFileSync(join(contentRoot, sourcePath), "utf8"));
-      if (!isRecord(parsed.data)) {
-        throw new Error(`Expected object frontmatter in content/v3/${sourcePath}`);
-      }
-      return { sourcePath, content: parsed.content.trim(), data: parsed.data };
-    });
-}
-
-const actualV3Documents = readActualV3Documents();
-const actualV3Source = createV3Source(
-  actualV3Documents.map(({ sourcePath, data }) => ({
-    ...data,
-    body: flattenedRuntimeBody,
-    info: { path: sourcePath }
-  }))
-);
-
 function externalArticleSnapshot(record: V3SourceItem<V3Article>) {
   const sourceOwned: Record<string, unknown> = { ...record };
   delete sourceOwned.body;
   delete sourceOwned.sourcePath;
   delete sourceOwned.toc;
+  delete sourceOwned.links;
   const document = actualV3Documents.find(
     (candidate) => candidate.sourcePath === record.sourcePath
   );
@@ -1353,72 +1309,30 @@ describe("AI Platform map and reference view models", () => {
     expect(() => getPlatformMapViewModel(createV3Source(unexpected))).toThrow(/unexpected|canonical/i);
   });
 
-  it("resolves working questions to their actual articles and reference fragments", () => {
+  it("resolves canonical chapter, case, project and featured article destinations", () => {
     const source = createV3Source([...fixtures, article("hybrid-reasoners-in-production", {
       slug: "pool-choice", title: "Source-owned pool title"
     })]);
     const model = getPlatformLandingViewModel(source);
-
-    expect(model.questions?.map(({ id, href }) => [id, href])).toEqual([
-      ["shared-pool", "/blog/pool-choice"],
-      ["cache-latency", "/ai-platform/components/prefix-cache#метрики"],
-      ["replica-choice", "/ai-platform/components/prefix-cache#experiment"],
-      ["prompt-drift", "/ai-platform/cases/agent-session-cache-reuse"]
-    ]);
-    expect(model.questions?.[0].title).toBe("Source-owned pool title");
+    expect(model.pool).toMatchObject({ title: "Source-owned pool title", href: "/blog/pool-choice" });
     expect(model.introduction?.href).toBe("/blog/ai-platform-before-gpu");
-    expect(Object.isFrozen(model.questions)).toBe(true);
-    expect(model.questions?.every(Object.isFrozen)).toBe(true);
-  });
-
-  it("omits a missing optional article without inventing a fallback question URL", () => {
-    const model = getPlatformLandingViewModel(createV3Source(fixtures));
-    expect(model.questions?.map(({ id }) => id)).toEqual([
-      "cache-latency", "replica-choice", "prompt-drift"
-    ]);
-    expect(model.vertical).toHaveLength(4);
-  });
-
-  it("uses the featured list for blog picks and the published list for handbook chapters", () => {
-    const source = createV3Source([...fixtures, article("hybrid-reasoners-in-production")]);
-    const model = getPlatformLandingViewModel({
-      ...source,
-      listFeatured: (type, locale) => source.listFeatured(type, locale).filter(
-        ({ entityId }) => !["prefix-cache", "agent-session-cache-reuse", "ai-platform-before-gpu"].includes(entityId)
-      )
-    });
-    expect(model.questions?.map(({ id }) => id)).toEqual(["shared-pool", "cache-latency", "replica-choice", "prompt-drift"]);
-    expect(model.introduction).toBeNull();
-    expect(model.vertical).toHaveLength(4);
-  });
-
-  it("keeps all published chapter entries available without a review badge", () => {
-    const source = createV3Source(fixtures.map((item) => item.entityId === "prefix-cache"
-      ? component("prefix-cache", "inference-plane", {
-        reviewStatus: "stale", reviewedAt: "2026-01-01", reviewCycleDays: 30
-      }) : item));
-    const model = getPlatformLandingViewModel(source);
-    expect(model.questions?.map(({ id }) => id)).toEqual(["cache-latency", "replica-choice", "prompt-drift"]);
-    expect(model.vertical.find(({ entityId }) => entityId === "prefix-cache")).not.toHaveProperty("statusLabel");
-  });
-
-  it("builds exactly two entry modes and the complete four-node pilot vertical", () => {
-    const model = getPlatformLandingViewModel(createV3Source(fixtures));
-
-    expect(model.entryModes.map(({ id, href }) => [id, href])).toEqual([
-      ["map", "/ai-platform/map"],
-      ["vertical", "#current-vertical"]
-    ]);
-    expect(model.vertical.map(({ entityId, href }) => [entityId, href])).toEqual([
+    expect(Object.values(model.cache).map(({ entityId, href }) => [entityId, href])).toEqual([
       ["inference-plane", "/ai-platform/areas/inference-plane"],
       ["prefix-cache", "/ai-platform/components/prefix-cache"],
       ["agent-session-cache-reuse", "/ai-platform/cases/agent-session-cache-reuse"],
       ["audit-prompt-caching", "/projects/audit-prompt-caching"]
     ]);
-    expect(model.vertical[2]).toMatchObject({ meta: "Синтетический кейс" });
-    expect(model.entryModes[1].description).toMatch(/запрос/i);
     expect(Object.isFrozen(model)).toBe(true);
-    expect(Object.isFrozen(model.vertical)).toBe(true);
+    expect(Object.isFrozen(model.cache)).toBe(true);
+  });
+
+  it("omits missing optional articles and resolves published chapters regardless of featured state", () => {
+    const source = createV3Source(fixtures);
+    const model = getPlatformLandingViewModel({ ...source, listFeatured: () => [] });
+    expect(model.pool).toBeNull();
+    expect(model.introduction).toBeNull();
+    expect(model.cache.prefix.href).toBe("/ai-platform/components/prefix-cache");
+    expect(model.cache.example.href).toBe("/ai-platform/cases/agent-session-cache-reuse");
   });
 
   it.each([
@@ -1448,10 +1362,10 @@ describe("AI Platform map and reference view models", () => {
 
     const model = getPlatformLandingViewModel(createV3Source(withStaleReference));
 
-    const reference = model.vertical.find((item) => item.entityId === entityId);
+    const reference = Object.values(model.cache).find((item) => item.entityId === entityId);
     expect(reference?.href).toContain(entityId);
     expect(reference).not.toHaveProperty("statusLabel");
-    expect(model.entryModes[1].description).not.toMatch(/проверенн|повторн.*проверк/i);
+    expect(reference?.meta).not.toMatch(/проверенн|повторн.*проверк/i);
   });
 
   it("keeps public related links free of workflow metadata", () => {
@@ -1556,13 +1470,13 @@ describe("AI Platform exemplar editorial contract", () => {
     );
 
     expect(inferenceText).toContain(
-      'mapBoundary: "Исполняет подготовленные запросы к модели, управляет очередью, пакетной обработкой, памятью и кэшем."'
+      'mapBoundary: "Принимает готовые запросы к модели, собирает их в батчи и распределяет между ними время и память."'
     );
     expect(contextText).toContain(
-      'mapBoundary: "Собирает контекст и управляет многошаговой работой агента: поиском данных, инструментами, состоянием сессии, памятью, остановкой и восстановлением."'
+      'mapBoundary: "Решает, что показать модели на следующем шаге. Хранит ход работы, обращается к поиску и инструментам, останавливает и возобновляет задачу."'
     );
     expect(inferenceText).toContain(
-      "Отдельный вызов этого контура на каждом запросе необязателен."
+      "Правила доступа и маршруты можно заранее получить из управляющего контура (Control Plane), чтобы не обращаться к нему на каждом запросе."
     );
     expect(inferenceText).not.toContain(
       "Inference Plane исполняет запрос после того, как Control Plane разрешил маршрут."
@@ -1927,7 +1841,7 @@ it("preserves compiled heading anchors as runtime TOC data", () => {
 it("offers a published cache reading path without inventing missing entries", () => {
   const sparse = getBlogViewModel(createV3Source([flattenedRuntimeEntry]));
   expect(sparse.selected).toEqual([]);
-  const source = createV3Source(readActualV3Documents().map((document) => entry(document.data, document.sourcePath)));
+  const source = createV3Source(actualV3Documents.map((document) => entry(document.data, document.sourcePath)));
   expect(getHomeViewModel(source).readingPath?.map((step) => step.href)).toEqual([
     "/blog/cache-locality-is-a-routing-problem",
     "/ai-platform/components/prefix-cache#experiment",

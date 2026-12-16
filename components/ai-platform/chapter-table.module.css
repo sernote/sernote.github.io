@@ -1,0 +1,83 @@
+.label { display: none; }
+
+/* Scope overrides to the handbook. The blog keeps its separate reading layout. */
+:global(.reader-body .prose .reader-table) .table {
+  overflow-wrap: normal;
+  word-break: normal;
+  width: 100%;
+  min-width: 0;
+  hyphens: auto;
+}
+:global(.reader-body .prose .reader-table) .table :is(th,td) {
+  min-width: 0;
+  padding: .88rem .95rem;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+:global(.reader-body .prose .reader-table) .numbers { hyphens: manual; }
+/* Keep grouped digits and their units together. The first column holds the row label. */
+:global(.reader-body .prose .reader-table) .numbers td:not(:first-child) { white-space: nowrap; }
+:global(.reader-body .prose .reader-table) .pairs tr > :first-child { width: 28%; }
+@media (min-width: 621px) {
+  :global(.reader-body .prose .reader-table) .matrix tr > :first-child { width: 28%; }
+}
+:global(.reader-body .prose .reader-table) .matrix tbody th { background: transparent; color: var(--foreground); text-align: left; }
+@media (max-width: 760px) {
+  :global(.reader-body .prose .reader-table) :is(.numbers, .pairs) :is(th,td) {
+    padding: .72rem .48rem;
+    font-size: .885rem;
+  }
+}
+@media (max-width: 620px) {
+  :global(.reader-body .prose .reader-table) .matrix,
+  .matrix :is(tbody, tr) {
+    display: block;
+    width: 100%;
+  }
+  .matrix thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .matrix tbody tr { padding: 1rem; border-bottom: 1px solid var(--border-strong); }
+  .matrix tbody tr:last-child { border-bottom: 0; }
+  :global(.reader-body .prose .reader-table) .matrix tbody tr :is(th,td) {
+    display: block;
+    padding: 0;
+    font-size: .97rem;
+    width: 100%;
+    border: 0;
+  }
+  :global(.reader-body .prose .reader-table) .matrix tbody tr th { font-size: 1.06rem; font-weight: 580; }
+  .matrix td .label {
+    display: block;
+    font-weight: 510;
+    color: #91bfff;
+    margin: .8rem 0 .14rem;
+    font-size: .845rem;
+  }
+}
+@media (max-width: 465px) {
+  :global(.reader-body .prose .reader-table) .numbers :is(th,td) {
+    padding: .68rem .33rem;
+    font-size: clamp(.825rem,3.6vw,.91rem);
+    line-height: 1.42;
+  }
+  :global(.reader-body .prose .reader-table) .numbers th { vertical-align: bottom; }
+  :global(.reader-body .prose .reader-table) .pairs :is(th,td) {
+    overflow-wrap: anywhere;
+    padding: .76rem .52rem;
+    font-size: .9rem;
+  }
+  :global(.reader-body .prose .reader-table) .pairs tr > :first-child { width: 35%; }
+}
+@media (max-width: 365px) {
+  :global(.reader-body .prose .reader-table) .numbers :is(th,td) {
+    padding-inline: .22rem;
+    hyphens: auto;
+  }
+  :global(.reader-body .prose .reader-table) .numbers td { hyphens: manual; }
+}

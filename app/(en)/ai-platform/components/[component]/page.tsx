@@ -2,15 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DocsBody } from "fumadocs-ui/page";
 
-import { HandbookListItem } from "@/components/handbook/checklist";
-import { ReaderTable } from "@/components/editorial/reader-table";
-import { ReaderCode } from "@/components/editorial/reader-code";
-import { getMDXComponents } from "@/components/mdx";
-import {
-  AiPlatformMdxLink as EditorialMdxLink,
-  AiPlatformReferencePage as ReferenceDetailPage
-} from "@/components/pages/v31-ai-platform-pages";
+import { chapterComponents } from "@/components/ai-platform/chapter-mdx";
+import { AiPlatformReferencePage as ReferenceDetailPage } from "@/components/pages/v31-ai-platform-pages";
 import { JsonLd } from "@/components/seo/json-ld";
+import { handbook } from "@/lib/content-v3/handbook-source";
 import { v3Source } from "@/lib/content-v3/source";
 import { getReferenceDetailViewModel } from "@/lib/content-v3/view-models";
 import { referenceMetadata } from "@/lib/metadata";
@@ -53,9 +48,9 @@ export default async function PlatformComponentPage({
   return (
     <>
       <JsonLd data={buildReferenceStructuredData(record, model)} />
-      <ReferenceDetailPage model={model}>
+      <ReferenceDetailPage model={model} book={handbook}>
         <DocsBody>
-          <MDX components={getMDXComponents({ a: EditorialMdxLink, pre: ReaderCode, table: ReaderTable, li: HandbookListItem })} />
+          <MDX components={chapterComponents(model.entityId, handbook)} />
         </DocsBody>
       </ReferenceDetailPage>
     </>

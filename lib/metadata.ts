@@ -109,13 +109,13 @@ const V3_RU_MARKETING_PAGES: Record<V3MarketingPageKey, MarketingPage> = {
   aiPlatform: {
     path: "/ai-platform",
     alternatePath: null,
-    title: "AI Platform — Сергей Нотевский",
+    title: "Хэндбук AI Platform — Сергей Нотевский",
     preview: {
-      title: "Справочник по AI-платформам",
-      description: "Когда стоит подождать занятую реплику с прогретым кэшем, а когда лучше отправить запрос на свободную?"
+      title: "Хэндбук по AI-платформам",
+      description: "Схема AI-платформы и 26 глав об архитектуре и эксплуатации. Как распределить нагрузку, рассчитать размер KV-кэша и найти причину задержки по трассе."
     },
     description:
-      "Инженерный справочник по AI-платформам. Разберите путь запроса к модели, сравните маршруты и узнайте, как очередь и кэш влияют на скорость ответа."
+      "26 глав о том, как устроена AI-платформа. Как оценить нагрузку на GPU, проверить действия агента и сравнить модели на задачах продукта. Расчёты, код и эксперименты в drylay."
   },
   aiPlatformMap: {
     path: "/ai-platform/map",
@@ -123,10 +123,10 @@ const V3_RU_MARKETING_PAGES: Record<V3MarketingPageKey, MarketingPage> = {
     title: "Путь запроса · Карта AI Platform — Сергей Нотевский",
     preview: {
       title: "Путь запроса к модели",
-      description: "Сравните четыре сценария на интерактивной карте. Посмотрите, как очередь и кэш влияют на время до первого токена."
+      description: "Вместо 300 мс первый токен пришлось ждать 1,2 секунды. Как по трассе понять, где запрос потерял 900 мс?"
     },
     description:
-      "Интерактивная карта запроса к языковой модели. Сравните четыре сценария и посмотрите, как очередь, кэш и генерация меняют время ответа."
+      "Как запрос проходит через шлюз, очередь и модель. Сравните две трассы, найдите задержку до первого токена и проверьте свои замеры."
   },
   about: {
     path: "/about",
@@ -163,7 +163,7 @@ export function createPageMetadata({
   title: string;
   description: string;
 }): Metadata {
-  const cover = locale === "ru" ? coverForPath[path] : undefined;
+  const cover = locale === "ru" ? coverForPath[path] ?? (path.startsWith("/ai-platform/") ? coverForPath["/ai-platform"] : undefined) : undefined;
   const imagePath = cover ? `/media/share/${cover}.jpg`
     : imageKey && availableImages.has(imageKey) ? `/og/${imageKey}.png` : null;
   const image = imagePath ? { ...OG_IMAGE, url: publicFileUrl(imagePath), alt: title } : OG_IMAGE;

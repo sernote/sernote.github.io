@@ -9,7 +9,12 @@ const roots: string[] = [];
 const files = {
   "ai-platform/index.html": [
     "/ai-platform/map",
-    "#current-vertical",
+    "#situations",
+    "#contents",
+    "/ai-platform/map/#compare",
+    "/ai-platform/components/prefix-cache/#experiment",
+    "/ai-platform/cases/agent-session-cache-reuse/#tool-order",
+    "/ai-platform/components/drylay-experiment",
     "/ai-platform/areas/inference-plane",
     "/ai-platform/components/prefix-cache",
     "/ai-platform/cases/agent-session-cache-reuse",
@@ -66,7 +71,7 @@ describe("v3 static reference-path audit", () => {
 
     expect(result.status).toBe(0);
     expect(result.stdout).toContain("6 files");
-    expect(result.stdout).toContain("16 transitions");
+    expect(result.stdout).toContain("21 transitions");
   });
 
   it("fails closed when one exact export file is missing", () => {

@@ -1,0 +1,52 @@
+.dialog {
+  position: fixed;
+  top: min(10dvh, 90px);
+  z-index: 50;
+  inset-inline: 12px;
+  max-width: 660px;
+  margin-inline: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  overflow: hidden;
+  background-color: var(--card);
+  box-shadow: 0 16px 80px #0009;
+}
+.dialog > div { max-height: 82dvh; }
+.input, .scopes, .hints, .result { display: flex; align-items: center; }
+.input { gap: .9rem; margin-inline: 1.2rem .65rem; color: var(--primary); }
+.input input { flex: 1; height: 4.1rem; outline: none; min-width: 0; color: var(--foreground); }
+.scopes, .hints {
+  gap: 1.3rem;
+  border-block: 1px solid var(--border);
+  padding-inline: 1.2rem;
+  font-size: .91rem;
+  color: var(--ink-soft);
+}
+.scopes button { padding-block: .65rem; cursor: pointer; border-bottom: 2px solid transparent; }
+.scopes button[aria-pressed=true] { color: var(--primary); border-color: var(--primary); }
+.scopes > span { margin-left: auto; font-size: .8rem; }
+.retry { padding: .65rem 1.2rem; color: var(--ink-soft); font-size: .87rem; }
+.retry button { color: var(--primary); margin-left: .5rem; cursor: pointer; }
+.dialog .list { max-height: min(56dvh, 34rem); padding: .45rem; overscroll-behavior: contain; }
+.dialog .result { gap: 1rem; padding: .85rem; align-items: baseline; letter-spacing: -.005em; }
+.dialog a.result { color: inherit; cursor: pointer; }
+.result svg { flex: none; color: var(--primary); }
+.content { display: grid; gap: .25rem; flex: 1; overflow-wrap: anywhere; }
+.content small, .content > span { color: var(--ink-soft); }
+.content small { font-size: .82rem; }
+.content strong { font-size: 1.04rem; font-weight: 560; line-height: 1.35; }
+.content > span { font-size: .94rem; line-height: 1.5; }
+.content mark { color: #b7d8ff; background: #214579; border-radius: 3px; }
+.answer { display: grid; gap: .55em; }
+.answer > span:nth-child(2) { color: var(--foreground); padding-left: .85rem; border-left: 2px solid var(--primary); }
+.hints { border-bottom: 0; font-size: .81rem; padding-block: .85rem; }
+@media (max-width: 640px), (max-height: 620px) {
+  .dialog { top: 12px; }
+  .dialog > div { max-height: calc(100dvh - 24px); }
+  .input { gap: .65rem; margin-inline: .85rem .3rem; }
+  .input input { height: 3.5rem; }
+  .scopes { padding-inline: .85rem; gap: .9rem; }
+  .hints { display: none; }
+  .dialog .result { padding: .65rem; gap: .35rem; }
+}
+@media (scripting: none) { .trigger { display: none !important; } }

@@ -1,0 +1,82 @@
+.manual {
+  --modes-height: 87px;
+  --mode-pad: clamp(32px,3.2vw,50px);
+  padding-bottom: clamp(62px,7.5vw,105px);
+}
+.modes {
+  position: sticky;
+  z-index: 20;
+  top: var(--header-height);
+  background: #080d15;
+  border-block: 1px solid var(--border);
+}
+.modes > div { display: flex; justify-content: space-between; align-items: stretch; gap: 1rem; }
+.modes a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--modes-height);
+  color: var(--ink-soft);
+  font-size: clamp(1.025rem,1.32vw,1.18rem);
+  font-weight: 540;
+  letter-spacing: -.023em;
+  gap: .84rem;
+  position: relative;
+  line-height: 1.2;
+  transition: color .2s;
+}
+.modes svg { flex: none; color: #91a6c0; transition: color .25s, transform .25s; }
+.modes a:hover, .modes a[aria-current] { color: white; }
+.modes a[aria-current] svg, .modes a:hover svg { color: #7db8ff; }
+.modes a::after { content: ""; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--blue); transform: scaleX(0); }
+.modes a[aria-current]::after, .manual:not([data-mode]) .modes a:first-child::after { transform: scaleX(1); }
+.modes small { display: block; margin-top: .33rem; font-size: .85rem; color: #95a5bb; font-weight: 430; letter-spacing: -.007em; }
+.modes [aria-current] small { color: #92c1ff; }
+.short { display: none; }
+.panel { min-width: 0; padding-top: var(--mode-pad); }
+.manual .panel > [id] { scroll-margin-top: calc(var(--modes-height) + var(--mode-pad) - 1rem); }
+.panel:is([data-panel="templates"],[data-panel="metrics"],[data-panel="meeting"]) {
+  max-width: 880px;
+  margin-inline: auto;
+}
+.panel :is(h2,h3) { font-weight: 560; letter-spacing: -.035em; line-height: 1.2; }
+.panel:is([data-panel="templates"],[data-panel="metrics"],[data-panel="meeting"]) :is(h2,h3) {
+  font-size: clamp(1.65rem,2.75vw,2.6rem);
+}
+@media (scripting: enabled) {
+  /* Resolve direct fragments before hydration, including nested exercises and book parts. */
+  .manual:not([data-mode]):has(.panel :target) .panel:not(:has(:target)),
+  .manual:not([data-mode]):not(:has(.panel :target)) .panel:not(:first-child) { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .modes a::after { transition: transform .24s ease; }
+  .modes a:hover svg { transform: translateY(-2px); }
+  .manual[data-mode] .panel:not([hidden]) { animation: show .27s ease-out; }
+  @keyframes show { from { opacity: .55; } }
+}
+@media (max-width: 1050px) {
+  .modes a { gap: .55rem; }
+  .modes small { font-size: .8rem; }
+}
+@media (max-width: 920px) {
+  .manual { --modes-height: 69px; --mode-pad: 28px; }
+  .modes a { flex-direction: column; font-size: .88rem; gap: .4rem; letter-spacing: -.016em; }
+  .modes > div { justify-content: space-around; }
+  .modes small { display: none; }
+}
+@media (max-width: 600px) {
+  .manual { --modes-height: 63px; --mode-pad: 24px; }
+  .modes > div { width: 100%; gap: 0; }
+  .modes a { min-width: 44px; font-size: clamp(.7rem,3.3vw,.85rem); gap: .36rem; }
+  .modes svg { width: 18px; height: 18px; }
+  .short { display: inline; }
+  .long { display: none; }
+}
+@media (scripting: none) {
+  .modes a:first-child::after { display: none; }
+  .panel + .panel { margin-top: 2rem; }
+}
+@media print {
+  .panel[hidden] { display: block; }
+  .modes { display: none; }
+}

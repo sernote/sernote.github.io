@@ -1,74 +1,41 @@
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { observeReferenceStructure, validateReferenceStructure } from "../../lib/content-v3/reference-structure";
+import { actualV3Documents } from "../fixtures/v3-source";
 
-import { validateReferenceStructure } from "../../lib/content-v3/reference-structure";
+const documents = actualV3Documents.filter(({ sourcePath }) => sourcePath.startsWith("ai-platform/"));
 
-const exemplars = [
-  {
-    entityId: "inference-plane",
-    contentType: "platform-area",
-    path: "content/v3/ai-platform/areas/inference-plane.mdx"
-  },
-  {
-    entityId: "prefix-cache",
-    contentType: "platform-component",
-    path: "content/v3/ai-platform/components/prefix-cache.mdx"
-  },
-  {
-    entityId: "agent-session-cache-reuse",
-    contentType: "case",
-    path: "content/v3/ai-platform/cases/agent-session-cache-reuse.mdx"
-  }
-] as const;
-
-function observe(path: string) {
-  const sourceText = readFileSync(join(process.cwd(), path), "utf8");
-  return {
-    headings: [...sourceText.matchAll(/^## (.+)$/gm)].map((match) => match[1]),
-    markers: sourceText.includes("> **Синтетический кейс.**")
-      ? ["synthetic-disclosure"]
-      : []
-  };
-}
-
-describe("AI Platform exemplar build-time structure gate", () => {
-  it("exposes one source-observation validator instead of DTO self-validation", () => {
-    expect(validateReferenceStructure).toBeTypeOf("function");
-  });
-
-  it.each(exemplars)(
-    "accepts the actual $contentType exemplar only when its planned structure is present",
-    ({ entityId, contentType, path }) => {
-      expect(() =>
-        validateReferenceStructure({ entityId, contentType, ...observe(path) })
-      ).not.toThrow();
+describe("AI Platform editorial structure", () => {
+  it.each(documents)("checks the finished article $sourcePath without prescribing its outline", ({ data, content }) => {
+    const contentType = data.type;
+    if (contentType !== "platform-area" && contentType !== "platform-component" && contentType !== "case") {
+      throw new Error("Unexpected reference " + data.entityId);
     }
-  );
-
-  it("fails closed when an actual exemplar observation loses a required section", () => {
-    const observed = observe(exemplars[1].path);
-
-    expect(() =>
-      validateReferenceStructure({
-        entityId: exemplars[1].entityId,
-        contentType: exemplars[1].contentType,
-        headings: observed.headings.slice(1),
-        markers: observed.markers
-      })
-    ).toThrow(/missing.*Проблема/i);
+    expect(() => validateReferenceStructure({
+      entityId: String(data.entityId), contentType, ...observeReferenceStructure(content)
+    })).not.toThrow();
   });
 
-  it("fails closed when the synthetic case disclosure is missing", () => {
-    const observed = observe(exemplars[2].path);
+  const article = { entityId: "example", contentType: "platform-component" } as const;
 
-    expect(() =>
-      validateReferenceStructure({
-        entityId: exemplars[2].entityId,
-        contentType: exemplars[2].contentType,
-        headings: observed.headings,
-        markers: []
-      })
-    ).toThrow(/missing.*synthetic-disclosure/i);
+  it("does not count a checklist or a heading in a code block as prose", () => {
+    const source = "## Что случилось\n\n```text\n## Пример\n- [ ] Текст в коде\n```";
+    const outline = observeReferenceStructure(source);
+    expect(outline.headings).toEqual(["Что случилось"]);
+    expect(() => validateReferenceStructure({ ...article, ...outline })).toThrow(/missing.*checklist/);
+  });
+
+  it("requires a worked example, distinct headings and one shared list of links", () => {
+    const base = { ...article, markers: ["checklist", "example"] };
+    expect(() => validateReferenceStructure({ ...base, headings: ["Итог"], markers: ["checklist"] })).toThrow(/missing.*example/);
+    expect(() => validateReferenceStructure({ ...base, headings: ["Итог", " итог"] })).toThrow(/unique/);
+    expect(() => validateReferenceStructure({ ...base, headings: ["Связанные главы"] })).toThrow(/duplicates/);
+  });
+
+  it("retains the synthetic case disclosure", () => {
+    const sample = documents.find(({ data }) => data.entityId === "agent-session-cache-reuse")!;
+    const observed = observeReferenceStructure(sample.content.replace("> **Синтетический кейс.**", ""));
+    expect(() => validateReferenceStructure({
+      entityId: "agent-session-cache-reuse", contentType: "case", ...observed
+    })).toThrow(/missing.*synthetic-disclosure/);
   });
 });

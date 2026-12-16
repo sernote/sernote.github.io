@@ -3,43 +3,30 @@
 import { useId, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { compareCacheRoutes, type CacheRoutingInput } from "@/lib/experiments/cache-routing";
-
-const INITIAL_INPUT: CacheRoutingInput = {
-  warmQueueMs: 100,
-  coldQueueMs: 100,
-  coldPrefillMs: 600,
-  warmPrefillMs: 80,
-  prefixAvailable: true
-};
-
-const PRESETS = {
-  warmWins: { ...INITIAL_INPUT, warmQueueMs: 100 },
-  coldWins: { ...INITIAL_INPUT, warmQueueMs: 900 }
-} satisfies Record<string, CacheRoutingInput>;
+import { cacheRoutingPresets, compareCacheRoutes, type CacheRoutingInput } from "@/lib/experiments/cache-routing";
 
 export function CacheRoutingLab() {
   const controlPrefix = useId();
-  const [input, setInput] = useState<CacheRoutingInput>(INITIAL_INPUT);
+  const [input, setInput] = useState<CacheRoutingInput>(cacheRoutingPresets.warmWins);
   const result = useMemo(() => compareCacheRoutes(input), [input]);
   const resultLabel =
     result.winner === "tie"
-      ? "Ничья: расчётное время одинаково"
-      : `Побеждает реплика ${result.winner}: меньше расчётное время`;
+      ? "Обе реплики закончат одновременно"
+      : `Реплика ${result.winner} закончит раньше`;
   const candidateALabel = input.prefixAvailable
-    ? "A · кэш доступен"
-    : "A · префикс недоступен, полный prefill";
+    ? "A · часть промпта в кэше"
+    : "A · весь промпт заново";
 
   return (
     <section className="not-prose my-8 rounded-2xl border border-border bg-card p-5 text-card-foreground shadow-sm sm:p-7" aria-labelledby={`${controlPrefix}-title`}>
       <div className="max-w-2xl">
-        <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary">Интерактивная модель</p>
+        <p className="font-mono text-xs uppercase tracking-[0.16em] text-primary">Расчёт времени</p>
         <h3 id={`${controlPrefix}-title`} className="mt-2 text-2xl font-semibold tracking-tight">
-          Кэш или свободная очередь?
+          Сколько можно ждать реплику с кэшем?
         </h3>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          Меняйте очередь и время обработки входа, чтобы найти, когда выгоднее пересчитать префикс.
-          В этой учебной модели складываются ожидание и prefill; сеть и генерацию ответа оценивают отдельно.
+          Сравните время ожидания в очереди и время обработки промпта (prefill) на двух репликах.
+          Сеть и генерацию ответа в расчёт не включаем.
         </p>
       </div>
 
@@ -47,7 +34,7 @@ export function CacheRoutingLab() {
         <div className="space-y-5">
           <RangeControl
             id={`${controlPrefix}-warm-queue`}
-            label={input.prefixAvailable ? "Очередь реплики A с кэшем" : "Очередь реплики A без доступного префикса"}
+            label={input.prefixAvailable ? "Очередь на A с кэшем" : "Очередь на A без кэша"}
             value={input.warmQueueMs}
             min={0}
             max={1500}
@@ -56,7 +43,7 @@ export function CacheRoutingLab() {
           />
           <RangeControl
             id={`${controlPrefix}-cold-queue`}
-            label="Очередь реплики B без кэша"
+            label="Очередь на B без кэша"
             value={input.coldQueueMs}
             min={0}
             max={1000}
@@ -65,18 +52,18 @@ export function CacheRoutingLab() {
           />
           <RangeControl
             id={`${controlPrefix}-warm-prefill`}
-            label="Обработка A при попадании в кэш"
+            label="Время prefill на A с кэшем"
             value={input.warmPrefillMs}
             min={0}
             max={input.coldPrefillMs}
             step={20}
             disabled={!input.prefixAvailable}
-            description={!input.prefixAvailable ? "Префикс недоступен: в расчёте A используется полный prefill." : undefined}
+            description={!input.prefixAvailable ? "На A нет общего префикса в кэше. Придётся обработать весь промпт." : undefined}
             onChange={(warmPrefillMs) => setInput((current) => ({ ...current, warmPrefillMs }))}
           />
           <RangeControl
             id={`${controlPrefix}-cold-prefill`}
-            label="Полный prefill без кэша"
+            label="Время prefill для всего промпта"
             value={input.coldPrefillMs}
             min={input.warmPrefillMs}
             max={1200}
@@ -93,34 +80,34 @@ export function CacheRoutingLab() {
               className="mt-1 h-4 w-4 accent-primary"
             />
             <span>
-              <span className="block text-sm font-medium">Префикс доступен на реплике A</span>
+              <span className="block text-sm font-medium">На реплике A сохранилось начало промпта</span>
               <span className="mt-1 block text-xs leading-5 text-muted-foreground">
-                Если выключить, A тоже выполняет полный prefill: одного адреса «тёплой» реплики недостаточно.
+                Снимите флажок, чтобы посмотреть, что изменится, если нужных блоков уже нет.
               </span>
             </span>
           </label>
 
-          <div className="flex flex-wrap gap-2" aria-label="Сценарии модели">
-            <Button type="button" variant="outline" onClick={() => setInput(PRESETS.warmWins)}>Короткая очередь A</Button>
-            <Button type="button" variant="outline" onClick={() => setInput(PRESETS.coldWins)}>Длинная очередь A</Button>
-            <Button type="button" variant="ghost" onClick={() => setInput(INITIAL_INPUT)}>Сбросить</Button>
+          <div className="flex flex-wrap gap-2" aria-label="Примеры с разным временем ожидания">
+            <Button type="button" variant="outline" onClick={() => setInput(cacheRoutingPresets.warmWins)}>Короткая очередь A</Button>
+            <Button type="button" variant="outline" onClick={() => setInput(cacheRoutingPresets.coldWins)}>Длинная очередь A</Button>
+            <Button type="button" variant="ghost" onClick={() => setInput(cacheRoutingPresets.warmWins)}>Сбросить</Button>
           </div>
         </div>
 
         <div className="rounded-xl border border-border bg-muted/20 p-5">
           <p className="text-sm font-semibold" role="status">
-            {resultLabel}. A — {result.candidateA.totalMs} мс, B — {result.candidateB.totalMs} мс.
+            {resultLabel}. На A понадобится {result.candidateA.totalMs} мс, на B {result.candidateB.totalMs} мс.
           </p>
           <div className="mt-5 space-y-5">
             <CandidateBar label={candidateALabel} candidate={result.candidateA} maxTotal={Math.max(result.candidateA.totalMs, result.candidateB.totalMs)} />
-            <CandidateBar label="B · холодный prefill" candidate={result.candidateB} maxTotal={Math.max(result.candidateA.totalMs, result.candidateB.totalMs)} />
+            <CandidateBar label="B · весь промпт заново" candidate={result.candidateB} maxTotal={Math.max(result.candidateA.totalMs, result.candidateB.totalMs)} />
           </div>
           <div className="mt-6 border-t border-border pt-5 text-sm leading-6 text-muted-foreground">
             <p>
-              Граница для очереди A: <strong className="text-foreground">{result.warmQueueBreakEvenMs} мс</strong>.
-              Ниже неё быстрее A, выше — B, на границе получается ничья.
+              Если на A ждать <strong className="text-foreground">{result.warmQueueBreakEvenMs} мс</strong>, обе реплики закончат одновременно.
+              При меньшем ожидании быстрее справится A, при большем — B.
             </p>
-            <p className="mt-3 font-mono text-xs">total = queue + remaining prefill</p>
+            <p className="mt-3 font-mono text-xs">Время = очередь + prefill</p>
           </div>
         </div>
       </div>

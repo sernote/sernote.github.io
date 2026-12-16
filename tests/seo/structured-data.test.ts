@@ -39,9 +39,33 @@ const expectedKeepPaths = [
   "/",
   "/about",
   "/ai-platform",
+  "/ai-platform/areas/context-agent-runtime",
+  "/ai-platform/areas/control-plane",
   "/ai-platform/areas/inference-plane",
+  "/ai-platform/areas/operations-economics",
+  "/ai-platform/areas/quality-lifecycle",
+  "/ai-platform/areas/security-ownership",
+  "/ai-platform/areas/strategy-boundaries",
   "/ai-platform/cases/agent-session-cache-reuse",
+  "/ai-platform/components/admission",
+  "/ai-platform/components/async-jobs",
+  "/ai-platform/components/batching",
+  "/ai-platform/components/capacity",
+  "/ai-platform/components/drylay-experiment",
+  "/ai-platform/components/embeddings",
+  "/ai-platform/components/execution-path",
+  "/ai-platform/components/incident",
+  "/ai-platform/components/model-routing",
+  "/ai-platform/components/model-selection",
+  "/ai-platform/components/ownership",
   "/ai-platform/components/prefix-cache",
+  "/ai-platform/components/retries",
+  "/ai-platform/components/retrieval",
+  "/ai-platform/components/rollout",
+  "/ai-platform/components/speech",
+  "/ai-platform/components/tool-execution",
+  "/ai-platform/components/unit-economics",
+  "/ai-platform/components/workload",
   "/ai-platform/map",
   "/blog",
   "/blog/agents-built-it-users-arrived",
@@ -270,7 +294,7 @@ describe("public SEO URLs", () => {
     const urls = entries.map((entry) => entry.url);
 
     expect(urls).toEqual(expectedKeepPaths.map(canonicalUrl));
-    expect(urls).toHaveLength(30);
+    expect(urls).toHaveLength(54);
     expect(urls.every((url) => url.endsWith("/"))).toBe(true);
     expect(urls.some((url) => url.includes("habr.com"))).toBe(false);
     expect(urls).not.toContain("https://notevskii.tech/ru/");

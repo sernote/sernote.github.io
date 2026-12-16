@@ -6,6 +6,7 @@ import "./reader.css";
 import "./collections.css";
 
 import { SearchIndexProvider } from "@/components/site/site-search";
+import { metricLinks } from "@/lib/content-v3/handbook-source";
 import { getSearchEntries } from "@/lib/content-v3/search";
 import { v3Source } from "@/lib/content-v3/source";
 
@@ -47,7 +48,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ru" className="dark" data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col antialiased">
         <RootProvider search={{ enabled: false }} theme={{ defaultTheme: "dark", enableSystem: false, forcedTheme: "dark" }}>
-          <SearchIndexProvider entries={getSearchEntries(v3Source)}>{children}</SearchIndexProvider>
+          <SearchIndexProvider entries={getSearchEntries(v3Source)} metricLinks={metricLinks}>
+            {children}
+          </SearchIndexProvider>
         </RootProvider>
       </body>
     </html>
