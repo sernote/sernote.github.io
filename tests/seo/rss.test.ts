@@ -83,6 +83,17 @@ const publicRegistryArticles: readonly V3Article[] = [
   externalArticle,
   {
     ...externalArticle,
+    entityId: "corporate-ai-economics-habr-business",
+    title: "От цены токена к стоимости задачи: как меняется экономика корпоративного ИИ",
+    sourceName: "Хабр Бизнес · Битрикс24",
+    sourceUrl: "https://business.habr.com/ru/publications/536/",
+    sourceAuthorProfileUrl: null,
+    participationLabel: "Автор статьи и разбора экономики корпоративного ИИ",
+    publishedAt: "2026-12-24",
+    updatedAt: "2026-12-24"
+  },
+  {
+    ...externalArticle,
     entityId: "prefix-cache-the-code",
     title: "Почему короткий промпт может стоить дороже длинного",
     sourceName: "Журнал «Код» / Яндекс Практикум",
@@ -184,13 +195,13 @@ describe("RSS builder", () => {
     );
   });
 
-  it("contains all fourteen public article records from the registry", () => {
+  it("contains all fifteen public article records from the registry", () => {
     const route = readFileSync(join(process.cwd(), "app/rss.xml/route.ts"), "utf8");
     const xml = buildRssFeed(publicRegistryArticles);
 
     expect(route).toMatch(/v3Source\s*\.listPublic\("article", "ru"\)/);
-    expect(publicRegistryArticles).toHaveLength(14);
-    expect(xml.match(/<item>/g)).toHaveLength(14);
+    expect(publicRegistryArticles).toHaveLength(15);
+    expect(xml.match(/<item>/g)).toHaveLength(15);
     for (const article of publicRegistryArticles) {
       const expectedUrl =
         article.kind === "native"

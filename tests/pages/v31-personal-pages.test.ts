@@ -11,6 +11,7 @@ import {
 } from "../../lib/content-v3/view-models";
 
 const EXTERNAL_PUBLICATION_IDS = [
+  "corporate-ai-economics-habr-business",
   "prefix-cache-the-code",
   "prefix-cache-habr",
   "effective-cost-habr",
@@ -108,6 +109,7 @@ const records = [
   externalArticle("effective-cost-habr", "2026-03-10"),
   externalArticle("prefix-cache-habr", "2026-05-12"),
   externalArticle("prefix-cache-the-code", "2026-06-18"),
+  externalArticle("corporate-ai-economics-habr-business", "2026-12-24"),
   externalArticle("gpt5-rb-expert-comment", "2025-08-08", "expert-comment"),
   externalArticle("llm-style-ranking-habr", "2025-04-24"),
   externalArticle("grok3-snob-expert-comment", "2025-03-20", "expert-comment"),
@@ -373,7 +375,7 @@ describe("v3.1 personal-page view models", () => {
     );
     expect(model.featured.map(({ surface, item }) => [surface, item.entityId])).toEqual([
       ["blog", "hybrid-reasoners-in-production"],
-      ["materials", "bitrix24-ai-platform-podcast"],
+      ["materials", "corporate-ai-economics-habr-business"],
       ["ai-platform", "prefix-cache"]
     ]);
   });

@@ -700,9 +700,9 @@ describe("static export audit — production integration", () => {
     expect(html).not.toContain("_next"); // self-contained: no site shell / chunks
   });
 
-  it.runIf(hasExport)("has exactly twenty-four RSS items", () => {
+  it.runIf(hasExport)("has exactly twenty-five RSS items", () => {
     const rssXml = readFileSync(join(outDir, "rss.xml"), "utf8");
-    expect((rssXml.match(/<item>/g) ?? []).length).toBe(24);
+    expect((rssXml.match(/<item>/g) ?? []).length).toBe(25);
   });
 
   it.runIf(hasExport)("connects cache explanations to exported practice anchors", () => {

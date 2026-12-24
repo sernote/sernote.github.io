@@ -273,6 +273,31 @@ const externalArticleSharedContract = {
 } as const;
 
 const pilotExternalArticleContract = {
+  "corporate-ai-economics-habr-business": {
+    ...externalArticleSharedContract,
+    entityId: "corporate-ai-economics-habr-business",
+    title:
+      "От цены токена к стоимости задачи: как меняется экономика корпоративного ИИ",
+    description:
+      "Публичная аннотация к\u00a0статье о\u00a0переходе от цены токена к\u00a0стоимости принятой задачи, маршрутизации моделей и\u00a0полной стоимости собственного контура.",
+    publishedAt: "2026-12-24",
+    updatedAt: "2026-12-24",
+    topics: ["llm-economics", "routing", "self-hosted", "agents"],
+    relations: {
+      articleIds: ["effective-cost-habr"],
+      talkIds: ["maas-vs-self-hosted-roii"]
+    },
+    sourceName: "Хабр Бизнес · Битрикс24",
+    sourceUrl: "https://business.habr.com/ru/publications/536/",
+    sourceAuthorProfileUrl: null,
+    excerpt:
+      "Почему прайс за миллион токенов не отражает реальных затрат в агентных сценариях и как оценивать стоимость принятой задачи, маршрутизацию и собственный контур",
+    externalType: "authored-article",
+    participationLabel:
+      "Вклад Сергея: автор статьи и разбора экономики корпоративного ИИ",
+    mdxBody:
+      "Это внешняя авторская статья о\u00a0том, как в\u00a0корпоративных и\u00a0агентных сценариях считать стоимость принятой задачи, оценивать маршрутизацию моделей и\u00a0полную стоимость собственного контура. На сайте хранится только оригинальная аннотация; полный текст опубликован на площадке [Хабр Бизнес](https://business.habr.com/ru/publications/536/)."
+  },
   "prefix-cache-the-code": {
     ...externalArticleSharedContract,
     entityId: "prefix-cache-the-code",
@@ -777,7 +802,7 @@ describe("v3 generated-entry source adapter", () => {
     expect(externalIds).toEqual(
       expect.arrayContaining(requiredPilotExternalIds)
     );
-    expect(externalIds.length).toBeGreaterThanOrEqual(10);
+    expect(externalIds.length).toBeGreaterThanOrEqual(11);
   });
 
   it("orders all external records by date and preserves the relative pilot chronology", () => {
@@ -790,8 +815,9 @@ describe("v3 generated-entry source adapter", () => {
       requiredPilotExternalIds.includes(entityId)
     );
 
-    expect(externalIds.length).toBeGreaterThanOrEqual(10);
+    expect(externalIds.length).toBeGreaterThanOrEqual(11);
     expect(pilotSequence).toEqual([
+      "corporate-ai-economics-habr-business",
       "prefix-cache-the-code",
       "prefix-cache-habr",
       "effective-cost-habr",
