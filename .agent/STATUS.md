@@ -569,3 +569,9 @@ Aligned the homepage grid and promoted the latest native article. Added client-s
 The Wave 3 review fixes are applied. The exported homepage shows the 8 and 7 December articles immediately after the lead. Search, archive filters, header controls, reading time and the contents rail were updated. Full verification passed with 447 unit tests passing, 8 skipped and 46 export integration tests passing.
 
 Final browser QA fixes aligned the search list with the bottom border of its input and numbered the desktop article contents rail. Chrome measured zero overlap on the exported homepage. Full verification passed with 447 unit tests passing, 8 skipped and 46 export integration tests passing.
+
+## 28 December 2026 · Sedlo invitation page
+
+Added an unlisted, standalone game entry at /sedlo/. The static export lists the HTML as an auxiliary file. The page opens the encrypted release in the browser with an invitation code. The game project, packing utilities and invitation list stay outside this repository. No server routes, accounts, analytics, menu links or sitemap entries were added.
+
+Verified the release against the offline build. Chromium, Firefox and touch WebKit passed code entry, invalid code, game launch and refresh checks. The site checks passed with 528 unit tests, 13 skipped, and 51 export integration tests. The sitemap audit passed.

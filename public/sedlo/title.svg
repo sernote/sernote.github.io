@@ -1,0 +1,43 @@
+<svg class="wordmark" role="img" aria-label="Седло всплыло. Дальний Восторг" viewBox="0 0 814 211" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ivory" x2="0" y2="1">
+      <stop stop-color="#ffedaa"/><stop offset=".27" stop-color="#fffefa"/><stop offset=".71" stop-color="#fffbeb"/><stop offset=".96" stop-color="#ffe394"/><stop offset="1" stop-color="#ef9924"/>
+    </linearGradient>
+    <linearGradient id="bronze" x2="0.3" y2="1">
+      <stop stop-color="#ffffb8"/><stop offset=".35" stop-color="#ffe378"/><stop offset=".8" stop-color="#ec9d41"/><stop offset="1" stop-color="#fff4c5"/>
+    </linearGradient>
+    <path id="s-C" d="M70 31Q53 -9 36 26Q25 52 34 72Q42 88 72 59L71 75Q34 106 12 81Q-5 61 8 26Q21 -4 59 1L76 -3Z"/>
+    <path id="s-E" d="M-2 3L61 0L56 26L42 13L31 14L30 37L54 33L48 53L30 50L29 75Q48 75 66 58L57 88L-5 89L5 79L7 13Z"/>
+    <path id="s-D" fill-rule="evenodd" d="M7 3L77 0L69 12L67 74L78 71L72 105L58 88L10 88L-5 105L-8 73L4 75Q18 57 17 16ZM19 75L42 74L45 14L33 15Q33 48 19 75Z"/>
+    <path id="s-L" d="M8 4L69 0L63 12L61 79L68 87L29 89L37 77L41 14L31 15Q28 58 17 79Q5 99 -11 88L-10 65Q4 78 10 58Q16 39 16 14Z"/>
+    <path id="s-O" fill-rule="evenodd" d="M43 0Q75 -2 70 43Q67 89 30 90Q-2 91 1 48Q3 4 43 0ZM39 12Q26 14 24 48Q21 80 32 78Q46 75 47 42Q50 11 39 12Z"/>
+    <path id="s-B" fill-rule="evenodd" d="M-6 5L39 0Q86 -4 62 33L53 40Q81 43 66 71Q53 94 -7 90L4 78L6 17ZM30 12L28 38Q43 34 45 22Q47 10 30 12ZM28 51L27 78Q41 77 45 61Q46 49 28 51Z"/>
+    <path id="s-P" d="M-3 3L75 0L67 12L65 79L72 87L35 90L43 76L45 13L29 15L27 77L34 88L-6 90L4 78L6 14Z"/>
+    <path id="s-Y" fill-rule="evenodd" d="M-3 2L37 1L29 13L28 38Q65 31 61 58Q59 97 -5 89L4 78L6 14ZM28 50L27 77Q39 75 41 60Q42 48 28 50ZM62 3L99 0L92 14L89 77L96 87L58 90L67 77L69 13Z"/>
+    <g id="letters" fill-rule="evenodd">
+      <path d="M96 -20L85 23Q78 1 67 1C35 1 19 99 75 71C100 58 128 47 146 59Q115 58 89 78C29 127 -21 79 11 16C23 -8 54 -25 77 -17L76 -12Z"/>
+      <use href="#s-E" x="97"/><use href="#s-D" x="179"/><use href="#s-L" x="270"/><use href="#s-O" x="344"/>
+      <g transform="translate(477 -12) scale(1.09 1.142)"><use href="#s-B"/></g>
+      <use href="#s-C" x="559"/><use href="#s-P" x="640"/><use href="#s-L" x="727"/>
+      <use href="#s-Y" x="802"/><use href="#s-L" x="914"/><use href="#s-O" x="988"/>
+      <path d="M29 107C79 99 170 113 207 95Q178 110 25 118L53 111L30 113L-26 111Z M701 105Q932 116 1102 58L1058 87L1071 82Q951 141 701 105Z"/>
+    </g>
+    <g id="brandStar"><path d="M0 -21Q1 -1 17 0Q2 2 0 22Q-1 2 -17 0Q-2 -2 0 -21Z"/></g>
+  </defs>
+  <g transform="translate(38 62) rotate(-1.24 383 45) skewX(-9) scale(.699 .922)" stroke-linejoin="round" paint-order="stroke fill">
+    <g fill="#0b1744" stroke="#0b1744" stroke-width="10"><use href="#letters" y="6"/><use href="#letters"/></g>
+    <use href="#letters" y="4" fill="#b35724" stroke="#dd982d" stroke-width="2"/>
+    <use href="#letters" fill="url(#ivory)"/>
+  </g>
+  <g fill="url(#bronze)" transform="translate(-6 -5)" stroke="#182142" stroke-width="3.5" paint-order="stroke">
+    <path d="M165 54Q318 39 324 21L362 12C357 50 401 34 427 18L449 32L437 52C422 41 387 49 383 74L337 65L324 50ZM361 13Q358 46 391 38C365 46 347 40 350 17ZM184 49Q268 37 316 21L302 33Z" fill-rule="evenodd"/>
+    <path d="M356 51C316 88 338 128 363 110C374 98 370 61 361 52L354 56C370 103 364 106 345 102Q335 83 360 58ZM440 28Q517 43 684 20Q524 54 447 40Z"/>
+    <path d="M335 106Q352 113 371 99L375 106L336 119Z"/>
+    <use href="#brandStar" transform="translate(403 16) scale(.7)"/><use href="#brandStar" transform="translate(475 22) scale(.4)"/>
+    <use href="#brandStar" transform="translate(114 40) scale(.62)"/><use href="#brandStar" transform="translate(730 23) scale(.86)"/>
+  </g>
+  <g fill="#ffe393">
+    <path d="M20 187L166 182L180 187L166 191ZM788 187L633 182L619 187L633 191Z"/>
+    <text x="407" y="196" font-weight="900" font-family="Text,sans-serif" font-size="28" letter-spacing="8" text-anchor="middle">ДАЛЬНИЙ ВОСТОРГ</text>
+  </g>
+</svg>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0a1732">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-eX753eEpcIh9//QwoVrL741+BGqzNdDBuHOvlf9lT9c='; script-src-attr 'unsafe-hashes' 'sha256-9gOBGqEQINNDuds+tkXbNzih6klbz+KeCyxEj4KRLeM='; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; media-src blob: data:; connect-src 'self' data: blob:; worker-src blob:; frame-src blob:; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Седло всплыло · Дальний Восторг</title>
+  <meta name="description" content="Четверо вернулись с того света. На столе пять пиал. Приключенческий 3D-экшен по мотивам «Седла всплыло». Вход по промокоду. 18+">
+  <meta property="og:title" content="Седло всплыло · Дальний Восторг">
+  <meta property="og:description" content="Четверо вернулись с того света. На столе пять пиал. Вход по промокоду. 18+">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://notevskii.tech/sedlo/">
+  <meta property="og:image" content="https://notevskii.tech/sedlo/party.webp">
+  <meta property="og:image:alt" content="ЖЭК потрошитель, Принцесса Дивана, Волхв и Кандидат паук">
+  <link rel="icon" href="./sigil.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="./party.webp">
+  <link rel="preload" as="font" href="./onest-cyrillic.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./ticket.css">
+  <script src="./ticket.js" type="module"></script>
+</head>
+<body>
+  <main id="lobby">
+    <div class="art" aria-hidden="true">
+      <div class="painting"><i></i><i></i><i></i><i></i></div>
+      <div class="dusk"></div>
+      <div class="wind"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+    <div class="tools">
+      <span class="age" aria-label="18 лет и старше">18+</span>
+      <button id="about" type="button" aria-haspopup="dialog" aria-controls="story" aria-label="Об игре" title="Об игре">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 11h2v7m-2 0h4" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="6.5" r="1.6" fill="currentColor" stroke="none"/></svg>
+      </button>
+    </div>
+    <div class="welcome">
+      <h1><img src="./title.svg" width="814" height="211" alt="Седло всплыло. Дальний Восторг"></h1>
+      <form id="gate" method="post" autocomplete="off" novalidate>
+        <label for="code" class="ribbon"><span>Вход по промокоду</span></label>
+        <div class="field">
+          <svg class="key" viewBox="0 0 32 32" aria-hidden="true"><path d="m13 18 6-6m1.8 5.2a7.5 7.5 0 1 0-6-6L3 23v6h6v-4h4v-4h4Z"/><circle cx="23.5" cy="8.5" r="2"/></svg>
+          <input id="code" type="password" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="Вставь промокод" aria-describedby="notice" maxlength="96" required>
+          <button type="button" id="peek" aria-label="Показать промокод" title="Показать промокод" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12-2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="slash" d="M3 3 21 21"/></svg>
+          </button>
+        </div>
+        <button id="enter" type="submit" disabled>
+          <span id="caption">Играть</span>
+          <svg viewBox="0 0 34 24" aria-hidden="true"><path d="M1 12h27m-9-9 10 9-10 9" stroke-width="2.6"/><path d="m4 8 5 4-5 4-4-4Z" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <div id="meter" aria-hidden="true" hidden><i></i></div>
+        <div id="notice" aria-live="polite" aria-atomic="true" role="status">Можно вставить приглашение целиком.</div>
+        <noscript>Для входа включи JavaScript в браузере.</noscript>
+      </form>
+    </div>
+    <footer><a href="https://t.me/TGNaming" target="_blank" rel="noopener noreferrer"><span>По мотивам канала </span>«Седло всплыло»<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 14 14 4M5 4h9v9"/></svg></a></footer>
+  </main>
+  <dialog id="story" aria-labelledby="story-title">
+    <button id="dismiss" type="button" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19 M5 19 19 5"/></svg></button>
+    <div class="folio">
+      <span class="overline">Акт первый · 18+</span>
+      <h2 id="story-title">Дальний Восторг</h2>
+      <p>Четверо вернулись с того света. Повар ставит на стол пятую пиалу и сам не помнит, для кого. Из багажника уезжающего УАЗа кто-то орёт, чтобы вы ничего не подписывали.</p>
+      <p>Выбери одного из четырёх героев и догони УАЗ Патриарха. У каждого героя три умения. Их можно опробовать прямо на экране выбора.</p>
+      <hr>
+      <p class="details">Вставь промокод из приглашения. При новом входе он понадобится снова. Прогресс хранится в этом браузере.</p>
+      <p class="details">Нужен WebGL 2. В игре есть мат и чёрный юмор.</p>
+      <button type="button" id="back">К промокоду</button>
+    </div>
+  </dialog>
+</body>
+</html>
