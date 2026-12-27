@@ -81,7 +81,7 @@ hr{border:0;border-top:1px solid #90b5d354;margin:22px 0 15px}
 #world-frame{position:fixed;z-index:4;inset:0;display:block;width:100%;height:100%;border:none;background:#0b1531;opacity:0}
 #world-frame.live{opacity:1;transition:opacity .28s}
 body.playing{overflow:hidden}
-@media(max-aspect-ratio:5/4){
+@media(max-aspect-ratio:5/4), (max-height:550px) and (orientation:landscape){
  .painting{height:min(68%,106vw);background:none;display:flex;justify-content:center;container-type:size}
  .painting i{display:block;flex:1 1 0;position:relative;isolation:isolate;overflow:hidden;transform:skewX(-4deg);box-shadow:-1px 0 #ffefc577}
  .painting i:before{position:absolute;inset:0 -30%;content:"";background:url(./party.webp) calc(50% + var(--shift)) top/auto 100% no-repeat;transform:skewX(4deg)}
@@ -89,6 +89,8 @@ body.playing{overflow:hidden}
  .painting i:nth-child(2){--shift:23cqh}
  .painting i:nth-child(3){--shift:-32cqh}
  .painting i:last-child{margin-right:-4cqh;--shift:-82cqh}
+}
+@media(max-aspect-ratio:5/4){
  h1{width:min(100%,680px)}
  .tools{top:auto;bottom:max(calc(var(--inset) - 7px),env(safe-area-inset-bottom));z-index:2}
  footer a{gap:4px}
@@ -121,15 +123,14 @@ body.playing{overflow:hidden}
 @media(max-height:550px) and (orientation:landscape){
  :root{--frame:44px;--inset:9px;--edge:12px}
  #lobby{grid-template-rows:minmax(23px,1fr) auto .5fr auto}
- .painting{height:100%;width:68%;left:auto;right:-9%;background-position:45% top;mask-image:linear-gradient(to right,transparent 1%,#000 30%)}
- .dusk{background:linear-gradient(90deg,#08162f 0%,#091933ee 42%,transparent 73%),linear-gradient(0deg,#06152cac,transparent 44%)}
+ .painting{height:100%;width:min(51%,150svh);left:auto;right:0;mask-image:linear-gradient(to right,transparent 0%,#000 16%)}
+ .dusk{background:linear-gradient(90deg,#08162f 0%,#091933ee 43%,transparent 60%),linear-gradient(0deg,#06152caa,transparent 44%)}
  .dusk:after{display:none}
  .tools{top:max(10px,env(safe-area-inset-top));bottom:auto}
  .age,#about{width:34px;height:34px;font-size:12px}
- .tools{right:48%}
+ .tools{right:52%}
  #about{position:relative}
  #about:after{content:"";position:absolute;inset:-5px}
- .art .painting{display:block;background-image:url(./party.webp);background-repeat:no-repeat;background-size:cover}.art .painting i{display:none}
  .welcome{justify-self:start;justify-items:center;width:53%;padding:0 max(16px,env(safe-area-inset-left))}
  h1{width:min(73%,60svh);margin-bottom:12px}
  #gate{gap:8px;width:100%;max-width:355px}

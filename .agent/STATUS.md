@@ -575,3 +575,5 @@ Final browser QA fixes aligned the search list with the bottom border of its inp
 Added an unlisted, standalone game entry at /sedlo/. The static export lists the HTML as an auxiliary file. The page opens the encrypted release in the browser with an invitation code. The game project, packing utilities and invitation list stay outside this repository. No server routes, accounts, analytics, menu links or sitemap entries were added.
 
 Verified the release against the offline build. Chromium, Firefox and touch WebKit passed code entry, invalid code, game launch and refresh checks. The site checks passed with 528 unit tests, 13 skipped, and 51 export integration tests. The sitemap audit passed.
+
+Adjusted the landscape phone layout so that all four portraits fit beside the entry form. Verified both phone orientations in touch WebKit and rechecked the static export. The first live release also passed a full invitation paste, the tutorial and a checkpoint resume after re-entry.
