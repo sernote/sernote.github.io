@@ -593,3 +593,7 @@ Audited the live v2 homepage (`f76604f`) and validated fixes with GPT-6.3 Astra.
 ## 28 December 2026 · Sedlo Wolf dialogue and graphics
 
 Added a Russian voice for the Wolf in the encrypted game at /sedlo/. The two on-screen captions and the jaw movement follow the new recording. Speech, effects and subtitles have independent controls. Normal-speed replays include the voice. Desktop High improves linework in motion, with filtered depth edges, foliage coverage and extra samples within a four-megapixel scene budget. The 20 existing invitations were checked against the exact offline build. No invitation or source files were added to the site.
+
+## 28 December 2026 · Sedlo checkpoint camera
+
+Cleared the view of all four heroes when resuming the first encounter at /sedlo/. The parked training dummy moves out of the camera path, and the photo and replay cameras handle the same obstruction independently. Reused the 20 invitations and verified the encrypted game against the local build.
