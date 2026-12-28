@@ -120,7 +120,7 @@ const V3_RU_MARKETING_PAGES: Record<V3MarketingPageKey, MarketingPage> = {
   aiPlatformMap: {
     path: "/ai-platform/map",
     alternatePath: null,
-    title: "Путь запроса · Карта AI Platform — Сергей Нотевский",
+    title: "Путь запроса · AI Platform — Сергей Нотевский",
     preview: {
       title: "Путь запроса к модели",
       description: "Вместо 300 мс первый токен пришлось ждать 1,2 секунды. Как по трассе понять, где запрос потерял 900 мс?"

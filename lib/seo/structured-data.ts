@@ -334,7 +334,7 @@ export function buildReferenceStructuredData(
   ];
 
   if (record.type === "platform-area") {
-    referenceBreadcrumbs.push({ name: "Карта", path: "/ai-platform/map" });
+    referenceBreadcrumbs.push({ name: "Путь запроса", path: "/ai-platform/map" });
   } else {
     referenceBreadcrumbs.push({
       name: context.primaryArea!.title,

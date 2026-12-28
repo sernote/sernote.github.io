@@ -151,21 +151,52 @@ describe("v3.1 personal pages", () => {
     expect(html).toContain('href="/ai-platform/map"');
     expect(html).toContain('href="/projects/drylay"');
     expect(count(html, /class="summit-link /g)).toBe(3);
-    expect(count(html, /href="\/ai-platform\/map\?trace=/g)).toBe(3);
+    expect(count(html, /href="\/ai-platform\/map\?trace=[^"]*#request"/g)).toBe(3);
     expect(html).toContain("Остановить движение");
     expect(html).toContain("Все материалы");
     expect(count(html, /data-home-entrance=/g)).toBe(3);
+    expect(html).toContain("Открыть хэндбук");
+    expect(html).toMatch(/href="\/ai-platform\/?#contents"/);
+    expect(html).toMatch(/href="\/ai-platform\/?#situations"/);
+    expect(html).toMatch(/href="\/ai-platform\/?#metrics"/);
     expect(html).toContain("Workload shape важнее названия модели");
     expect(html).toContain("Заметка");
     expect(html).toContain(AUTHOR_PROFILE.aboutIntro);
     expect(html).toContain("Читать блог");
     expect(html).toContain("Зачем Битрикс24 своя AI-платформа?");
-    expect(html).toContain("Prefix Cache");
+    expect(html).not.toContain("Prefix Cache");
     expect(html).toContain('href="/blog"');
     expect(html).toContain('href="/materials"');
     expect(html).toContain('href="/ai-platform"');
     expect(html).not.toContain("Отвечаю за инференс");
     expect(html).not.toContain("Профессиональный контекст");
+  });
+
+  it("opens external featured materials in a new tab with source attribution and keeps internal ones in-app", () => {
+    const externalHtml = renderToStaticMarkup(createElement(HomePageContent, {
+      model: {
+        ...homeModel,
+        featured: homeModel.featured.map((entry) =>
+          entry.surface === "materials"
+            ? {
+                surface: "materials" as const,
+                label: "Авторская статья",
+                item: {
+                  ...listItem("habr-biz", "Экономика корпоративного ИИ", "https://business.habr.com/ru/publications/536/"),
+                  linkKind: "external" as const,
+                  sourceName: "Хабр Бизнес"
+                }
+              }
+            : entry
+        )
+      }
+    }));
+    expect(externalHtml).toContain("Авторская статья · Хабр Бизнес");
+    expect(externalHtml).toMatch(/<a[^>]*href="https:\/\/business\.habr\.com\/ru\/publications\/536\/"[^>]*target="_blank"[^>]*rel="noreferrer"/);
+    expect(externalHtml).toContain("Внешняя ссылка, откроется в новой вкладке");
+
+    const internalHtml = renderToStaticMarkup(createElement(HomePageContent, { model: homeModel }));
+    expect(internalHtml).not.toMatch(/href="\/talks\/bitrix24-ai-platform-podcast"[^>]*target="_blank"/);
   });
 
   it("renders every native Blog entry with format-specific actions", () => {

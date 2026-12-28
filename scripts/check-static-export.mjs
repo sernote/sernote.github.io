@@ -170,6 +170,8 @@ for (const source of manifestBySource.keys()) {
 
 const pageVisibleExternals = new Map(); // route -> Set of external URLs (anchors + media)
 const pageVisibleYouTubeIds = new Map(); // route -> Set of youtube ids from visible watch anchors
+const pageIds = new Map(); // route -> Set of element ids
+const crossPageFragmentLinks = []; // { route, href, targetRoute, fragment }
 
 function youtubeId(url) {
   const embed = /youtube\.com\/embed\/([\w-]+)/i.exec(url);
@@ -310,17 +312,59 @@ for (const [route, relative] of exportedRoutes) {
 
   // Internal links + fragments
   const ids = new Set([...html.matchAll(/\bid=["']([^"']+)["']/gi)].map((m) => m[1]));
+  pageIds.set(route, ids);
   const anchors = [...html.matchAll(/<a\b[^>]*\bhref=["']([^"']*)["']/gi)].map((m) => decodeEntities(m[1]));
   const visibleExternals = new Set();
   const visibleYouTube = new Set();
   for (const rawHref of anchors) {
     const href = rawHref.trim();
     if (href.startsWith("#")) {
-      const id = decodeURIComponent(href.slice(1));
+      let id;
+      try {
+        id = decodeURIComponent(href.slice(1));
+      } catch {
+        report(route, "fragment", href, "malformed percent-encoding in fragment");
+        continue;
+      }
       if (id && !ids.has(id)) report(route, "fragment", href, "internal fragment has no matching id");
+    } else if (href.startsWith("?")) {
+      const hashIndex = href.indexOf("#");
+      if (hashIndex !== -1) {
+        let fragment;
+        try {
+          fragment = decodeURIComponent(href.slice(hashIndex + 1));
+        } catch {
+          report(route, "fragment", href, "malformed percent-encoding in fragment");
+          continue;
+        }
+        if (fragment && !ids.has(fragment)) {
+          report(route, "fragment", href, `internal fragment #${fragment} has no matching id`);
+        }
+      }
     } else if (href.startsWith("/") && !href.startsWith("//")) {
       const pathname = href.split(/[?#]/, 1)[0];
-      if (!localFileExists(pathname)) report(route, "broken-link", href, "internal link has no exported file");
+      if (!localFileExists(pathname)) {
+        report(route, "broken-link", href, "internal link has no exported file");
+      } else {
+        const hashIndex = href.indexOf("#");
+        if (hashIndex !== -1) {
+          let fragment;
+          try {
+            fragment = decodeURIComponent(href.slice(hashIndex + 1));
+          } catch {
+            report(route, "fragment", href, "malformed percent-encoding in fragment");
+            continue;
+          }
+          if (fragment) {
+            crossPageFragmentLinks.push({
+              route,
+              href,
+              targetRoute: normalizeRoute(pathname),
+              fragment
+            });
+          }
+        }
+      }
     } else if (/^https?:\/\//i.test(href)) {
       visibleExternals.add(href);
       const id = youtubeId(href);
@@ -346,6 +390,19 @@ for (const [route, relative] of exportedRoutes) {
       continue;
     }
     validateJsonLd(route, data, visibleExternals, visibleYouTube);
+  }
+}
+
+for (const item of crossPageFragmentLinks) {
+  const resolvedRoute = aliasBySource.get(item.targetRoute) ?? item.targetRoute;
+  const targetIds = pageIds.get(resolvedRoute);
+  if (targetIds !== undefined && !targetIds.has(item.fragment)) {
+    report(
+      item.route,
+      "fragment",
+      item.href,
+      `internal fragment #${item.fragment} has no matching id on ${resolvedRoute}`
+    );
   }
 }
 

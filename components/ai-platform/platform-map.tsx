@@ -94,7 +94,7 @@ export function PlatformMap({ model, book }: { model: PlatformMapViewModel; book
                 </Link>
               ) : null}
               {next && (
-                <a href={next.href}>{next.action}<ArrowRight size={16} aria-hidden /></a>
+                <Link prefetch={false} href={next.href}>{next.action}<ArrowRight size={16} aria-hidden /></Link>
               )}
             </div>
           </details>

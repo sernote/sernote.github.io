@@ -10,6 +10,7 @@ export type V3ListItemViewModel = Readonly<{
   meta: string;
   href: string;
   linkKind: "internal" | "external";
+  sourceName?: string | null;
 }>;
 
 export type ReferenceBreadcrumbItemViewModel = V3ListItemViewModel &
@@ -287,15 +288,16 @@ function metaFor(record: V3SourceItem): string {
 }
 
 function normalizeListItem(record: V3SourceItem): V3ListItemViewModel {
+  const isExternalNote = record.type === "article" && record.kind === "external-note";
   return Object.freeze({
     entityId: record.entityId,
     contentType: record.type,
     title: record.title,
-    description: record.description,
+    description: isExternalNote ? record.excerpt : record.description,
     meta: metaFor(record),
     href: getCanonicalUrl(record),
-    linkKind:
-      record.type === "article" && record.kind === "external-note" ? "external" : "internal"
+    linkKind: isExternalNote ? "external" : "internal",
+    ...(isExternalNote && record.sourceName ? { sourceName: record.sourceName } : {})
   });
 }
 

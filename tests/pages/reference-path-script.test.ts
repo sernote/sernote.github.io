@@ -7,6 +7,13 @@ import { afterEach, describe, expect, it } from "vitest";
 const roots: string[] = [];
 
 const files = {
+  "index.html": [
+    "/ai-platform/#contents",
+    "/ai-platform/map",
+    "/ai-platform/#situations",
+    "/ai-platform/#metrics",
+    "/projects/drylay/#first-dry-test"
+  ],
   "ai-platform/index.html": [
     "/ai-platform/map",
     "#situations",
@@ -20,7 +27,14 @@ const files = {
     "/ai-platform/cases/agent-session-cache-reuse",
     "/projects/audit-prompt-caching"
   ],
-  "ai-platform/map/index.html": ["/ai-platform", "/ai-platform/areas/inference-plane"],
+  "ai-platform/map/index.html": [
+    "#request",
+    "#compare",
+    "#architecture",
+    "#responsibility",
+    "/ai-platform/#contents",
+    "/ai-platform/areas/inference-plane"
+  ],
   "ai-platform/areas/inference-plane/index.html": [
     "/ai-platform/map",
     "/ai-platform/components/prefix-cache"
@@ -45,9 +59,14 @@ function createFixture(): string {
   for (const [relativePath, hrefs] of Object.entries(files)) {
     const absolutePath = join(root, relativePath);
     mkdirSync(dirname(absolutePath), { recursive: true });
+    const extra = relativePath === "index.html"
+      ? `<section class="author-hero"><a class="atlas-button atlas-primary" href="/ai-platform/">Открыть хэндбук</a></section>`
+      : relativePath === "ai-platform/map/index.html"
+        ? `<header class="platform-map-heading"><a href="/ai-platform/">Хэндбук AI Platform</a></header>`
+        : "";
     writeFileSync(
       absolutePath,
-      `<html><body>${hrefs.map((href) => `<a href="${href}">${href}</a>`).join("")}</body></html>`
+      `<html><body>${extra}${hrefs.map((href) => `<a href="${href}">${href}</a>`).join("")}</body></html>`
     );
   }
   return root;
@@ -66,12 +85,24 @@ afterEach(() => {
 });
 
 describe("v3 static reference-path audit", () => {
-  it("passes only when all six exact files and transitions exist", () => {
+  it("passes only when all seven exact files and transitions exist", () => {
     const result = run(createFixture());
 
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain("6 files");
-    expect(result.stdout).toContain("21 transitions");
+    expect(result.stdout).toContain("7 files");
+    expect(result.stdout).toContain("32 transitions");
+  });
+
+  it("fails closed when the home hero primary CTA points to /ai-platform/map instead of /ai-platform", () => {
+    const root = createFixture();
+    writeFileSync(
+      join(root, "index.html"),
+      `<html><body><section class="author-hero"><a class="atlas-button atlas-primary" href="/ai-platform/map/">Карта</a></section>${files["index.html"].map((href) => `<a href="${href}">${href}</a>`).join("")}<a href="/ai-platform/">nav</a></body></html>`
+    );
+    const result = run(root);
+
+    expect(result.status).not.toBe(0);
+    expect(result.stderr).toMatch(/home hero primary CTA/i);
   });
 
   it("fails closed when one exact export file is missing", () => {
@@ -115,7 +146,7 @@ describe("v3 static reference-path audit", () => {
     const result = run(`${root}/`);
 
     expect(result.status, result.stderr).toBe(0);
-    expect(result.stdout).toContain("6 files");
+    expect(result.stdout).toContain("7 files");
     expect(result.stderr).not.toMatch(/unsafe export path/i);
   });
 });

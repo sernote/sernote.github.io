@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useSyncExternalStore, type CSSProperties } from "react";
 import { ArrowRight, ArrowRightLeft, Braces, Clock3, Cpu, ListOrdered, MessagesSquare, Play, Router, TextCursorInput } from "lucide-react";
 import { readSelection, stages, timeline, traces, type Stage } from "@/lib/experiments/request-path";
@@ -113,7 +114,7 @@ export function RequestMap() {
           <div key={`metric-${stage.id}`}>
             <h3><Clock3 size={17} aria-hidden />{stage.metric}</h3>
             <p>{stage.check}</p>
-            <a href={stage.href}>{stage.action}<ArrowRight size={16} aria-hidden /></a>
+            <Link prefetch={false} href={stage.href}>{stage.action}<ArrowRight size={16} aria-hidden /></Link>
           </div>
         </div>
       </div>

@@ -40,7 +40,13 @@ export function EditorialShell({
           </nav>
           <div className="header-actions">
             <SiteSearch />
-            <a href={siteLinks.telegramDm} className="atlas-button telegram-button" aria-label="Написать в Telegram">
+            <a
+              href={siteLinks.telegramDm}
+              target="_blank"
+              rel="noreferrer"
+              className="atlas-button telegram-button"
+              aria-label="Написать в Telegram (откроется в новой вкладке)"
+            >
               <TelegramIcon />Telegram<ArrowUpRight aria-hidden size={14} />
             </a>
             <MobileNavigation currentPath={currentPath} contactHref={siteLinks.telegramDm} />
@@ -57,9 +63,9 @@ export function EditorialShell({
           <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-8 md:py-10">
             <SiteBrand />
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 sm:gap-x-7">
-              <a href={siteLinks.telegram}>Telegram</a>
-              <a href={siteLinks.habr}>Хабр</a>
-              <a href="https://github.com/sernote">GitHub</a>
+              <a href={siteLinks.telegram} target="_blank" rel="noreferrer">Telegram-канал<span className="sr-only"> (откроется в новой вкладке)</span></a>
+              <a href={siteLinks.habr} target="_blank" rel="noreferrer">Хабр<span className="sr-only"> (откроется в новой вкладке)</span></a>
+              <a href={siteLinks.github} target="_blank" rel="noreferrer">GitHub<span className="sr-only"> (откроется в новой вкладке)</span></a>
               <a href="/rss.xml"><Rss size={15} aria-hidden />RSS</a>
             </div>
           </div>

@@ -378,6 +378,9 @@ describe("v3.1 personal-page view models", () => {
       ["materials", "corporate-ai-economics-habr-business"],
       ["ai-platform", "prefix-cache"]
     ]);
+    const materialsItem = model.featured.find(({ surface }) => surface === "materials")?.item;
+    expect(materialsItem?.description).not.toMatch(/Публичная аннотация/);
+    expect(materialsItem?.sourceName).toBe("Публичная площадка");
   });
 
   it("keeps every public native text in Blog, excludes external publications and orders newest first", () => {

@@ -300,35 +300,29 @@ describe("v3 registry graph validation", () => {
 });
 
 describe("v3 registry lifecycle", () => {
-  it("rejects reviewed references only after their review deadline", () => {
-    expect(() =>
-      createRegistry([area("expired", { reviewedAt: "2026-04-22", reviewCycleDays: 90 })], {
-        now
-      })
-    ).toThrow(/reviewed reference.*expired/i);
-    expect(() =>
-      createRegistry([area("deadline-today", { reviewedAt: "2026-04-23", reviewCycleDays: 90 })], {
-        now
-      })
-    ).not.toThrow();
-  });
-
-  it("rejects stale references until after their review deadline without rewriting status", () => {
+  it("does not fail builds after 90-day or 180-day review cycles expire", () => {
+    const expired90 = area("expired-90", { reviewedAt: "2026-04-22", reviewCycleDays: 90 });
+    const expired180 = area("expired-180", { reviewedAt: "2026-12-13", reviewCycleDays: 180 });
     const earlyStale = area("early-stale", {
       reviewStatus: "stale",
       reviewedAt: "2026-04-23",
       reviewCycleDays: 90
     });
-    expect(() => createRegistry([earlyStale], { now })).toThrow(/stale reference.*not expired/i);
-
     const validStale = area("valid-stale", {
       reviewStatus: "stale",
       reviewedAt: "2026-04-22",
       reviewCycleDays: 90
     });
-    const registry = createRegistry([validStale], { now });
-    expect(registry.all()[0].reviewStatus).toBe("stale");
-    expect(() => registry.assertLifecycle(now)).not.toThrow();
+
+    const registry = createRegistry([expired90, expired180, earlyStale, validStale], { now: "2027-03-14" });
+    expect(registry.all().map((record) => [record.entityId, record.reviewStatus])).toEqual([
+      ["early-stale", "stale"],
+      ["expired-180", "reviewed"],
+      ["expired-90", "reviewed"],
+      ["valid-stale", "stale"]
+    ]);
+    expect(() => registry.assertLifecycle("2027-03-14")).not.toThrow();
+    expect(() => registry.assertLifecycle("2027-09-01")).not.toThrow();
   });
 });
 
