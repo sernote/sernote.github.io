@@ -577,3 +577,9 @@ Added an unlisted, standalone game entry at /sedlo/. The static export lists the
 Verified the release against the offline build. Chromium, Firefox and touch WebKit passed code entry, invalid code, game launch and refresh checks. The site checks passed with 528 unit tests, 13 skipped, and 51 export integration tests. The sitemap audit passed.
 
 Adjusted the landscape phone layout so that all four portraits fit beside the entry form. Verified both phone orientations in touch WebKit and rechecked the static export. The first live release also passed a full invitation paste, the tutorial and a checkpoint resume after re-entry.
+
+## 28 December 2026 · Sedlo movement update
+
+Updated the encrypted build at /sedlo/ with new running animations, weight transfer for the carried radiator and a redesigned sky wolf. Verified that all 20 existing invitations unlock an exact copy of the updated offline build. The game source and invitation list remain local.
+
+Tested the launcher in Chromium, Firefox and touch WebKit in both phone orientations. An offline upgrade test loaded a checkpoint saved in the previous build and resumed at the same encounter. The static export checks passed, including the sitemap audit.
