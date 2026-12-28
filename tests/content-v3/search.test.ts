@@ -90,5 +90,9 @@ it("shares calculations and full-text destinations across the two search scopes"
     expect(getSearchResults(entries, "схема платформы", scope, data)[0]?.href).toBe("/ai-platform");
     expect(getSearchResults(entries, "оглавление", scope, data)[0]?.href).toBe("/ai-platform/#contents");
     expect(getSearchResults(entries, "путь запроса", scope, data)[0]?.href).toBe("/ai-platform/map");
+    const kvResults = getSearchResults(entries, "kvhandbook", scope, data).map(({ href }) => href);
+    expect(kvResults).toContain("https://kvhandbook.tech/ru/");
+    expect(kvResults).toContain("/projects/kv-handbook");
+    expect(getSearchResults(entries, "MFlashKV", scope, data).map(({ href }) => href)).toContain("https://kvhandbook.tech/ru/");
   }
 });

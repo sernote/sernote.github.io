@@ -38,6 +38,18 @@ function HandbookFeature({ model }: { model: HomeViewModel }) {
         <Link href={section.href} className="atlas-button mt-7">
           Открыть хэндбук <ArrowRight size={18} aria-hidden />
         </Link>
+        <p className="mt-5 max-w-md text-sm leading-6 text-muted-foreground">
+          Нужен глубокий разбор именно кэширования? Отдельная книга про KV- и{"\u00A0"}префикс-кэш:{" "}
+          <a
+            href="https://kvhandbook.tech/ru/"
+            target="_blank"
+            rel="noreferrer"
+            className="font-medium text-primary underline-offset-4 hover:underline"
+          >
+            kvhandbook.tech/ru <ArrowUpRight aria-hidden className="inline size-3.5" />
+            <span className="sr-only">Внешняя ссылка, откроется в новой вкладке</span>
+          </a>
+        </p>
       </header>
       <nav aria-label="Разделы хэндбука AI Platform" className="self-center">
         <Link href="/ai-platform/#contents">

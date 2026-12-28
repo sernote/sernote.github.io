@@ -210,6 +210,11 @@ export function MaterialsPageContent({ model }: { model: MaterialsViewModel }) {
                   <p>{project.description}</p>
                   <div className="mt-4 flex flex-wrap items-center gap-x-6">
                     <EditorialLink href={project.href} className="min-h-11">Открыть проект</EditorialLink>
+                    {project.entityId === "kv-handbook" ? (
+                      <ExternalEditorialLink href="https://kvhandbook.tech/ru/">kvhandbook.tech/ru</ExternalEditorialLink>
+                    ) : project.entityId === "drylay" ? (
+                      <ExternalEditorialLink href="https://drylay.tech/?lang=ru">drylay.tech</ExternalEditorialLink>
+                    ) : null}
                     <ExternalEditorialLink href={project.repositoryUrl}>GitHub</ExternalEditorialLink>
                   </div>
                 </div>

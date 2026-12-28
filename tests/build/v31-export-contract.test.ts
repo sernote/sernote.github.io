@@ -46,6 +46,7 @@ const keep = new Set([
   "/blog/ai-platform-before-gpu",
   "/blog/hybrid-reasoners-in-production",
   "/blog/kv-offload-economics",
+  "/blog/kv-prefix-cache-handbook",
   "/blog/llm-gateway-retry-storm",
   "/blog/prefix-cache-without-token-price",
   "/blog/reasoning-effort-without-cache-reset",
@@ -57,6 +58,7 @@ const keep = new Set([
   "/materials",
   "/projects/audit-prompt-caching",
   "/projects/drylay",
+  "/projects/kv-handbook",
   "/talks/bitrix24-ai-platform-podcast",
   "/talks/choosing-ai-model-bitrix24",
   "/talks/every-token-counts",
@@ -103,9 +105,9 @@ const aliases = new Map<string, string>([
 ]);
 
 describe("v3.1 route decision set", () => {
-  it("contains exactly 143 non-service route decisions", () => {
-    expect(manifest).toHaveLength(143);
-    expect(new Set(manifest.map((record) => record.source)).size).toBe(143);
+  it("contains exactly 145 non-service route decisions", () => {
+    expect(manifest).toHaveLength(145);
+    expect(new Set(manifest.map((record) => record.source)).size).toBe(145);
   });
 
   it("matches the accepted keep and direct-alias sets", () => {

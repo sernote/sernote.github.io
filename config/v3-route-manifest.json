@@ -228,6 +228,12 @@
     "locale": "ru"
   },
   {
+    "source": "/blog/kv-prefix-cache-handbook",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
     "source": "/blog/llm-gateway-retry-storm",
     "destination": null,
     "behavior": "keep",
@@ -681,6 +687,12 @@
   },
   {
     "source": "/projects/drylay",
+    "destination": null,
+    "behavior": "keep",
+    "locale": "ru"
+  },
+  {
+    "source": "/projects/kv-handbook",
     "destination": null,
     "behavior": "keep",
     "locale": "ru"

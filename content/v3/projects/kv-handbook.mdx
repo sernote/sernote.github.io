@@ -1,0 +1,75 @@
+---
+entityId: kv-handbook
+type: project
+locale: ru
+slug: kv-handbook
+title: "Хэндбук по Prefix & KV-кэшированию"
+description: "Интерактивный инженерный справочник на kvhandbook.tech/ru: 8 частей, 25 симуляторов, матрица 20 провайдеров и движков, 16 антипаттернов и 3 воспроизводимых GPU-бенчмарка."
+publicationStatus: published
+reviewStatus: unreviewed
+publishedAt: "2026-12-26"
+updatedAt: "2026-12-28"
+reviewedAt: null
+reviewCycleDays: null
+topics:
+  - prefix-cache
+  - kv-cache
+  - inference
+  - routing
+  - ai-agents
+  - economics
+relations:
+  platformEntityIds:
+    - prefix-cache
+  projectIds:
+    - audit-prompt-caching
+    - drylay
+  articleIds:
+    - kv-prefix-cache-handbook
+repositoryUrl: "https://github.com/sernote/kv-handbook"
+verifiedRelease: null
+audience:
+  - "AI-, ML- и platform-инженеры, которые настраивают vLLM, SGLang, TensorRT-LLM, выгрузку KV и кэш-роутеры"
+  - "Разработчики многошаговых агентов с MCP, инструментами, compaction и жёстким бюджетом контекста"
+  - "CTO, CAIO и техлиды, которые считают реальную экономию кэша, платную запись API и риски изоляции"
+quickStart: "Откройте https://kvhandbook.tech/ru/ или отдайте агенту https://kvhandbook.tech/llms.txt"
+privacyBoundary: "Все симуляторы, калькулятор ROI и инспектор usage JSON работают локально в браузере; перед вставкой в инспектор удалите ключи и чувствительные поля."
+evidence:
+  - "Открытый репозиторий на GitHub (код и бенчмарки под MIT, текст и схемы под CC BY 4.0)"
+  - "3 воспроизводимых GPU-бенчмарка на NVIDIA RTX PRO 6000 Blackwell (96 ГБ) и vLLM 0.35.0 со скриптами и сырыми JSON-данными"
+  - "Каталог 16 антипаттернов (AP-1–AP-15 и AP-9b), синхронизируемый с репозиторием audit-prompt-caching"
+supportBoundary: "Числа бенчмарков воспроизводимы на указанной конфигурации GPU и vLLM; на своём железе, модели и профиле трафика их нужно перепроверять замерами."
+---
+
+[kvhandbook.tech/ru](https://kvhandbook.tech/ru/) (английская версия: [kvhandbook.tech/en](https://kvhandbook.tech/en/)) — отдельный интерактивный справочник про **Prefix & KV-кэширование** в LLM.
+
+На этом сайте уже есть 26 глав справочника [AI Platform](/ai-platform), где кэширование разобрано в контексте всей платформы в главе [«Префиксный кэш»](/ai-platform/components/prefix-cache). Новый хэндбук уходит глубже в одну тему: от физики внимания и 4 КиБ страниц NVMe до агентских циклов, безопасности и экономики платной записи. Подробнее о том, зачем он появился и что в него вошло, я написал в [статье в блоге](/blog/kv-prefix-cache-handbook).
+
+## Что внутри
+
+Книга разбита на восемь частей с 25 интерактивными схемами и симуляторами. У каждой части есть короткий постоянный адрес для ссылок в RFC и ревью:
+
+- [Часть 0 (`/ru/p/0`)](https://kvhandbook.tech/ru/p/0) — пять плоскостей кэширования, разбор счёта и порог применимости: когда кэш вообще не окупается.
+- [Часть 1 (`/ru/p/1`)](https://kvhandbook.tech/ru/p/1) — физика внимания (MHA, GQA, MQA, MLA, гибриды Mamba/SWA) и эксперимент E6: ровно `2,00×` ёмкости от FP8 KV на `Qwen/Qwen3-4B-Instruct-2507` и подтверждённый порог `832` токена на `Qwen/Qwen3.8-27B`.
+- [Часть 2 (`/ru/p/2`)](https://kvhandbook.tech/ru/p/2) — переиспользование KV на одном узле (`vLLM`, `SGLang`, `TensorRT-LLM`, `CacheBlend`), симулятор хэш-цепочек и эксперименты E1 (`238,1×` на 64K) и E7 (`vllm serve`, `ITL p99` соседей `−97%`).
+- [Часть 3 (`/ru/p/3`)](https://kvhandbook.tech/ru/p/3) — иерархия памяти HBM → DRAM → NVMe → сеть, симулятор roofline «перенос против пересчёта» и страницы NVMe `MFlashKV` (4 КиБ).
+- [Часть 4 (`/ru/p/4`)](https://kvhandbook.tech/ru/p/4) — распределённый инференс, PD-дизагрегация (`DualPath`), симулятор роутинга и вытеснения на `N` репликах.
+- [Часть 5 (`/ru/p/5`)](https://kvhandbook.tech/ru/p/5) — матрица 20 провайдеров, шлюзов и движков плюс браузерный [инспектор JSON `usage`](https://kvhandbook.tech/ru/#tool-usage-auditor).
+- [Часть 6 (`/ru/p/6`)](https://kvhandbook.tech/ru/p/6) — агентские циклы, стабильность MCP-инструментов, смена `effort` (`AP-15`) и симулятор 15 ходов с compaction.
+- [Часть 7 (`/ru/p/7`)](https://kvhandbook.tech/ru/p/7) — безопасность (`PROMPTPEEK`, `cache_salt`, `KVGov`, ZDR), калькулятор ROI платной записи, каталог 16 антипаттернов (`AP-1`–`AP-15` и `AP-9b`) и «Клиника кэша» из шести шагов.
+
+## Воспроизводимые замеры и слой для агентов
+
+Все три GPU-бенчмарка (`E1`, `E6`, `E7`) выполнены на **NVIDIA RTX PRO 6000 Blackwell (96 ГБ)** и `vLLM 0.35.0`. Python-скрипты лежат в папке `notebooks/`, а сырые JSON-протоколы замеров — в `src/data/benchmarks/` репозитория [sernote/kv-handbook](https://github.com/sernote/kv-handbook).
+
+Для кодинг-агентов и быстрого цитирования книга отдаёт [`llms.txt`](https://kvhandbook.tech/llms.txt), Markdown-версии глав и короткие постоянные ссылки на симуляторы (`/ru/sim/hash`, `roofline`, `routing`, `providers`, `agent`, `roi`, `clinic`), эксперименты (`/ru/exp/e1`, `e6`, `e7`) и правила антипаттернов (`/ru/ap/1`–`15`, `9b`).
+
+## Связь с другими проектами
+
+Все три открытых проекта дополняют друг друга:
+
+- [`audit-prompt-caching`](/projects/audit-prompt-caching) — источник правил `AP-1`–`AP-15` (включая `AP-9b`) и CI-скриптов стабильности префикса, которые напрямую синхронизируются с Частью 7 книги.
+- [`drylay`](/projects/drylay) — движок симуляций очередей, привязки сессий и стоимости, встроенный в A/B-сценарии частей 2, 4, 6 и 7.
+- `kv-handbook` — справочник, который собирает физику GPU, движки, API провайдеров и экономику в одну карту.
+
+Код, симуляторы и бенчмарки открыты под лицензией **MIT**, текст и схемы — под **CC BY 4.0**. Исходники и инструкции для локального запуска лежат [на GitHub](https://github.com/sernote/kv-handbook).
