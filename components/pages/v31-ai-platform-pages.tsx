@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronRight, GitCompareArrows, ListTree, Map } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronDown, ChevronRight, ListTree, Map, Play } from "lucide-react";
 
 import { Architecture } from "@/components/ai-platform/architecture";
 import { BookNext, BookRail } from "@/components/ai-platform/book-reader";
@@ -68,17 +68,18 @@ export function AiPlatformMapPageContent({ model, book }: { model: PlatformMapVi
       <header className="platform-map-heading">
         <div className="atlas-frame">
           <div className="platform-map-copy">
-            <Link href="/ai-platform/#situations" prefetch={false} className="atlas-text-link">
-              <ArrowLeft size={16} aria-hidden />Лаборатория
+            <Link href="/ai-platform" prefetch={false} className="atlas-text-link">
+              <ArrowLeft size={16} aria-hidden />Хэндбук AI Platform
             </Link>
             <h1 className="atlas-page-title">Путь запроса</h1>
-            <p className="atlas-lead">В этом примере первый токен обычно приходит через 300 мс. Сравните два запроса, где его ждали 1,2 секунды. Один застрял в очереди, а для второго пришлось заново обработать весь промпт.</p>
+            <p className="atlas-lead">Выберите сценарий и{"\u00A0"}посмотрите, на{"\u00A0"}каком этапе запрос теряет время. Ниже — сравнение двух трасс, разбор ошибки в{"\u00A0"}ответе и{"\u00A0"}границы ответственности.</p>
             <div className="author-actions">
-              <a className="atlas-button atlas-primary" href="#compare">
-                <GitCompareArrows size={18} aria-hidden />Сравнить трассы
+              <a className="atlas-button atlas-primary" href="#request">
+                <Play size={17} aria-hidden />Пройти путь запроса
               </a>
-              <a className="atlas-text-link" href="#architecture">Схема платформы <ArrowDown size={15} aria-hidden /></a>
-              <a className="atlas-text-link" href="#responsibility">Кто за что отвечает <ArrowDown size={15} aria-hidden /></a>
+              <a className="atlas-text-link" href="#compare">Сравнить трассы <ArrowDown size={15} aria-hidden /></a>
+              <a className="atlas-text-link" href="#architecture">Найти ошибку в{"\u00A0"}ответе <ArrowDown size={15} aria-hidden /></a>
+              <a className="atlas-text-link" href="#responsibility">Кто за{"\u00A0"}что отвечает <ArrowDown size={15} aria-hidden /></a>
             </div>
           </div>
           <Fabric />
@@ -89,6 +90,14 @@ export function AiPlatformMapPageContent({ model, book }: { model: PlatformMapVi
         <TraceComparison />
         <Architecture book={book} />
         <PlatformMap model={model} book={book} />
+        <nav aria-label="Дальше в хэндбуке" className="mt-14 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-border pt-8">
+          <Link href="/ai-platform/#contents" prefetch={false} className="atlas-button">
+            К{"\u00A0"}оглавлению (26 глав) <ArrowRight size={17} aria-hidden />
+          </Link>
+          <Link href="/ai-platform/#situations" prefetch={false} className="atlas-text-link min-h-11">
+            Другие эксперименты в{"\u00A0"}лаборатории <ArrowRight size={15} aria-hidden />
+          </Link>
+        </nav>
       </div>
     </EditorialShell>
   );
@@ -105,7 +114,7 @@ function Breadcrumb({ model }: { model: ReferenceDetailViewModel }) {
       {model.contentType === "platform-area" ? (
         <>
           <ChevronRight aria-hidden="true" className="size-3.5" />
-          <Link href="/ai-platform/map" className="inline-flex min-h-11 items-center py-2 hover:text-primary">Карта</Link>
+          <Link href="/ai-platform/map" className="inline-flex min-h-11 items-center py-2 hover:text-primary">Путь запроса</Link>
         </>
       ) : null}
       {ancestors.map((item) => (

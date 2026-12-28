@@ -467,7 +467,7 @@ describe("JSON-LD builders", () => {
 
   it("builds TechArticle schemas with breadcrumbs that mirror visible hierarchy", () => {
     const contexts = [
-      [area, areaBreadcrumbContext, ["Главная", "AI Platform", "Карта", area.title]],
+      [area, areaBreadcrumbContext, ["Главная", "AI Platform", "Путь запроса", area.title]],
       [component, componentBreadcrumbContext, ["Главная", "AI Platform", area.title, component.title]],
       [
         caseRecord,

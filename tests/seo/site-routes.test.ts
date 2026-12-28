@@ -172,7 +172,7 @@ describe("personal master brand and metadata alternates", () => {
     ["blog", "Блог — Сергей Нотевский", "Блог об AI-платформах"],
     ["materials", "Материалы — Сергей Нотевский", "Доклады, интервью и проекты"],
     ["aiPlatform", "Хэндбук AI Platform — Сергей Нотевский", "Хэндбук по AI-платформам"],
-    ["aiPlatformMap", "Путь запроса · Карта AI Platform — Сергей Нотевский", "Путь запроса к модели"],
+    ["aiPlatformMap", "Путь запроса · AI Platform — Сергей Нотевский", "Путь запроса к модели"],
     ["about", "Обо мне — Сергей Нотевский", "Как я пришёл к AI Platform"]
   ] as const)("keeps the author in the document title and on the cover for %s", (key, title, preview) => {
     const metadata = v3MarketingMetadata(key);

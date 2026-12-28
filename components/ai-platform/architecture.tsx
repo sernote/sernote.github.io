@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Download, FileSearch, Files, Layers3, MessagesSquare } from "lucide-react";
 
 import type { ChapterId, Handbook } from "@/lib/content-v3/handbook";
@@ -45,11 +46,12 @@ export function Architecture({ book }: { book: Handbook }) {
   const chapter = (id: ChapterId) => chapters.find(item => item.id === id)!;
   function reading(id: ChapterId, title: string) {
     const item = chapter(id);
-    return <a href={item.href}><span>{item.number}</span>{title}<ArrowUpRight size={15} aria-hidden /></a>;
+    return <Link prefetch={false} href={item.href}><span>{item.number}</span>{title}<ArrowUpRight size={15} aria-hidden /></Link>;
   }
 
   return (
     <section className={s.sheet} id="architecture" aria-labelledby="architecture-title">
+      <p className="atlas-kicker mb-3">Следующий шаг · качество ответа</p>
       <h2 id="architecture-title" className="atlas-section-title">Как связаны части платформы</h2>
       <p className={s.intro}>«Кружка сделана с моими инициалами, всё цело. Хочу вернуть на 14-й день». В трёх случаях помощник одинаково ответил, что кружку можно вернуть. Переключайте трассы и смотрите, на каком этапе потерялось исключение из правил.</p>
       <div className={s.paper}>
@@ -88,12 +90,12 @@ export function Architecture({ book }: { book: Handbook }) {
                     const result = ["Пункты 1, 2, 3", evidence, evidence, answer][i];
                     return (
                       <li key={link} data-missing={i === first || undefined}>
-                        <a href={chapter(link).href}>
+                        <Link prefetch={false} href={chapter(link).href}>
                           <Icon size={19} aria-hidden />
                           <span>{title}</span>
                           <strong>{result}</strong>
                           {i === first && <small>Первое расхождение</small>}
-                        </a>
+                        </Link>
                         {i < 3 && <ArrowRight size={18} aria-hidden />}
                       </li>
                     );

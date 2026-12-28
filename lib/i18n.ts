@@ -30,6 +30,7 @@ export const siteLinks = {
   telegram: "https://t.me/s/sergeinotevskii",
   telegramDm: "https://t.me/sergeinotevskii",
   habr: "https://habr.com/ru/users/Ser_no/articles/",
+  github: "https://github.com/sernote",
   auditPromptCaching: "https://github.com/sernote/audit-prompt-caching",
   talkUral: "https://www.youtube.com/live/2RvzgMYrX0o?si=TrgfDk2wVLht-I6k&t=11102",
   talkRoii: "https://youtu.be/RHbbeHKGh6I",

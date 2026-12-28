@@ -50,9 +50,9 @@ function Graph({ report, scope, onChange }: {
       <div className={s.reading} aria-live="polite" aria-atomic="true">
         <h3>{finding}</h3>
         <p>{check}</p>
-        {focus && <a className="atlas-text-link" href={focus.href}>
+        {focus && <Link prefetch={false} className="atlas-text-link" href={focus.href}>
           {focus.action} <ArrowRight size={16} aria-hidden />
-        </a>}
+        </Link>}
       </div>
     </>
   );

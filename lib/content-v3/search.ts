@@ -24,8 +24,8 @@ const sectionTerms: Record<string, string> = {
   "/about": "Сергей Нотевский автор контакты Telegram",
   "/blog": "заметки статьи",
   "/materials": "видео подкасты выступления статьи проекты",
-  "/ai-platform": "хэндбук handbook хендбук книга справочник платформа оглавление",
-  "/ai-platform/map": "очередь маршрутизация TTFT задержка шлюз prefill decode"
+  "/ai-platform": "хэндбук handbook хендбук книга справочник платформа карта платформы схема платформы архитектура система",
+  "/ai-platform/map": "путь запроса очередь маршрутизация TTFT задержка шлюз prefill decode трассы"
 };
 
 const caseTerms: Record<Situation, string> = {
@@ -38,7 +38,7 @@ const caseTerms: Record<Situation, string> = {
 export function getSearchEntries(source: V3Source): SearchEntry[] {
   const sections = [
     ...RU_PRIMARY_NAV.filter(({ href }) => href !== "/projects/drylay"),
-    { label: "Карта AI Platform · Путь запроса", href: "/ai-platform/map" }
+    { label: "Путь запроса", href: "/ai-platform/map" }
   ];
   return [
     ...sections.map(({ label, href }) => ({ title: label, category: "Раздел", href, keywords: sectionTerms[href] ?? "" })),
@@ -60,6 +60,7 @@ export function getSearchEntries(source: V3Source): SearchEntry[] {
         ].join(" ");
         return { title: record.title, category, href: getCanonicalUrl(record), keywords };
       }),
+    { title: "Оглавление хэндбука", category: "Хэндбук", href: "/ai-platform/#contents", keywords: "оглавление 26 глав 7 частей книга все главы содержание" },
     { title: "От разговора до поручения", category: "Хэндбук", href: "/ai-platform/#meeting", keywords: "сквозной пример встреча голос протокол запись" },
     { title: "Как считать метрики", category: "Хэндбук", href: "/ai-platform/#metrics", keywords: "справочник метрик расчёт формулы tpot ttft p95 goodput параллельность wer rtf sli slo recall стоимость" },
     { title: "Шаблоны для работы", category: "Хэндбук", href: "/ai-platform/#templates", keywords: "скачать набор тест версии карточка сценария шаблон проектирование API MaaS GPU решение об инциденте CSV JSONL" },
@@ -68,7 +69,7 @@ export function getSearchEntries(source: V3Source): SearchEntry[] {
       title, category: "AI Platform · " + topic, href: "/ai-platform#" + id, keywords: caseTerms[id]
     })),
     { title: "Сравнить две трассы", category: "AI Platform", href: "/ai-platform/map#compare", keywords: "свои замеры latency TTFT тайминги длительности сравнение трасс" },
-    { title: "Как связаны части платформы", category: "AI Platform", href: "/ai-platform/map/#architecture", keywords: "карта архитектура схема поиск RAG пункт 2 трассы" },
+    { title: "Как связаны части платформы", category: "AI Platform", href: "/ai-platform/map/#architecture", keywords: "архитектура поиск RAG пункт 2 трассы кружка возврат качество ответа" },
     { title: "Кто за что отвечает", category: "AI Platform", href: "/ai-platform/map#responsibility", keywords: "роли владелец ответственность ownership" }
   ];
 }
@@ -91,7 +92,9 @@ export function searchEntries(entries: SearchEntry[], query: string) {
     const title = normalizeSearch(entry.title);
     const terms = title + " " + normalizeSearch(entry.category + " " + entry.keywords);
     if (!words.every((word) => terms.includes(word))) return [];
-    const rank = (title === phrase ? 4 : title.includes(phrase) ? 2 : 0) + words.filter((word) => title.includes(word)).length;
+    const rank =
+      (title === phrase ? 4 : title.includes(phrase) || (entry.category === "Раздел" && terms.includes(phrase)) ? 2 : 0) +
+      words.filter((word) => title.includes(word)).length;
     return [{ entry, rank }];
   }).sort((a, b) => b.rank - a.rank).map(({ entry }) => entry);
 }

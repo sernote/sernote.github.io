@@ -9,6 +9,7 @@ function isWithinExportRoot(absolutePath) {
 }
 
 const pages = Object.freeze({
+  home: "index.html",
   landing: "ai-platform/index.html",
   map: "ai-platform/map/index.html",
   area: "ai-platform/areas/inference-plane/index.html",
@@ -18,6 +19,12 @@ const pages = Object.freeze({
 });
 
 const transitions = Object.freeze([
+  ["home", "/ai-platform"],
+  ["home", "/ai-platform/#contents"],
+  ["home", "/ai-platform/map"],
+  ["home", "/ai-platform/#situations"],
+  ["home", "/ai-platform/#metrics"],
+  ["home", "/projects/drylay/#first-dry-test"],
   ["landing", "/ai-platform/map"],
   ["landing", "#situations"],
   ["landing", "#contents"],
@@ -30,6 +37,11 @@ const transitions = Object.freeze([
   ["landing", "/ai-platform/cases/agent-session-cache-reuse"],
   ["landing", "/projects/audit-prompt-caching"],
   ["map", "/ai-platform"],
+  ["map", "#request"],
+  ["map", "#compare"],
+  ["map", "#architecture"],
+  ["map", "#responsibility"],
+  ["map", "/ai-platform/#contents"],
   ["map", "/ai-platform/areas/inference-plane"],
   ["area", "/ai-platform/map"],
   ["area", "/ai-platform/components/prefix-cache"],
@@ -46,6 +58,15 @@ function escapeRegExp(value) {
 }
 
 function hasExactLink(html, target) {
+  const hashIndex = target.indexOf("#");
+  if (hashIndex > 0) {
+    const base = escapeRegExp(target.slice(0, hashIndex).replace(/\/$/, ""));
+    const fragment = escapeRegExp(target.slice(hashIndex));
+    return new RegExp(
+      `<a\\b[^>]*\\bhref\\s*=\\s*["']${base}/?${fragment}["'][^>]*>`,
+      "i"
+    ).test(html);
+  }
   const escapedTarget = escapeRegExp(target);
   return new RegExp(
     `<a\\b[^>]*\\bhref\\s*=\\s*["']${escapedTarget}/?["'][^>]*>`,
@@ -73,6 +94,22 @@ for (const [from, target] of transitions) {
   const html = htmlByPage.get(from);
   if (html !== undefined && !hasExactLink(html, target)) {
     failures.push(`missing transition from ${from} to ${target}`);
+  }
+}
+
+const homeHtml = htmlByPage.get("home");
+if (homeHtml !== undefined) {
+  const hero = homeHtml.match(/<section\b[^>]*class=["'][^"']*\bauthor-hero\b[^"']*["'][^>]*>[\s\S]*?<\/section>/i)?.[0] ?? "";
+  if (!/<a\b(?=[^>]*\bclass=["'][^"']*\batlas-primary\b[^"']*["'])(?=[^>]*\bhref=["']\/ai-platform\/?["'])[^>]*>/i.test(hero)) {
+    failures.push("home hero primary CTA must link to /ai-platform");
+  }
+}
+
+const mapHtml = htmlByPage.get("map");
+if (mapHtml !== undefined) {
+  const mapHeader = mapHtml.match(/<header\b[^>]*class=["'][^"']*\bplatform-map-heading\b[^"']*["'][^>]*>[\s\S]*?<\/header>/i)?.[0] ?? "";
+  if (!hasExactLink(mapHeader, "/ai-platform")) {
+    failures.push("map header must include a direct return link to /ai-platform");
   }
 }
 

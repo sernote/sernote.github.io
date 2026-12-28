@@ -86,5 +86,9 @@ it("shares calculations and full-text destinations across the two search scopes"
     expect(getSearchResults(entries, "bytes_per_token", scope, data).some(result =>
       result.href.startsWith("/ai-platform/components/batching/#") && result.snippet?.includes("bytes_per_token"))).toBe(true);
     expect(getSearchResults(entries, "стоимость результата", scope)[0].metric).toBeTruthy();
+    expect(getSearchResults(entries, "карта платформы", scope, data)[0]?.href).toBe("/ai-platform");
+    expect(getSearchResults(entries, "схема платформы", scope, data)[0]?.href).toBe("/ai-platform");
+    expect(getSearchResults(entries, "оглавление", scope, data)[0]?.href).toBe("/ai-platform/#contents");
+    expect(getSearchResults(entries, "путь запроса", scope, data)[0]?.href).toBe("/ai-platform/map");
   }
 });

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, BookOpen, Layers3, Library, Map, SquareTerminal } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen, Calculator, FlaskConical, Layers3, ListTree, Map, SquareTerminal } from "lucide-react";
 
 import { ArticleArt } from "@/components/editorial/article-art";
 import { DrylayDiagram } from "@/components/editorial/drylay-diagram";
@@ -27,35 +27,37 @@ function ArticleHighlight({ item }: { item: BlogListItemViewModel }) {
 
 function HandbookFeature({ model }: { model: HomeViewModel }) {
   const section = model.entrances.find(({ id }) => id === "ai-platform")!;
-  const reference = model.featured.find(({ surface }) => surface === "ai-platform");
   return (
     <section className="home-handbook panel">
       <header>
         <p className="atlas-kicker"><Layers3 size={18} aria-hidden />Инженерный справочник</p>
         <h2>{section.label}</h2>
         <p className="max-w-md leading-7 text-muted-foreground">
-          Первый токен задержался. Дело в очереди, длине промпта или выборе реплики? Пройдите от разбора запроса до эксперимента на своих данных.
+          26 глав о{"\u00A0"}том, как устроена AI‑платформа. Разберите путь запроса, оцените нагрузку на{"\u00A0"}GPU и{"\u00A0"}проверьте, сколько стоит решённая задача.
         </p>
-        <Link href={section.href} className="atlas-button mt-7" data-home-entrance={section.id}>
-          Открыть справочник <ArrowRight size={18} aria-hidden />
+        <Link href={section.href} className="atlas-button mt-7">
+          Открыть хэндбук <ArrowRight size={18} aria-hidden />
         </Link>
       </header>
-      <nav aria-label="Разобраться с префиксным кэшем" className="self-center">
-        {model.readingPath?.map((step) => (
-          <Link href={step.href} key={step.entityId}>
-            {step.contentType === "project" ? <SquareTerminal aria-hidden /> : <Library aria-hidden />}
-            <span><strong>{step.action}</strong><span>{step.outcome}</span></span>
-            <ArrowRight aria-hidden />
-          </Link>
-        ))}
-        {reference && !model.readingPath?.some((step) => step.entityId === reference.item.entityId) ? (
-          <Link href={reference.item.href}>
-            <Layers3 aria-hidden /><strong>{reference.item.title}</strong><ArrowRight aria-hidden />
-          </Link>
-        ) : null}
+      <nav aria-label="Разделы хэндбука AI Platform" className="self-center">
+        <Link href="/ai-platform/#contents">
+          <ListTree aria-hidden />
+          <span><strong>Оглавление</strong><span>7 частей и{"\u00A0"}26 глав об{"\u00A0"}архитектуре и{"\u00A0"}эксплуатации.</span></span>
+          <ArrowRight aria-hidden />
+        </Link>
         <Link href="/ai-platform/map">
           <Map aria-hidden />
-          <span><strong>Карта AI Platform</strong><span>Где теряется время от сборки контекста до ответа.</span></span>
+          <span><strong>Путь запроса</strong><span>Где теряется время до{"\u00A0"}первого токена и{"\u00A0"}почему падает качество.</span></span>
+          <ArrowRight aria-hidden />
+        </Link>
+        <Link href="/ai-platform/#situations">
+          <FlaskConical aria-hidden />
+          <span><strong>Лаборатория</strong><span>Проверьте расчёты очередей, повторов и{"\u00A0"}стоимости на{"\u00A0"}своих данных.</span></span>
+          <ArrowRight aria-hidden />
+        </Link>
+        <Link href="/ai-platform/#metrics">
+          <Calculator aria-hidden />
+          <span><strong>Метрики</strong><span>Формулы, примеры расчётов и{"\u00A0"}ограничения.</span></span>
           <ArrowRight aria-hidden />
         </Link>
       </nav>
@@ -66,6 +68,7 @@ function HandbookFeature({ model }: { model: HomeViewModel }) {
 export function HomePageContent({ model }: { model: HomeViewModel }) {
   const blog = model.entrances.find(({ id }) => id === "blog")!;
   const materials = model.entrances.find(({ id }) => id === "materials")!;
+  const aiPlatform = model.entrances.find(({ id }) => id === "ai-platform")!;
   const project = model.featured.find(({ surface }) => surface === "materials");
 
   return (
@@ -79,8 +82,8 @@ export function HomePageContent({ model }: { model: HomeViewModel }) {
               Разбираю, как работают <span className="whitespace-nowrap">AI-платформы,</span> где запрос теряет время и сколько стоит ответ.
             </p>
             <div className="author-actions">
-              <Link href="/ai-platform/map" className="atlas-button atlas-primary">
-                Карта платформы <ArrowRight aria-hidden size={18} />
+              <Link href={aiPlatform.href} data-home-entrance={aiPlatform.id} className="atlas-button atlas-primary">
+                Открыть хэндбук <ArrowRight aria-hidden size={18} />
               </Link>
               <Link href={blog.href} data-home-entrance={blog.id} className="atlas-button">
                 <BookOpen aria-hidden size={18} />Читать блог
@@ -112,7 +115,7 @@ export function HomePageContent({ model }: { model: HomeViewModel }) {
             <p>В симуляции добавили время в начало промпта. Задержка до первого токена на 95-м перцентиле выросла в девять раз. Поможет ли ещё одна реплика модели?</p>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link href="/projects/drylay#first-dry-test" className="atlas-button">
-                Запустить пример <ArrowRight size={18} aria-hidden />
+                Открыть пример <ArrowRight size={18} aria-hidden />
               </Link>
               <Link href="/projects/drylay" className="atlas-text-link min-h-11">О проекте</Link>
             </div>
@@ -128,11 +131,25 @@ export function HomePageContent({ model }: { model: HomeViewModel }) {
             </header>
             {project ? (
               <article>
-                <p className="atlas-kicker">{project.label}</p>
+                <p className="atlas-kicker">
+                  {project.item.sourceName ? `${project.label} · ${project.item.sourceName}` : project.label}
+                </p>
                 <h3>
-                  <Link className="hover:text-primary" href={project.item.href}>
-                    {project.item.title} <ArrowUpRight aria-hidden className="inline size-5 text-primary" />
-                  </Link>
+                  {project.item.linkKind === "external" ? (
+                    <a
+                      className="hover:text-primary"
+                      href={project.item.href}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {project.item.title} <ArrowUpRight aria-hidden className="inline size-5 text-primary" />
+                      <span className="sr-only">Внешняя ссылка, откроется в новой вкладке</span>
+                    </a>
+                  ) : (
+                    <Link className="hover:text-primary" href={project.item.href}>
+                      {project.item.title} <ArrowRight aria-hidden className="inline size-5 text-primary" />
+                    </Link>
+                  )}
                 </h3>
                 <p>{project.item.description}</p>
               </article>

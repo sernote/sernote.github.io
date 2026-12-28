@@ -232,7 +232,7 @@ describe("AI Platform request map", () => {
   it("answers seven ownership questions with one link to an available chapter", () => {
     const html = renderToStaticMarkup(createElement(PlatformMap, { model: mapModel, book }));
     expect(count(html, /data-platform-area=/g)).toBe(7);
-    expect(html).toContain('href="/ai-platform/#templates"');
+    expect(html).toMatch(/href="\/ai-platform\/?#templates"/);
     expect(count(html, /<summary>/g)).toBe(7);
     expect(count(html, /data-area-link=/g)).toBe(1);
     expect(count(html, /data-area-status="Опубликовано"/g)).toBe(1);
@@ -252,10 +252,15 @@ describe("AI Platform request map", () => {
     expect(count(html, /aria-pressed=/g)).toBe(11);
     expect(count(html, /aria-pressed="true"/g)).toBe(2);
     expect(html).toContain("Холодный кэш");
+    expect(html).toContain('href="#request"');
     expect(html).toContain('href="#compare"');
     expect(html).toContain('id="compare"');
     expect(html).toContain('id="responsibility"');
     expect(html).toContain('id="architecture"');
+    expect(html).toContain("Следующий шаг · качество ответа");
+    expect(html).toContain("Хэндбук AI Platform");
+    expect(html).toMatch(/href="\/ai-platform\/?#contents"/);
+    expect(html).toMatch(/href="\/ai-platform\/?#situations"/);
     expect(count(html, /data-trace-index=/g)).toBe(4);
     expect(count(html, /data-missing="true"/g)).toBe(3);
     expect(html).toContain('href="/ai-platform/components/retrieval"');

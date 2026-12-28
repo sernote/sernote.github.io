@@ -4,9 +4,9 @@ import { ArrowUpRight } from "lucide-react";
 import { TerrainMotion } from "./terrain-motion";
 
 const peaks = [
-  { label: "Routing", href: "/ai-platform/map?trace=chat&step=routing", position: "west", title: "Как выбирается реплика" },
-  { label: "Inference", href: "/ai-platform/map?trace=queue", position: "summit", title: "Что задерживает первый токен" },
-  { label: "KV Cache", href: "/ai-platform/map?trace=miss", position: "east", title: "Что меняет холодный кэш" }
+  { label: "Routing", href: "/ai-platform/map?trace=chat&step=routing#request", position: "west", title: "Как выбирается реплика" },
+  { label: "Inference", href: "/ai-platform/map?trace=queue#request", position: "summit", title: "Что задерживает первый токен" },
+  { label: "KV Cache", href: "/ai-platform/map?trace=miss#request", position: "east", title: "Что меняет холодный кэш" }
 ];
 
 export function Terrain() {

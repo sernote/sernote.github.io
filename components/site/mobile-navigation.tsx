@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import Link from "next/link";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { SiteBrand, TelegramIcon } from "./site-brand";
 import { useRef, useState } from "react";
 
@@ -72,15 +72,18 @@ export function MobileNavigation({ currentPath, contactHref }: MobileNavigationP
                 onClick={() => setOpen(false)}
                 className="flex min-h-16 items-center justify-between border-b border-border text-2xl font-semibold tracking-[-0.025em] text-foreground aria-[current=page]:text-primary"
               >
-                {item.label}<ArrowUpRight size={20} aria-hidden className="text-muted-foreground" />
+                {item.label}<ArrowRight size={20} aria-hidden className="text-muted-foreground" />
               </Link>
             ))}
             <a
               href={contactHref}
+              target="_blank"
+              rel="noreferrer"
               onClick={() => setOpen(false)}
               className="atlas-button atlas-primary mt-8"
             >
-              <TelegramIcon />Написать в Telegram
+              <TelegramIcon />Написать в Telegram<ArrowUpRight size={16} aria-hidden />
+              <span className="sr-only"> (откроется в новой вкладке)</span>
             </a>
           </nav>
         </Dialog.Content>

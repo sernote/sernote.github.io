@@ -244,6 +244,31 @@ describe("static export audit — internal links", () => {
     files["about/index.html"] = keep("/about", `<a href="#missing-anchor">x</a>`);
     expect(run(buildExport(files)).stderr).toMatch(/missing-anchor|fragment/i);
   });
+
+  it("accepts valid cross-page and query+fragment links and flags missing or malformed ones", () => {
+    const okFiles = validFiles();
+    okFiles["index.html"] = page({
+      canonical: `${ORIGIN}/`,
+      body: `<a href="/blog/">b</a><a href="/work/">w</a><a href="/about/?ref=1#about-heading">a</a>`
+    });
+    okFiles["about/index.html"] = keep("/about", `<h2 id="about-heading">Обо мне</h2><a href="?tab=1#about-heading">q</a><a href="/blog/">Блог</a>`);
+    expect(run(buildExport(okFiles)).status).toBe(0);
+
+    const missingCross = validFiles();
+    missingCross["index.html"] = page({
+      canonical: `${ORIGIN}/`,
+      body: `<a href="/blog/">b</a><a href="/work/">w</a><a href="/about/#missing-heading">a</a>`
+    });
+    const res1 = run(buildExport(missingCross));
+    expect(res1.status).not.toBe(0);
+    expect(res1.stderr).toMatch(/missing-heading|fragment/i);
+
+    const malformed = validFiles();
+    malformed["about/index.html"] = keep("/about", `<a href="#%E0%A4%A">bad</a><a href="/blog/">Блог</a>`);
+    const res2 = run(buildExport(malformed));
+    expect(res2.status).not.toBe(0);
+    expect(res2.stderr).toMatch(/malformed|fragment/i);
+  });
 });
 
 describe("static export audit — alias contract", () => {

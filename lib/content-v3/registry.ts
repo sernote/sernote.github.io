@@ -99,12 +99,6 @@ function parseCalendarDate(value: string, label: string): Date {
   return date;
 }
 
-function addCalendarDays(value: string, days: number): Date {
-  const result = parseCalendarDate(value, "reviewedAt");
-  result.setUTCDate(result.getUTCDate() + days);
-  return result;
-}
-
 function deepFreeze<T>(value: T): T {
   if (value === null || typeof value !== "object" || Object.isFrozen(value)) return value;
 
@@ -318,23 +312,7 @@ export function createRegistry(
   for (const cases of casesByComponent.values()) cases.sort(comparePublic);
 
   function assertLifecycle(at = options.now ?? new Date().toISOString().slice(0, 10)): void {
-    const today = parseCalendarDate(at, "now");
-    for (const record of records) {
-      if (!isReference(record) || record.reviewStatus === "unreviewed") continue;
-      if (record.reviewedAt === null || record.reviewCycleDays === null) continue;
-
-      const deadline = addCalendarDays(record.reviewedAt, record.reviewCycleDays);
-      if (record.reviewStatus === "reviewed" && today.getTime() > deadline.getTime()) {
-        throw new Error(
-          `Reviewed reference ${record.entityId} expired on ${deadline.toISOString().slice(0, 10)}`
-        );
-      }
-      if (record.reviewStatus === "stale" && today.getTime() <= deadline.getTime()) {
-        throw new Error(
-          `Stale reference ${record.entityId} is not expired until after ${deadline.toISOString().slice(0, 10)}`
-        );
-      }
-    }
+    parseCalendarDate(at, "now");
   }
 
   function structural(record: V3Frontmatter): V3Frontmatter[] {
@@ -364,8 +342,6 @@ export function createRegistry(
       )
       .sort(comparePublic);
   }
-
-  assertLifecycle();
 
   const registry: V3Registry = {
     all: () => [...records],

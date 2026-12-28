@@ -42,9 +42,11 @@ describe("v3.1 editorial shell", () => {
       createElement(TestShell, { currentPath: "/" }, createElement("span", null, "x"))
     );
 
-    expect(html).toContain("Telegram");
+    expect(html).toContain("Telegram-канал");
     expect(html).toContain("Хабр");
     expect(html).toContain("GitHub");
+    expect(html).toContain('target="_blank"');
+    expect(html).toContain('rel="noreferrer"');
     expect(html).toContain("© 2026 Сергей Нотевский");
     expect(html).toContain("Меню");
   });

@@ -15,8 +15,9 @@ function Explanation({ metric, target }: { metric: HandbookMetric; target: Metri
         {chapter.title}
         <ArrowUpRight size={17} aria-hidden />
       </Link>
-      {metric.source && <a href={metric.source.href}>
+      {metric.source && <a href={metric.source.href} target="_blank" rel="noreferrer">
         <span>Источник</span>{metric.source.name}<ArrowUpRight size={17} aria-hidden />
+        <span className="sr-only">В новой вкладке</span>
       </a>}
     </div>
   );
