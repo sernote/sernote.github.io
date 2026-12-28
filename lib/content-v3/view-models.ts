@@ -710,7 +710,12 @@ export function getMaterialsViewModel(source: V3Source): MaterialsViewModel {
   );
 
   const projects = Object.freeze(
-    source.listPublic("project", "ru").map((record): ProjectSummaryViewModel => {
+    [...source.listPublic("project", "ru")]
+      .sort((left, right) =>
+        (right.publishedAt ?? "").localeCompare(left.publishedAt ?? "") ||
+        left.entityId.localeCompare(right.entityId)
+      )
+      .map((record): ProjectSummaryViewModel => {
       if (record.type !== "project") {
         throw new Error(`Materials received ${record.type} as project`);
       }

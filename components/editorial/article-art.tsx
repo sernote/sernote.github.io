@@ -19,7 +19,9 @@ const plates: Record<string, [file: string, topic: string]> = {
   "prefix-cache": ["memory", "KV-кэш"],
   "inference-plane": ["platform", "Инференс"],
   "agent-session-cache-reuse": ["sessions", "Агенты"],
-  "audit-prompt-caching": ["radar", "Инструменты"]
+  "audit-prompt-caching": ["radar", "Инструменты"],
+  "kv-prefix-cache-handbook": ["memory", "KV-кэш"],
+  "kv-handbook": ["prefixes", "Справочник"]
 };
 
 export function ArticleArt({ id, showTopic = false }: { id: string; showTopic?: boolean }) {

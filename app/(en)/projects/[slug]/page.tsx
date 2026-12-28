@@ -57,12 +57,12 @@ export default async function ProjectPage({
           { label: "Стабильный релиз", value: release.version }
         ]
       : []),
-    { label: "Лицензия", value: "MIT" }
+    { label: "Лицензия", value: record.entityId === "kv-handbook" ? "MIT / CC BY 4.0" : "MIT" }
   ];
   const related: DetailRelatedItem[] = v3Source.getRelatedForPage(record, 3).map((item) => ({
     href: getCanonicalUrl(item),
     title: item.title,
-    meta: item.type === "article" ? "Блог" : item.type === "talk" ? "Выступление" : "AI Platform"
+    meta: item.type === "article" ? "Блог" : item.type === "talk" ? "Выступление" : item.type === "project" ? "Проект" : "AI Platform"
   }));
 
   return (
@@ -80,10 +80,14 @@ export default async function ProjectPage({
           ? { label: "Попробовать пример", href: "#first-dry-test" }
           : record.entityId === "audit-prompt-caching"
             ? { label: "Проверить кэш в своём проекте", href: "#your-project" }
-            : { label: "Открыть на GitHub", href: record.repositoryUrl, external: true }}
+            : record.entityId === "kv-handbook"
+              ? { label: "Открыть kvhandbook.tech/ru", href: "https://kvhandbook.tech/ru/", external: true }
+              : { label: "Открыть на GitHub", href: record.repositoryUrl, external: true }}
         secondaryAction={record.entityId === "drylay"
           ? { label: "drylay.tech", href: "https://drylay.tech/?lang=ru", external: true }
-          : undefined}
+          : record.entityId === "kv-handbook"
+            ? { label: "llms.txt для агентов", href: "https://kvhandbook.tech/llms.txt", external: true }
+            : undefined}
         showcase={record.entityId === "drylay" ? <DrylayEmbed /> : undefined}
         toc={record.toc}
         related={related}

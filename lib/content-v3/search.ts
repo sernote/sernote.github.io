@@ -70,7 +70,13 @@ export function getSearchEntries(source: V3Source): SearchEntry[] {
     })),
     { title: "Сравнить две трассы", category: "AI Platform", href: "/ai-platform/map#compare", keywords: "свои замеры latency TTFT тайминги длительности сравнение трасс" },
     { title: "Как связаны части платформы", category: "AI Platform", href: "/ai-platform/map/#architecture", keywords: "архитектура поиск RAG пункт 2 трассы кружка возврат качество ответа" },
-    { title: "Кто за что отвечает", category: "AI Platform", href: "/ai-platform/map#responsibility", keywords: "роли владелец ответственность ownership" }
+    { title: "Кто за что отвечает", category: "AI Platform", href: "/ai-platform/map#responsibility", keywords: "роли владелец ответственность ownership" },
+    {
+      title: "kvhandbook.tech — Prefix & KV Caching Handbook",
+      category: "Внешний справочник",
+      href: "https://kvhandbook.tech/ru/",
+      keywords: "kvhandbook kv-handbook prefix kv cache кэш кэширование книга хэндбук хендбук vllm sglang mflashkv dualpath promptpeek ap-15 usage auditor"
+    }
   ];
 }
 

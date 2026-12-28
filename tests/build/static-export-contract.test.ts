@@ -674,10 +674,10 @@ describe("static export audit — production integration", () => {
     expect(result.status, result.stderr).toBe(0);
   });
 
-  it.runIf(hasExport)("has exactly 143 records split 54 keep / 35 alias / 54 archive", () => {
+  it.runIf(hasExport)("has exactly 145 records split 56 keep / 35 alias / 54 archive", () => {
     const records = JSON.parse(readFileSync(manifestPath, "utf8"));
-    expect(records).toHaveLength(143);
-    expect(records.filter((r: { behavior: string }) => r.behavior === "keep")).toHaveLength(54);
+    expect(records).toHaveLength(145);
+    expect(records.filter((r: { behavior: string }) => r.behavior === "keep")).toHaveLength(56);
     expect(records.filter((r: { behavior: string }) => r.behavior === "static-alias")).toHaveLength(35);
     expect(records.filter((r: { behavior: string }) => r.behavior === "archive")).toHaveLength(54);
     expect(records).toContainEqual({
@@ -725,9 +725,9 @@ describe("static export audit — production integration", () => {
     expect(html).not.toContain("_next"); // self-contained: no site shell / chunks
   });
 
-  it.runIf(hasExport)("has exactly twenty-five RSS items", () => {
+  it.runIf(hasExport)("has exactly twenty-six RSS items", () => {
     const rssXml = readFileSync(join(outDir, "rss.xml"), "utf8");
-    expect((rssXml.match(/<item>/g) ?? []).length).toBe(25);
+    expect((rssXml.match(/<item>/g) ?? []).length).toBe(26);
   });
 
   it.runIf(hasExport)("connects cache explanations to exported practice anchors", () => {
@@ -736,7 +736,7 @@ describe("static export audit — production integration", () => {
       "/blog/what-cache-router-knows": ["/ai-platform/components/prefix-cache", "/projects/audit-prompt-caching#routing-audit"],
       "/blog/kv-offload-economics": ["/projects/audit-prompt-caching#first-audit", "/projects/audit-prompt-caching#your-project"],
       "/talks/every-token-counts": ["/ai-platform/components/prefix-cache", "/projects/audit-prompt-caching#first-audit"],
-      "/ai-platform/components/prefix-cache": ["/projects/audit-prompt-caching#first-audit", "/projects/audit-prompt-caching#provider-usage", "/blog/sticky-sessions-vs-prefix-routing", "/blog/what-cache-router-knows", "/blog/kv-offload-economics"],
+      "/ai-platform/components/prefix-cache": ["/projects/audit-prompt-caching#first-audit", "/projects/audit-prompt-caching#provider-usage", "/projects/kv-handbook", "/blog/sticky-sessions-vs-prefix-routing", "/blog/what-cache-router-knows", "/blog/kv-offload-economics"],
       "/projects/audit-prompt-caching": ["/projects/audit-prompt-caching#first-audit", "/projects/audit-prompt-caching#your-project"]
     };
     for (const [route, requiredTargets] of Object.entries(paths)) {
@@ -779,7 +779,7 @@ describe("static export audit — production integration", () => {
     }
   });
 
-  it.runIf(hasExport)("emits exactly 41 JSON-LD scripts matching the schema matrix", () => {
+  it.runIf(hasExport)("emits exactly 45 JSON-LD scripts matching the schema matrix", () => {
     const matrix: Record<string, string[]> = {
       "index.html": ["WebSite"],
       "about/index.html": ["ProfilePage"],
@@ -790,6 +790,7 @@ describe("static export audit — production integration", () => {
       "blog/sticky-sessions-vs-prefix-routing/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/what-cache-router-knows/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/kv-offload-economics/index.html": ["BlogPosting", "BreadcrumbList"],
+      "blog/kv-prefix-cache-handbook/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/llm-gateway-retry-storm/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/prefix-cache-without-token-price/index.html": ["BlogPosting", "BreadcrumbList"],
       "blog/roles-in-llm-prompts/index.html": ["BlogPosting", "BreadcrumbList"],
@@ -800,6 +801,7 @@ describe("static export audit — production integration", () => {
       "talks/every-token-counts/index.html": ["BreadcrumbList"],
       "projects/audit-prompt-caching/index.html": ["SoftwareSourceCode", "BreadcrumbList"],
       "projects/drylay/index.html": ["SoftwareSourceCode", "BreadcrumbList"],
+      "projects/kv-handbook/index.html": ["SoftwareSourceCode", "BreadcrumbList"],
       "ai-platform/areas/inference-plane/index.html": ["TechArticle", "BreadcrumbList"],
       "ai-platform/components/prefix-cache/index.html": ["TechArticle", "BreadcrumbList"],
       "ai-platform/cases/agent-session-cache-reuse/index.html": ["TechArticle", "BreadcrumbList"]
@@ -813,6 +815,6 @@ describe("static export audit — production integration", () => {
       const topTypes = scripts.map((m) => JSON.parse(m[1])["@type"]).sort();
       expect(topTypes, file).toEqual([...expectedTypes].sort());
     }
-    expect(total).toBe(41);
+    expect(total).toBe(45);
   });
 });

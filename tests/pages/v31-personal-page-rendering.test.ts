@@ -168,6 +168,7 @@ describe("v3.1 personal pages", () => {
     expect(html).toContain('href="/blog"');
     expect(html).toContain('href="/materials"');
     expect(html).toContain('href="/ai-platform"');
+    expect(html).toMatch(/<a[^>]*href="https:\/\/kvhandbook\.tech\/ru\/"[^>]*target="_blank"[^>]*rel="noreferrer"/);
     expect(html).not.toContain("Отвечаю за инференс");
     expect(html).not.toContain("Профессиональный контекст");
   });
@@ -388,6 +389,24 @@ describe("v3.1 personal pages", () => {
     expect(count(oneProjectHtml, /data-project-separator=/g)).toBe(0);
     expect(count(twoProjectsHtml, /data-project-separator=/g)).toBe(1);
     expect(oneProjectHtml).not.toContain(materialsModel.projects[0].evidenceBoundary);
+
+    const kvProjectHtml = renderToStaticMarkup(
+      createElement(MaterialsPageContent, {
+        model: {
+          ...materialsModel,
+          projects: [
+            {
+              ...materialsModel.projects[0],
+              entityId: "kv-handbook",
+              title: "Хэндбук по Prefix & KV-кэшированию",
+              href: "/projects/kv-handbook",
+              repositoryUrl: "https://github.com/sernote/kv-handbook"
+            }
+          ]
+        }
+      })
+    );
+    expect(kvProjectHtml).toMatch(/<a[^>]*href="https:\/\/kvhandbook\.tech\/ru\/"[^>]*target="_blank"[^>]*rel="noreferrer"/);
   });
 
   it("renders About from the verified first-person profile and source-driven evidence", () => {

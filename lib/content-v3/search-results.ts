@@ -10,8 +10,11 @@ export type SearchResult = Pick<SearchEntry, "category" | "title" | "href"> & {
 };
 
 function inBook(entry: SearchEntry) {
-  return entry.href.startsWith("/ai-platform") || entry.href === "/projects/audit-prompt-caching" ||
-    entry.href === "/projects/drylay";
+  return entry.href.startsWith("/ai-platform") ||
+    entry.href === "/projects/audit-prompt-caching" ||
+    entry.href === "/projects/drylay" ||
+    entry.href === "/projects/kv-handbook" ||
+    entry.href === "https://kvhandbook.tech/ru/";
 }
 
 function resultKey(href: string) {
